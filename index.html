@@ -1231,10 +1231,19 @@ async function renderOrders(){
   if(!list.length){ box.innerHTML = '<div class="empty">مفيش طلبات لسه.<br>اختار خدمة من الرئيسية وابعت أول طلب.</div>'; return; }
   box.innerHTML = list.map(function(o){
     const fl = (o.files||[]).map(function(f){ return f.url ? '<a href="'+f.url+'" target="_blank" rel="noopener">ملف: '+f.name+'</a>' : 'ملف: '+f.name; }).join(" ");
+    const dl = o.delivery || {};
+    const dlFiles = (dl.files||[]).map(function(f){ return f.url ? '<a class="btn btn-line btn-sm" href="'+esc(f.url)+'" target="_blank" rel="noopener">تحميل: '+esc(f.name||"ملف")+'</a>' : ''; }).join(" ");
+    const dlLink = dl.link ? '<a class="btn btn-line btn-sm" href="'+esc(dl.link)+'" target="_blank" rel="noopener">افتح الشغل</a>' : '';
+    const dlBlock = (dlFiles || dlLink)
+      ? '<div class="meta" style="margin-top:10px">الشغل المسلّم</div>'
+        + '<div class="row" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'+dlFiles+' '+dlLink+'</div>'
+        + (dl.note ? '<pre>'+esc(dl.note)+'</pre>' : '')
+      : '';
     return '<div class="order"><div class="top"><h4>'+o.service+'</h4><span class="badge">'+o.id+'</span></div>'
       + '<div class="meta">اتطلب: '+fmtMin(o.created || o.at)+'</div>'
       + '<div class="stline"><span class="st '+stKey(o.status)+'">'+stLabel(o.status)+'</span></div>'
       + ((o.status === "delivered" && o.delivery && o.delivery.at) ? '<div class="meta">اتسلّم: '+fmtMin(o.delivery.at)+'</div>' : '')
+      + dlBlock
       + '<pre>'+orderTextFrom(o)+'</pre>'
       + (fl ? '<div class="meta" style="margin-top:8px">'+fl+'</div>' : '')
       + '</div>';
