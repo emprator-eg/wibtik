@@ -291,7 +291,7 @@ function cardHTML(o){
 
   // ملفات/صور العميل اللي رفعها مع الطلب
   const of = (o.files || []).filter(function(f){ return f && (f.url || f.error); });
-  const ofOk = of.filter(function(f){ return !!f.url; });
+  const ofOk = of.filter(function(f){ return !!f.url && /\.(jpe?g|png|gif|webp|heic|bmp|avif)(\?|$)/i.test(String(f.name || "")); });
   const custBlock = of.length ? '<div class="deliv cust"><b>صور/ملفات العميل (' + of.length + '):</b> '
       + of.map(function(f){
           return f.url
