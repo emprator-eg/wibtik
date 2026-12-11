@@ -1508,7 +1508,7 @@ function orderText(){
   else if(EXTRA.admin_panel === "لأ") lines.push("لوحة تحكم: مش محتاج");
   if(PHOTOS.length) lines.push(`صور مرفوعة: ${PHOTOS.length} صورة`);
   if(REC.blob){
-    lines.push(`تسجيل صوتي: ${recFmt(REC.secs)}`);
+    lines.push(`تسجيل صوتي: ${recFmt(REC.secs)}${REC.transcript ? "" : " (النص مش متاح على المتصفح ده)"}`);
     if(REC.transcript) lines.push(`نص التسجيل: ${REC.transcript.slice(0, 400)}${REC.transcript.length > 400 ? "…" : ""}`);
   }
   lines.push("", `الوقت: ${new Date().toLocaleString("ar-EG")}`);
@@ -1531,6 +1531,10 @@ async function submitOrder(){
   if(EXTRA.admin_panel === "أيوه"){
     if(EXTRA.admin_user.length < 3){ alert("اكتب اسم مستخدم للوحة التحكم (3 حروف على الأقل)، أو اختار «لأ مش محتاج»."); return; }
     if(EXTRA.admin_pass.length < 6){ alert("باسورد لوحة التحكم 6 حروف أو أرقام على الأقل، أو اختار «لأ مش محتاج»."); return; }
+  }
+  if(REC.blob && !String(REC.transcript||"").trim()){
+    const goOn = confirm("التسجيل اتسجل ✓ بس المتصفح ده مش بيحوّل الكلام لنص.\nلو تحب تكتب سطر بطلبك في الملاحظات: اضغط «إلغاء». لو عايز تكمّل كده: اضغط «موافق».");
+    if(!goOn) return;
   }
   const txt = orderText();
   lastOrderText = txt;
@@ -1761,4 +1765,4 @@ function syncField(f, val){
 }
 </script>
 </body>
-  </html>
+    </html>
