@@ -182,7 +182,7 @@
   transition:background .22s ease, border-color .22s ease, box-shadow .22s ease, transform .16s ease, color .2s ease;
 }
 .wtotp-btn:active{transform:scale(.986)}
-.wtotp-btn:focus-visible{outline:2px solid rgba(140,116,255,.8); outline-offset:3px}
+.wtotp-btn:focus-visible{outline:none; box-shadow:0 0 0 3px rgba(140,116,255,.3), 0 10px 26px rgba(0,0,0,.3)}
 .wtotp-btn[disabled]{cursor:default; opacity:.8}
 .wtotp-btn.is-busy{cursor:progress}
 .wtotp-btn.is-ok{
