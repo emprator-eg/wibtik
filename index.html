@@ -146,6 +146,21 @@ textarea{min-height:96px;resize:vertical}
 .filebox b{display:block;font-size:14px;margin-top:4px}
 .filebox small{color:var(--muted);font-size:12px}
 .files{margin-top:8px;font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
+/* ---------- order extras: photos + admin panel ---------- */
+.opt-tag{font-size:11px;font-weight:800;color:var(--purple);background:var(--purple-soft);border-radius:999px;padding:2px 8px;margin-inline-start:6px;white-space:nowrap}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.thumb{position:relative;width:86px;height:86px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:#F4F1FF}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:3px;inset-inline-start:3px;width:23px;height:23px;border-radius:999px;border:0;
+  background:rgba(20,18,31,.74);color:#fff;font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.thumb span{position:absolute;bottom:0;inset-inline:0;background:rgba(20,18,31,.62);color:#fff;font-size:10px;text-align:center;padding:1px 0}
+.pass-wrap{position:relative}
+.pass-wrap .input{padding-inline-end:48px}
+.pass-wrap .peek{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:18px;cursor:pointer;padding:8px}
+label.lbl.sm{font-size:13px;font-weight:700;margin:12px 0 6px;display:block}
+.ph-hint{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+.ph-hint.ok{color:#067647}
+.ph-hint.err{color:#B42318}
 .sticky-submit{position:sticky;bottom:0;background:linear-gradient(to top,#FBFAFF 70%,rgba(251,250,255,0));padding:14px 0 18px;z-index:30}
 
 /* ---------- assistant ---------- */
@@ -472,6 +487,41 @@ button{color:inherit}
     </div>
     <p class="svc-about" id="svcAbout"></p>
     <div class="form-card" id="svcForm"></div>
+
+    <div class="form-card" id="extraCard">
+      <div class="q">
+        <label class="lbl">صور المينيو أو صور شغلك <span class="opt-tag">اختياري</span></label>
+        <p class="note">لو عندك منيو أو صور لشغلك أو منتجاتك، ارفعها هنا — هستخدمها في الموقع اللي هعملهولك.</p>
+        <label class="filebox" for="phInput">
+          <div class="fi">🖼️</div>
+          <b>اختار صور من الموبايل</b>
+          <small>لحد 6 صور · JPG أو PNG · كل صورة لحد 5 ميجا</small>
+        </label>
+        <input id="phInput" type="file" accept="image/*" multiple style="display:none" onchange="photosPicked(this)">
+        <div class="thumbs" id="phThumbs"></div>
+        <p class="ph-hint" id="phHint"></p>
+      </div>
+
+      <div class="q">
+        <label class="lbl">محتاج لوحة تحكم تدير بيها الموقع بنفسك؟ <span class="opt-tag">اختياري</span></label>
+        <p class="note">لو أيوه، اكتب اسم المستخدم والباسورد اللي تحب تدخل بيهم — بتوصل لعمرو في طلبك بس.</p>
+        <div class="chips" id="admChips">
+          <button type="button" class="chip" onclick="setAdminPanel('لأ',this)">لأ مش محتاج</button>
+          <button type="button" class="chip" onclick="setAdminPanel('أيوه',this)">أيوه عايز لوحة تحكم</button>
+        </div>
+        <div id="admBox" style="display:none">
+          <label class="lbl sm" for="admUser">اسم المستخدم اللي عايزه</label>
+          <input class="input" id="admUser" type="text" placeholder="مثال: abohamza" autocomplete="off" oninput="setAdminCreds()">
+          <label class="lbl sm" for="admPass">الباسورد اللي عايزه</label>
+          <div class="pass-wrap">
+            <input class="input" id="admPass" type="password" placeholder="6 حروف أو أرقام على الأقل" autocomplete="new-password" oninput="setAdminCreds()">
+            <button type="button" class="peek" onclick="toggleAdmPass(this)" aria-label="إظهار الباسورد">👁</button>
+          </div>
+          <p class="ph-hint">التفاصيل دي مش بتظهر على الموقع — بتوصل لعمرو في الطلب بس.</p>
+        </div>
+      </div>
+    </div>
+
     <div class="sticky-submit">
       <button class="btn btn-line" onclick="openChat()" style="margin-bottom:9px">جهّز طلبك مع المساعد الذكي</button>
       <button class="btn btn-main" onclick="submitOrder()">إرسال الطلب</button>
@@ -1100,6 +1150,7 @@ async function sendTransfer(){
 function openService(id, push){
   const s = svcById(id);
   state.service = id; state.answers = {}; state.files = {};
+  resetExtras();
   document.getElementById("svcTitle").textContent = s.name;
   document.getElementById("svcSub").textContent = s.sub;
   document.getElementById("svcAbout").textContent = s.about || "";
@@ -1153,6 +1204,124 @@ function setFiles(k, fileList){
     state.files[k].map(f=>`<span>📎 ${f.name} (${(f.size/1048576).toFixed(1)} ميجا)</span>`).join("");
 }
 
+/* ---------- order extras: photos + admin panel ---------- */
+const PHOTO_MAX = 6, PHOTO_MAX_EACH = 5 * 1024 * 1024, PHOTO_MAX_TOTAL = 8 * 1024 * 1024;
+let PHOTOS = [];
+let EXTRA = { admin_panel: "", admin_user: "", admin_pass: "" };
+
+function resetExtras(){
+  PHOTOS = [];
+  EXTRA = { admin_panel: "", admin_user: "", admin_pass: "" };
+  const inp = document.getElementById("phInput"); if(inp) inp.value = "";
+  const u = document.getElementById("admUser"); if(u) u.value = "";
+  const p = document.getElementById("admPass"); if(p){ p.value = ""; p.type = "password"; }
+  const box = document.getElementById("admBox"); if(box) box.style.display = "none";
+  const chips = document.getElementById("admChips");
+  if(chips) [].forEach.call(chips.querySelectorAll(".chip"), c=>c.classList.remove("on"));
+  renderPhotos(); phHint("");
+}
+
+function phHint(msg, kind){
+  const el = document.getElementById("phHint"); if(!el) return;
+  el.textContent = msg || "";
+  el.className = "ph-hint" + (kind ? " " + kind : "");
+}
+
+function renderPhotos(){
+  const box = document.getElementById("phThumbs"); if(!box) return;
+  box.innerHTML = PHOTOS.map((p,i)=>`<div class="thumb"><img src="${p.url}" alt="">`
+    + `<button type="button" onclick="removePhoto(${i})" aria-label="شيل الصورة">✕</button>`
+    + `<span>${Math.max(1, Math.round(p.size/1024))} ك.ب</span></div>`).join("");
+}
+
+function removePhoto(i){
+  PHOTOS.splice(i,1); renderPhotos();
+  phHint(PHOTOS.length ? ("باقي " + PHOTOS.length + " صورة") : "");
+}
+
+function fileToDataURL(f){
+  return new Promise(function(res){
+    const r = new FileReader();
+    r.onload = function(){ res(String(r.result || "")); };
+    r.onerror = function(){ res(""); };
+    r.readAsDataURL(f);
+  });
+}
+function loadImg(url){
+  return new Promise(function(res, rej){
+    const im = new Image();
+    im.onload = function(){ res(im); };
+    im.onerror = function(){ rej(new Error("img")); };
+    im.src = url;
+  });
+}
+/* صور الموبايل بتبقى كبيرة — بنصغّرها هنا عشان ترفع بسرعة وتوصل */
+async function preparePhoto(file){
+  const raw = await fileToDataURL(file);
+  if(!raw) throw new Error("read");
+  let dataUrl = raw, mime = file.type || "image/jpeg", name = file.name || "photo.jpg";
+  const tooBig = file.size > 900 * 1024;
+  if(/^image\//.test(mime) && mime !== "image/gif" && tooBig){
+    try{
+      const im = await loadImg(raw);
+      const scale = Math.min(1, 1600 / Math.max(im.width || 1, im.height || 1));
+      const w = Math.max(1, Math.round((im.width || 1600) * scale));
+      const h = Math.max(1, Math.round((im.height || 1600) * scale));
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(im, 0, 0, w, h);
+      dataUrl = c.toDataURL("image/jpeg", 0.82);
+      mime = "image/jpeg";
+      name = name.replace(/\.[^.]+$/, "") + ".jpg";
+    }catch(e){ /* سيبها زي ما هي */ }
+  }
+  const b64 = String(dataUrl).split(",")[1] || "";
+  if(!b64) throw new Error("read");
+  return { name: name, mime: mime, data: b64, size: Math.round(b64.length * 0.75), url: dataUrl };
+}
+
+async function photosPicked(inp){
+  const picked = [].slice.call(inp.files || []);
+  inp.value = "";
+  if(!picked.length) return;
+  let added = 0;
+  const skipped = [];
+  phHint("بجهّز الصور…");
+  for(let i = 0; i < picked.length; i++){
+    const f = picked[i];
+    if(PHOTOS.length >= PHOTO_MAX){ skipped.push("الحد الأقصى " + PHOTO_MAX + " صور"); break; }
+    if(!/^image\//.test(f.type || "")){ skipped.push("«" + (f.name || "ملف") + "» مش صورة"); continue; }
+    if(f.size > PHOTO_MAX_EACH){ skipped.push("«" + f.name + "» أكبر من 5 ميجا"); continue; }
+    let p;
+    try{ p = await preparePhoto(f); }catch(e){ skipped.push("مش قادر أقرا «" + (f.name || "الصورة") + "»"); continue; }
+    const used = PHOTOS.reduce((s,x)=>s + x.size, 0);
+    if(used + p.size > PHOTO_MAX_TOTAL){ skipped.push("حجم الصور كله زاد عن 8 ميجا"); continue; }
+    PHOTOS.push(p); added++;
+  }
+  renderPhotos();
+  if(added) phHint("تمت إضافة " + added + " صورة ✓" + (skipped.length ? " — " + skipped.join("، ") : ""), skipped.length ? "err" : "ok");
+  else phHint(skipped.join("، ") || "مفيش صور اتضافت", "err");
+}
+
+function setAdminPanel(v, el){
+  EXTRA.admin_panel = v;
+  const chips = document.getElementById("admChips");
+  if(chips) [].forEach.call(chips.querySelectorAll(".chip"), c=>c.classList.remove("on"));
+  if(el) el.classList.add("on");
+  const box = document.getElementById("admBox");
+  if(box) box.style.display = v === "أيوه" ? "block" : "none";
+  if(v !== "أيوه"){ EXTRA.admin_user = ""; EXTRA.admin_pass = ""; }
+}
+function setAdminCreds(){
+  const u = document.getElementById("admUser"), p = document.getElementById("admPass");
+  EXTRA.admin_user = u ? u.value.trim() : "";
+  EXTRA.admin_pass = p ? p.value : "";
+}
+function toggleAdmPass(btn){
+  const p = document.getElementById("admPass"); if(!p) return;
+  p.type = p.type === "password" ? "text" : "password";
+  btn.textContent = p.type === "password" ? "👁" : "🙈";
+}
+
 /* ---------- submit ---------- */
 function orderText(){
   const s = svcById(state.service);
@@ -1163,6 +1332,9 @@ function orderText(){
     if(f.t==="file" && state.files[f.k] && state.files[f.k].length)
       lines.push(`${f.l}: ${state.files[f.k].map(x=>x.name).join("، ")}`);
   });
+  if(EXTRA.admin_panel === "أيوه") lines.push(`لوحة تحكم: أيوه — المستخدم: ${EXTRA.admin_user} — الباسورد: محفوظ، شوفه في لوحة التحكم`);
+  else if(EXTRA.admin_panel === "لأ") lines.push("لوحة تحكم: مش محتاج");
+  if(PHOTOS.length) lines.push(`صور مرفوعة: ${PHOTOS.length} صورة`);
   lines.push("", `الوقت: ${new Date().toLocaleString("ar-EG")}`);
   return lines.join("\n");
 }
@@ -1180,11 +1352,20 @@ async function submitOrder(){
   const s = svcById(state.service);
   const missing = s.fields.filter(f=>f.req && !String(state.answers[f.k]||"").trim());
   if(missing.length){ alert("لسه فاضل: " + missing.map(m=>m.l).join("، ")); return; }
+  if(EXTRA.admin_panel === "أيوه"){
+    if(EXTRA.admin_user.length < 3){ alert("اكتب اسم مستخدم للوحة التحكم (3 حروف على الأقل)، أو اختار «لأ مش محتاج»."); return; }
+    if(EXTRA.admin_pass.length < 6){ alert("باسورد لوحة التحكم 6 حروف أو أرقام على الأقل، أو اختار «لأ مش محتاج»."); return; }
+  }
   const txt = orderText();
   lastOrderText = txt;
   const d = DB.read();
   const btn = document.querySelector(".sticky-submit .btn-main");
   if(btn){ btn.disabled = true; btn.textContent = "بينبعت…"; }
+  const answers = Object.assign({}, state.answers);
+  if(EXTRA.admin_panel){
+    answers.admin_panel = EXTRA.admin_panel;
+    if(EXTRA.admin_panel === "أيوه"){ answers.admin_user = EXTRA.admin_user; answers.admin_pass = EXTRA.admin_pass; }
+  }
   const files = [];
   let total = 0;
   for(const k in state.files){
@@ -1194,8 +1375,13 @@ async function submitOrder(){
       files.push({ name: f.name, mime: f.type || "application/octet-stream", data: await readFileB64(f) });
     }
   }
+  for(const p of PHOTOS){
+    if(total + p.size > 8 * 1024 * 1024) continue;
+    total += p.size;
+    files.push({ name: p.name, mime: p.mime, data: p.data });
+  }
   try{
-    const out = await api("order", {token:d.session, service:s.name, answers:state.answers, files:files});
+    const out = await api("order", {token:d.session, service:s.name, answers:answers, files:files});
     if(!out || !out.ok) throw new Error((out && out.error) || "failed");
     const orders = d.orders || [];
     orders.unshift({ id: out.id, service:s.name, text:txt, at:new Date().toISOString(), phone:state.user.phone, files: out.files || [] });
@@ -1390,4 +1576,4 @@ function syncField(f, val){
 }
 </script>
 </body>
-</html>
+  </html>
