@@ -79,6 +79,11 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
 .deliv.panel{background:rgba(255,206,115,.10);border-color:rgba(255,206,115,.34)}
 .deliv.panel code{background:rgba(0,0,0,.35);border-radius:7px;padding:2px 7px;font-size:13px;color:#FFE0A3;direction:ltr;display:inline-block}
 .deliv .bad{color:#FF8A8A;font-weight:800;margin-inline-end:10px}
+.deliv.voice{background:rgba(90,180,255,.10);border-color:rgba(90,180,255,.32)}
+.deliv.voice audio{width:100%;max-width:420px;margin-top:8px;display:block}
+.deliv.voice .vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.deliv.voice .vtext{margin-top:9px;font-size:13.5px;line-height:1.8;background:rgba(0,0,0,.22);border-radius:10px;padding:9px 11px;max-height:170px;overflow:auto}
+.deliv.voice .vtext b{color:#BBDCFF}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 .thumbs a{display:block;width:88px;height:88px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.16);margin:0}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
@@ -304,6 +309,20 @@ function cardHTML(o){
       + (ans.admin_panel === "أيوه" ? '<div class="meta">المستخدم: <code>' + esc(ans.admin_user || "—") + '</code> · الباسورد: <code>' + esc(ans.admin_pass || "—") + '</code></div>' : '')
       + '</div>' : '';
 
+  // تسجيل صوتي من العميل
+  const voiceFiles = of.filter(function(f){ return f.url && /\.(webm|m4a|mp3|ogg|wav)(\?|$)/i.test(String(f.name || "")); });
+  const voiceBlock = voiceFiles.length ? '<div class="deliv voice"><b>تسجيل صوتي من العميل' + (ans.voice_secs ? ' (' + Math.floor(ans.voice_secs/60) + ':' + ('0' + (ans.voice_secs%60)).slice(-2) + ')' : '') + ':</b>'
+      + voiceFiles.map(function(f){
+          const fid = driveId(f.url);
+          const src = fid ? 'https://drive.google.com/uc?export=download&id=' + fid : '';
+          return '<div class="vrow"><audio controls preload="none" src="' + esc(src) + '"></audio>'
+            + '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">افتح التسجيل في درايف</a></div>';
+        }).join("")
+      + '<div class="vtext">' + (ans.voice_transcript
+          ? '<b>النص:</b> ' + esc(ans.voice_transcript)
+          : '<span class="meta">مفيش تحويل نصي للتسجيل ده (جهاز العميل مش بيدعمه) — اسمع التسجيل نفسه.</span>')
+      + '</div></div>' : '';
+
   const ed = EDIT[o.id];
   const edBox = ed ? '<textarea class="ebox" id="eb_'+esc(o.id)+'" placeholder="'
       + (ed.kind==="brief" ? "اكتب البريف بالشكل اللي تحب تشتغل عليه" : "اكتب المطلوب تعديله في الشغل")
@@ -338,7 +357,7 @@ function cardHTML(o){
     + '<span class="chip '+esc(st)+'">'+esc(ST_LABEL[st]||st)+'</span></div>'
     + '<div class="meta">'+esc(o.phone)+' · '+new Date(o.created).toLocaleString("ar-EG")+' · '+esc(o.id)+'</div>'
     + (kv ? '<div class="kv">'+kv+'</div>' : '')
-    + custBlock + panelBlock
+    + custBlock + panelBlock + voiceBlock
     + brief + chg + deliv + edBox
     + '<div class="row">'+acts+'<a class="wa" href="'+wa+'" target="_blank" rel="noopener">رد على واتساب</a></div>'
     + '</div>';
