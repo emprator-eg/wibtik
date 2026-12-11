@@ -1209,7 +1209,7 @@ const ST_LABEL = {new:"جديد — مستني مراجعة عمرو", approved:
 function stKey(st){ return ST_LABEL[st] ? st : "new"; }
 function stLabel(st){ return ST_LABEL[st] || ST_LABEL.new; }
 
-async function fmtMin(d){
+function fmtMin(d){
   const t = new Date(d);
   if(!d || isNaN(t.getTime())) return "";
   return t.toLocaleString("ar-EG", {year:"numeric", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"});
@@ -1219,7 +1219,7 @@ function orderCreatedOf(id){
   const m = (d.orders||[]).filter(function(o){ return o.id === id; })[0];
   return (m && (m.created || m.at)) || "";
 }
-function renderOrders(){
+async function renderOrders(){
   const box = document.getElementById("ordersList");
   box.innerHTML = '<div class="empty">بنجيب طلباتك…</div>';
   const d = DB.read();
