@@ -255,6 +255,13 @@ button{color:inherit}
 .svc p{color:var(--muted)}
 .svc .go{color:var(--purple-2)}
 .svc-wrap{display:flex;flex-direction:column;gap:8px}
+.svc-in{display:flex;align-items:center;gap:14px;min-width:0}
+.svc.has-listen{flex-direction:column;align-items:stretch;gap:11px;padding:14px 15px 13px}
+.svc.has-listen .svc-in{width:100%}
+.svc.has-listen .listen{margin-top:2px;background:rgba(139,107,255,.12);border-color:rgba(139,107,255,.36);border-radius:12px;padding:8px 11px 10px;font-size:12.5px}
+.svc.has-listen .listen .lplay{width:24px;height:24px;flex:0 0 24px;font-size:9.5px}
+.svc.has-listen .listen:hover{background:rgba(139,107,255,.22)}
+.svc.has-listen .listen.playing{background:rgba(139,107,255,.26)}
 .listen{display:flex;align-items:center;gap:9px;width:100%;background:rgba(139,107,255,.14);
   border:1px solid rgba(139,107,255,.45);color:var(--ink);border-radius:14px;padding:10px 13px 12px;
   font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;position:relative;overflow:hidden;
@@ -579,7 +586,7 @@ const SERVICES = [
       {k:"refs", l:"منافسين أو إعلانات بتعجبك", t:"textarea", ph:"اكتب أسماءهم أو وصف الإعلان"},
       {k:"notes", l:"ملاحظات وميعاد محتاج الحملة تشتغل فيه", t:"textarea"}
     ]},
-  { id:"automation", icon:"⚙️", name:"أتمتة AI", short:"أنظمة تشتغل لوحدها بدل الشغل اليدوي المتكرر",
+  { id:"automation", icon:"⚙️", name:"AI automation", short:"أنظمة تشتغل لوحدها بدل الشغل اليدوي المتكرر",
     sub:"شغل يدوي بيتكرر كل يوم؟ نخليه يشتغل لوحده",
     fields:[
       {k:"task", l:"إيه الشغل اليدوي اللي عايز تلغيه؟", t:"textarea", req:true, ph:"مثال: بكتب بيانات كل عميل في الشيت وببعته رسالة تأكيد يدوي"},
@@ -693,14 +700,20 @@ function renderServices(){
       <div class="go">←</div>
     </button>`;
     if(s.id !== 'automation') return card;
-    return `<div class="svc-wrap">
+    return `<div class="svc has-listen" role="button" tabindex="0" aria-label="${s.name}"
+        onclick="openService('automation',true)"
+        onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openService('automation',true)}">
+      <div class="svc-in">
+        <div class="ico">${s.icon}</div>
+        <div class="txt"><h3>${s.name}</h3><p>${s.short}</p></div>
+        <div class="go">←</div>
+      </div>
       <button class="listen" id="listenBtn" onclick="toggleListen(event)">
         <span class="lplay" id="lplay">▶</span>
         <span class="llbl" id="llbl">اسمع الشرح</span>
         <span class="lmeta"><span class="ltime" id="ltime">0:41</span></span>
         <span class="lbar"><i id="lbar"></i></span>
       </button>
-      ${card}
     </div>`;
   }).join("");
 }
