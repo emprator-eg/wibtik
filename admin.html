@@ -134,10 +134,14 @@ const NEXT = {new:["approved","موافقة على الشغل"], approved:["buil
 let token = localStorage.getItem("wibtik.admin") || "";
 let DATA = {orders:[], clients:[]}, VIEW = "all", SVCV = "all";
 
-async function api(action, payload){
-  const res = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body: JSON.stringify(Object.assign({action:action}, payload||{}))});
-  return await res.json();
+async function api(action, payload, ms){
+  const ctrl = new AbortController();
+  const t = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, ms || 15000);
+  try{
+    const res = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify(Object.assign({action:action}, payload||{})), signal: ctrl.signal});
+    return await res.json();
+  } finally { clearTimeout(t); }
 }
 function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function err2(m){ document.getElementById("err2").textContent = m || ""; }
@@ -232,7 +236,7 @@ function render(){
   err2("");
   tabbar();
   if(VIEW === "clients"){
-    if(!DATA.clients.length){ box.innerHTML = '<div class="empty">مفيش عملاء لسه.</div>'; return; }
+    if(!DATA.clients.length){ box.innerHTML = '<div class="empty">مفيش عملاء لسه.</div>'; wire(); return; }
     box.innerHTML = DATA.clients.map(function(c){
       const wa = "https://wa.me/2" + String(c.phone||"").replace(/^0/,"") + "?text=" + encodeURIComponent("أهلاً " + (c.name||"") + "، معاك ويب تك.");
       return '<div class="order"><div class="head"><h3>'+esc(c.name||"—")+'</h3>'
@@ -240,6 +244,7 @@ function render(){
         + '<div class="meta">'+esc(c.phone)+' · انضم '+new Date(c.created).toLocaleDateString("ar-EG")+'</div>'
         + '<div class="row"><a class="wa" href="'+wa+'" target="_blank" rel="noopener">واتساب</a></div></div>';
     }).join("");
+    wire();
     return;
   }
   const os = DATA.orders.filter(function(o){
@@ -248,7 +253,7 @@ function render(){
     if(VIEW !== "all" && st !== VIEW) return false;
     return true;
   });
-  if(!os.length){ box.innerHTML = '<div class="empty">مفيش طلبات في القسم ده.</div>'; return; }
+  if(!os.length){ box.innerHTML = '<div class="empty">مفيش طلبات في القسم ده.</div>'; wire(); return; }
   box.innerHTML = os.map(cardHTML).join("");
   wire();
 }
@@ -333,7 +338,8 @@ function wire(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-op]"), function(b){
     b.addEventListener("click", function(){
       const id = b.getAttribute("data-id"), op = b.getAttribute("data-op");
-      b.disabled = true; move(id, op);
+      b.disabled = true;
+      move(id, op).then(function(out){ if(!out) b.disabled = false; });
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function(b){
@@ -355,7 +361,7 @@ function wire(){
       if(!text){ err2("اكتب الكلام الأول"); return; }
       b.disabled = true;
       move(id, kind === "brief" ? "edit_brief" : "edit_delivery", {text: text}).then(function(out){
-        if(out) delete EDIT[id];
+        if(out) delete EDIT[id]; else b.disabled = false;
         render();
       });
     });
@@ -382,25 +388,43 @@ function wire(){
   });
 }
 
+let LOADING = false;
+function showApp(){
+  document.getElementById("loginCard").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("out").style.display = "inline-block";
+}
+function startRefresh(){
+  if(REFRESH) return;
+  REFRESH = setInterval(function(){
+    if(LOADING) return;
+    if(document.hidden) return;
+    const ae = document.activeElement;
+    if(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+    if(Object.keys(EDIT).length) return;
+    const fi = document.querySelectorAll('input[type=file]');
+    for(let i=0;i<fi.length;i++){ if(fi[i].files && fi[i].files.length) return; }
+    load(true);
+  }, 25000);
+}
 function load(quiet){
+  if(LOADING) return;
+  LOADING = true;
   Promise.all([api("admin_orders",{token:token}), api("admin_clients",{token:token})]).then(function(r){
+    LOADING = false;
     if(!r[0] || !r[0].ok){ logout(); return; }
     DATA.orders = r[0].orders || [];
     DATA.clients = (r[1] && r[1].ok && r[1].clients) || [];
-    document.getElementById("loginCard").style.display = "none";
-    document.getElementById("app").style.display = "block";
-    document.getElementById("out").style.display = "inline-block";
+    showApp();
     render();
-    if(!quiet && !REFRESH){
-      REFRESH = setInterval(function(){
-        const ae = document.activeElement;
-        if(ae && /INPUT|TEXTAREA/.test(ae.tagName)) return;
-        if(Object.keys(EDIT).length) return;
-        load(true);
-      }, 25000);
-    }
+    err2("");
+    startRefresh();
   }).catch(function(){
-    if(!quiet) document.getElementById("list").innerHTML = '<div class="empty">النت وقع، حدّث الصفحة.</div>';
+    LOADING = false;
+    showApp();
+    render();
+    err2(quiet ? "النت مش مستقر — بحاول أجيب الطلبات تاني." : "مش قادر أجيب الطلبات دلوقتي — الصفحة شغالة، جرّب تحديث.");
+    startRefresh();
   });
 }
 
