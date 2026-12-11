@@ -27,11 +27,12 @@
 
 /* ---- scene behind the glass ---- */
 .wtotp-bg{
-  position:absolute; inset:-8%; z-index:0; background-color:#08060F;
+  position:absolute; inset:-8%; z-index:0; background-color:#0B0818;
   background-image:
-    radial-gradient(62% 52% at 80% 4%, rgba(108,75,240,.62), transparent 66%),
-    radial-gradient(58% 48% at 10% 96%, rgba(156,140,255,.44), transparent 66%),
-    radial-gradient(42% 38% at 46% 56%, rgba(18,183,106,.12), transparent 72%);
+    radial-gradient(58% 48% at 78% 2%, rgba(126,92,255,.85), transparent 64%),
+    radial-gradient(54% 44% at 6% 98%, rgba(178,164,255,.62), transparent 64%),
+    radial-gradient(46% 40% at 52% 46%, rgba(108,75,240,.38), transparent 70%),
+    radial-gradient(36% 32% at 22% 12%, rgba(18,183,106,.16), transparent 72%);
 }
 .wtotp-bg::before{
   content:""; position:absolute; inset:0; opacity:.06; pointer-events:none;
@@ -39,7 +40,7 @@
 }
 .wtotp-bg::after{
   content:""; position:absolute; inset:0;
-  background:linear-gradient(180deg, rgba(8,6,15,.35), rgba(8,6,15,.72));
+  background:linear-gradient(180deg, rgba(8,6,15,.18), rgba(8,6,15,.52));
 }
 .wtotp-inline .wtotp-bg{display:none}
 
@@ -122,8 +123,9 @@
 .wtotp-view{transition:opacity .34s ease, transform .38s cubic-bezier(.22,1,.36,1)}
 .wtotp-view-code{opacity:1; transform:none}
 .wtotp-view-done{position:absolute; inset:0; opacity:0; transform:translateY(10px); pointer-events:none}
-.wtotp[data-state="done"] .wtotp-view-code{opacity:0; transform:translateY(-10px); pointer-events:none}
-.wtotp[data-state="done"] .wtotp-view-done{opacity:1; transform:none; pointer-events:auto}
+.wtotp[data-state="done"] .wtotp-view-code{position:absolute; inset:0; opacity:0; transform:translateY(-10px); pointer-events:none}
+.wtotp[data-state="done"] .wtotp-view-done{position:static; opacity:1; transform:none; pointer-events:auto}
+.wtotp[data-state="done"] .wtotp-badge{display:none}
 
 .wtotp h2{margin:0; font-size:25px; font-weight:900; letter-spacing:-.4px; color:var(--wt-txt); line-height:1.25}
 .wtotp-sub{margin:8px 0 0; font-size:13.5px; line-height:1.65; font-weight:600; color:var(--wt-txt-2)}
