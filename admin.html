@@ -63,6 +63,19 @@ button{font-family:inherit;cursor:pointer}
   </div>
 
   <div id="app" style="display:none">
+    <div class="card" style="padding:14px 16px">
+      <div class="head"><b style="font-size:14.5px">كلمة السر</b><button class="btn-sm ghost" onclick="togglePw()">تغيير كلمة السر</button></div>
+      <div id="pwBox" style="display:none">
+        <label>كلمة السر الحالية</label>
+        <input id="pwCur" type="password" placeholder="كلمة السر اللي بتدخل بيها دلوقتي">
+        <label>كلمة السر الجديدة</label>
+        <input id="pwNew" type="password" placeholder="6 حروف أو أرقام على الأقل">
+        <label>تأكيد كلمة السر الجديدة</label>
+        <input id="pwNew2" type="password" placeholder="اكتبها تاني">
+        <p class="err" id="pwErr"></p>
+        <button class="btn" onclick="savePw()">حفظ كلمة السر</button>
+      </div>
+    </div>
     <div class="tabs">
       <button id="tAll" class="on" onclick="tab('tAll','all')">كل الطلبات</button>
       <button id="tNew" onclick="tab('tNew','new')">جديدة</button>
@@ -114,6 +127,37 @@ function logout(){
   document.getElementById("app").style.display = "none";
   document.getElementById("loginCard").style.display = "block";
   document.getElementById("out").style.display = "none";
+}
+
+function togglePw(){
+  const b = document.getElementById("pwBox");
+  b.style.display = b.style.display === "none" ? "block" : "none";
+  const e = document.getElementById("pwErr"); e.textContent = ""; e.style.color = "";
+}
+
+function savePw(){
+  const cur = document.getElementById("pwCur").value;
+  const nw = document.getElementById("pwNew").value;
+  const nw2 = document.getElementById("pwNew2").value;
+  const err = document.getElementById("pwErr");
+  err.style.color = ""; err.textContent = "";
+  if(!cur){ err.textContent = "اكتب كلمة السر الحالية"; return; }
+  if(nw.length < 6){ err.textContent = "كلمة السر الجديدة 6 حروف أو أرقام على الأقل"; return; }
+  if(nw !== nw2){ err.textContent = "التأكيد مش مطابق لكلمة السر الجديدة"; return; }
+  api("change_password", {token:token, current:cur, password:nw}).then(function(out){
+    if(!out.ok){
+      err.textContent = out.error === "current" ? "كلمة السر الحالية غلط" : "مش قادر أغيّرها دلوقتي، جرب تاني";
+      return;
+    }
+    token = out.token;
+    localStorage.setItem("wibtik.admin", token);
+    document.getElementById("pwCur").value = "";
+    document.getElementById("pwNew").value = "";
+    document.getElementById("pwNew2").value = "";
+    err.style.color = "#067647";
+    err.textContent = "تم تغيير كلمة السر";
+    setTimeout(function(){ document.getElementById("pwBox").style.display = "none"; err.textContent = ""; err.style.color = ""; }, 1800);
+  }).catch(function(){ err.textContent = "النت وقع، جرب تاني"; });
 }
 
 function load(){
