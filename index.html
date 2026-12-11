@@ -975,7 +975,8 @@ async function renderDeliveries(){
     }).join(" ");
     const link = it.link ? '<a class="btn btn-line btn-sm" href="'+esc(it.link)+'" target="_blank" rel="noopener">افتح الشغل</a>' : '';
     return '<div class="order"><div class="top"><h4>'+esc(it.service||"")+'</h4><span class="badge">'+esc(it.id||"")+'</span></div>'
-      + '<div class="meta">اتسلّم: '+new Date(it.at||Date.now()).toLocaleString("ar-EG")+'</div>'
+      + (orderCreatedOf(it.id) ? '<div class="meta">اتطلب: '+fmtMin(orderCreatedOf(it.id))+'</div>' : '')
+      + '<div class="meta">اتسلّم: '+fmtMin(it.at)+'</div>'
       + (it.note ? '<pre>'+esc(it.note)+'</pre>' : '')
       + ((files||link) ? '<div class="row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+files+link+'</div>' : '')
       + '</div>';
@@ -1208,7 +1209,17 @@ const ST_LABEL = {new:"جديد — مستني مراجعة عمرو", approved:
 function stKey(st){ return ST_LABEL[st] ? st : "new"; }
 function stLabel(st){ return ST_LABEL[st] || ST_LABEL.new; }
 
-async function renderOrders(){
+async function fmtMin(d){
+  const t = new Date(d);
+  if(!d || isNaN(t.getTime())) return "";
+  return t.toLocaleString("ar-EG", {year:"numeric", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"});
+}
+function orderCreatedOf(id){
+  const d = DB.read();
+  const m = (d.orders||[]).filter(function(o){ return o.id === id; })[0];
+  return (m && (m.created || m.at)) || "";
+}
+function renderOrders(){
   const box = document.getElementById("ordersList");
   box.innerHTML = '<div class="empty">بنجيب طلباتك…</div>';
   const d = DB.read();
@@ -1221,8 +1232,9 @@ async function renderOrders(){
   box.innerHTML = list.map(function(o){
     const fl = (o.files||[]).map(function(f){ return f.url ? '<a href="'+f.url+'" target="_blank" rel="noopener">ملف: '+f.name+'</a>' : 'ملف: '+f.name; }).join(" ");
     return '<div class="order"><div class="top"><h4>'+o.service+'</h4><span class="badge">'+o.id+'</span></div>'
-      + '<div class="meta">'+new Date(o.created).toLocaleString("ar-EG")+'</div>'
+      + '<div class="meta">اتطلب: '+fmtMin(o.created || o.at)+'</div>'
       + '<div class="stline"><span class="st '+stKey(o.status)+'">'+stLabel(o.status)+'</span></div>'
+      + ((o.status === "delivered" && o.delivery && o.delivery.at) ? '<div class="meta">اتسلّم: '+fmtMin(o.delivery.at)+'</div>' : '')
       + '<pre>'+orderTextFrom(o)+'</pre>'
       + (fl ? '<div class="meta" style="margin-top:8px">'+fl+'</div>' : '')
       + '</div>';
