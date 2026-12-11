@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ويب تك | تصميم مواقع، ميديا باينج، أتمتة وفيديوهات AI</title>
+<meta name="description" content="ويب تك — عمرو محمد. تصميم مواقع ومتاجر، إدارة حملات إعلانية، أتمتة بالذكاء الاصطناعي، وفيديوهات AI. اطلب خدمتك من هنا والمساعد الذكي يجهّز طلبك.">
+<meta name="theme-color" content="#6C4BF0">
+<meta property="og:title" content="ويب تك | مواقع، ميديا باينج، أتمتة وفيديوهات AI">
+<meta property="og:description" content="اختار الخدمة، جاوب الأسئلة، والمساعد الذكي يجهّز طلبك ويوصله لعمرو على واتساب.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%236C4BF0'/%3E%3Cpath d='M22 40 L34 82 L48 56 L62 82 L74 40' fill='none' stroke='%23fff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M88 26 V88' stroke='%23fff' stroke-width='11' stroke-linecap='round'/%3E%3Ccircle cx='88' cy='72' r='17' fill='none' stroke='%23fff' stroke-width='11'/%3E%3C/svg%3E">
+<style>
+:root{
+  --purple:#6C4BF0;
+  --purple-2:#9C8CFF;
+  --purple-soft:#F1EDFF;
+  --ink:#14121F;
+  --ink-2:#4A4560;
+  --muted:#8A85A0;
+  --line:#EAE7F5;
+  --white:#fff;
+  --ok:#12B76A;
+  --warn:#F79009;
+  --radius:20px;
+  --shadow:0 10px 30px rgba(76,54,180,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  background:#FBFAFF;color:var(--ink);line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+button{font-family:inherit}
+a{color:var(--purple);text-decoration:none}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+.screen{display:none;animation:fade .28s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- logo ---------- */
+.logo{display:inline-flex;align-items:center;gap:10px}
+.logo svg{display:block}
+.logo .word{font-weight:900;letter-spacing:-.5px;font-size:20px}
+.logo .word span{color:var(--purple)}
+
+/* ---------- auth ---------- */
+#auth{min-height:100vh;display:none;align-items:center;justify-content:center;padding:28px 16px;
+  background:radial-gradient(1100px 520px at 50% -10%,#EDE8FF 0%,#FBFAFF 58%)}
+#auth.on{display:flex}
+.auth-card{width:100%;max-width:430px;background:#fff;border-radius:26px;padding:30px 24px 26px;
+  box-shadow:0 24px 60px rgba(76,54,180,.13);border:1px solid #F0ECFF}
+.auth-logo{display:flex;justify-content:center;margin-bottom:6px}
+.auth-h{text-align:center;font-size:23px;font-weight:900;margin:10px 0 4px}
+.auth-p{text-align:center;color:var(--muted);font-size:14px;margin:0 0 20px}
+.tabs{display:flex;background:var(--purple-soft);border-radius:14px;padding:5px;margin-bottom:18px}
+.tabs button{flex:1;border:0;background:transparent;padding:11px 0;border-radius:10px;font-weight:700;font-size:15px;color:var(--ink-2);cursor:pointer;transition:.2s}
+.tabs button.on{background:#fff;color:var(--purple);box-shadow:0 2px 8px rgba(76,54,180,.12)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;color:var(--ink-2)}
+.input,select,textarea{
+  width:100%;border:1.5px solid var(--line);background:#FCFBFF;border-radius:13px;
+  padding:13px 14px;font-size:15px;font-family:inherit;color:var(--ink);transition:.18s;outline:none
+}
+.input:focus,select:focus,textarea:focus{border-color:var(--purple-2);background:#fff;box-shadow:0 0 0 4px rgba(108,75,240,.09)}
+textarea{min-height:96px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;
+  padding:14px 22px;font-size:15.5px;font-weight:800;cursor:pointer;transition:.18s;width:100%}
+.btn-main{background:var(--purple);color:#fff;box-shadow:0 10px 24px rgba(108,75,240,.28)}
+.btn-main:active{transform:translateY(1px)}
+.btn-main:disabled{opacity:.55;box-shadow:none;cursor:not-allowed}
+.btn-ghost{background:var(--purple-soft);color:var(--purple)}
+.btn-line{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn-sm{width:auto;padding:10px 16px;font-size:14px;border-radius:11px}
+.err{color:#D92D20;font-size:13px;font-weight:700;margin:6px 0 0;min-height:18px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+/* ---------- app shell ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(251,250,255,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)}
+.topbar .inner{max-width:860px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--purple-soft);color:var(--purple);
+  display:grid;place-items:center;font-weight:900;font-size:15px;border:1.5px solid #E3DBFF;cursor:pointer}
+.menu{position:absolute;inset-inline-end:18px;top:60px;background:#fff;border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow);padding:8px;min-width:190px;display:none;z-index:50}
+.menu.on{display:block}
+.menu button{display:block;width:100%;text-align:right;background:none;border:0;padding:11px 12px;border-radius:10px;
+  font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer}
+.menu button:hover{background:var(--purple-soft)}
+.menu button.danger{color:#D92D20}
+
+.hero{padding:26px 0 10px}
+.hero h1{font-size:clamp(26px,6vw,36px);line-height:1.3;font-weight:900;margin:0 0 10px;letter-spacing:-.4px}
+.hero h1 em{font-style:normal;color:var(--purple)}
+.hero p{color:var(--ink-2);font-size:15.5px;margin:0;max-width:560px}
+.about{margin:20px 0 6px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.about h2{font-size:17px;margin:0 0 10px;font-weight:900}
+.about p{margin:0 0 10px;font-size:14.8px;color:var(--ink-2)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat{flex:1;min-width:110px;background:var(--purple-soft);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:19px;color:var(--purple);font-weight:900}
+.stat span{font-size:12px;color:var(--ink-2);font-weight:700}
+
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:30px 0 12px}
+.sec-title h2{font-size:19px;margin:0;font-weight:900}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+.svc{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;
+  transition:.18s;box-shadow:0 4px 16px rgba(76,54,180,.04);text-align:right;width:100%}
+.svc:hover{border-color:var(--purple-2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.svc .ico{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:var(--purple-soft);display:grid;place-items:center;font-size:22px}
+.svc h3{margin:0 0 4px;font-size:16.5px;font-weight:900}
+.svc p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
+.svc .go{font-size:19px;font-weight:800;color:var(--purple-2);flex:0 0 auto}
+.svc .txt{flex:1;min-width:0}
+
+/* ---------- service form ---------- */
+.page-head{display:flex;align-items:center;gap:10px;padding:16px 0 6px}
+.back{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+  display:grid;place-items:center;cursor:pointer;font-size:17px;color:var(--ink);flex:0 0 auto}
+.page-head h2{margin:0;font-size:20px;font-weight:900}
+.page-head .sub{font-size:13px;color:var(--muted);font-weight:700}
+.form-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:14px 0 18px;box-shadow:var(--shadow)}
+.q{margin-bottom:18px}
+.q:last-child{margin-bottom:0}
+.q .lbl{font-size:14.5px;font-weight:800;margin-bottom:7px;display:block}
+.q .lbl .req{color:#D92D20}
+.q .note{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#FCFBFF;border-radius:11px;padding:9px 13px;font-size:13.5px;
+  font-weight:700;color:var(--ink-2);cursor:pointer;transition:.15s}
+.chip.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#FCFBFF;border-radius:12px;padding:11px 13px;cursor:pointer;font-size:14.5px;font-weight:600}
+.opt.on{border-color:var(--purple);background:var(--purple-soft)}
+.opt input{accent-color:var(--purple);width:17px;height:17px}
+.filebox{display:block;width:100%;box-sizing:border-box;border:1.5px dashed #D6CCFF;background:#FBF9FF;border-radius:14px;padding:18px 14px;text-align:center;cursor:pointer;transition:.18s}
+.filebox:hover{background:var(--purple-soft)}
+.filebox .fi{font-size:22px}
+.filebox b{display:block;font-size:14px;margin-top:4px}
+.filebox small{color:var(--muted);font-size:12px}
+.files{margin-top:8px;font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
+.sticky-submit{position:sticky;bottom:0;background:linear-gradient(to top,#FBFAFF 70%,rgba(251,250,255,0));padding:14px 0 18px;z-index:30}
+
+/* ---------- assistant ---------- */
+.fab{position:fixed;inset-inline-start:16px;bottom:18px;z-index:60;background:var(--purple);color:#fff;border:0;
+  border-radius:999px;padding:13px 18px;font-size:14.5px;font-weight:800;box-shadow:0 12px 28px rgba(108,75,240,.38);
+  display:flex;align-items:center;gap:8px;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:70;background:rgba(20,18,31,.35);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet-inner{background:#fff;width:100%;max-height:86vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;
+  max-width:860px;margin:0 auto;animation:up .26s ease}
+@keyframes up{from{transform:translateY(40px)}to{transform:none}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.sheet-head b{font-size:15.5px}
+.sheet-head .x{border:0;background:var(--purple-soft);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;color:var(--ink)}
+.chat{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:#FBFAFF}
+.msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:14.3px;line-height:1.6}
+.msg.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;border-top-right-radius:6px}
+.msg.me{background:var(--purple);color:#fff;align-self:flex-end;border-top-left-radius:6px}
+.msg.sys{background:#EAFBF1;border:1px solid #C7F0D8;color:#087443;align-self:center;font-size:13px;font-weight:700}
+.chat-input{display:flex;gap:8px;padding:12px 14px 16px;border-top:1px solid var(--line);background:#fff}
+.chat-input input{flex:1;border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;font-size:14.5px;font-family:inherit;outline:none}
+.chat-input button{border:0;background:var(--purple);color:#fff;border-radius:13px;padding:0 18px;font-weight:800;cursor:pointer}
+
+/* ---------- orders / success ---------- */
+.order{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
+.order .top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px}
+.order .badge{font-size:11.5px;font-weight:800;background:#EAFBF1;color:#087443;padding:3px 9px;border-radius:999px}
+.order h4{margin:0;font-size:15px}
+.order .meta{font-size:12.5px;color:var(--muted)}
+.order pre{white-space:pre-wrap;font-family:inherit;font-size:13px;color:var(--ink-2);margin:10px 0 0;
+  background:#FBFAFF;border-radius:10px;padding:10px;max-height:200px;overflow:auto}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14.5px}
+.ok-screen{text-align:center;padding:50px 20px}
+.ok-screen .tick{width:78px;height:78px;border-radius:50%;background:#EAFBF1;color:#12B76A;display:grid;place-items:center;
+  font-size:36px;margin:0 auto 18px}
+.ok-screen h2{font-size:22px;margin:0 0 8px}
+.ok-screen p{color:var(--ink-2);font-size:14.5px;margin:0 auto 20px;max-width:420px}
+.footer{text-align:center;color:var(--muted);font-size:12.5px;padding:26px 10px 34px;line-height:1.9}
+.footer b{color:var(--ink-2)}
+#service .wrap{padding-bottom:110px}
+</style>
+</head>
+<body>
+
+<!-- ================= AUTH ================= -->
+<div class="screen on" id="auth">
+  <div class="auth-card">
+    <div class="auth-logo" id="authLogo"></div>
+    <h1 class="auth-h" id="authH">أهلاً بيك في ويب تك</h1>
+    <p class="auth-p" id="authP">اعمل حسابك مرة واحدة، وبعد كده تدخل على طول</p>
+    <div class="tabs">
+      <button id="tabLogin" class="on" onclick="setAuthMode('login')">تسجيل دخول</button>
+      <button id="tabSignup" onclick="setAuthMode('signup')">حساب جديد</button>
+    </div>
+    <form id="authForm" onsubmit="return submitAuth(event)">
+      <div class="field" id="fName" style="display:none">
+        <label>الاسم</label>
+        <input class="input" id="inName" type="text" autocomplete="name" placeholder="اسمك زي ما تحب نناديك بيه">
+      </div>
+      <div class="field">
+        <label>رقم الموبايل</label>
+        <input class="input" id="inPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx">
+      </div>
+      <div class="field">
+        <label>كلمة السر</label>
+        <input class="input" id="inPass" type="password" autocomplete="current-password" placeholder="٦ حروف أو أرقام على الأقل">
+      </div>
+      <p class="err" id="authErr"></p>
+      <button class="btn btn-main" type="submit" id="authBtn">دخول</button>
+      <p class="hint" style="text-align:center">بياناتك بتتحفظ عندك على الجهاز، ومش بنطلب إيميل.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ================= HOME ================= -->
+<div class="screen" id="home">
+  <div class="topbar"><div class="inner">
+    <div class="logo" id="homeLogo"></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn btn-ghost btn-sm" onclick="go('orders')">طلباتي</button>
+      <div class="avatar" id="avatar" onclick="toggleMenu(event)">ع</div>
+    </div>
+    <div class="menu" id="menu">
+      <button onclick="go('orders')">📋 طلباتي</button>
+      <button onclick="openWa()">💬 كلمني على واتساب</button>
+      <button class="danger" onclick="logout()">تسجيل خروج</button>
+    </div>
+  </div></div>
+
+  <div class="wrap">
+    <div class="hero">
+      <h1 id="greet">أهلاً <em id="uName">بيك</em></h1>
+      <p>اختار الخدمة اللي محتاجها، جاوب على الأسئلة، والمساعد الذكي يجهّز طلبك كامل ويوصلني على واتساب.</p>
+    </div>
+
+    <div class="about">
+      <h2>نبذة عن شغلي</h2>
+      <p>أنا <b>عمرو محمد</b>. بشتغل ميديا باير — إدارة حملات إعلانية ممولة على فيسبوك وإنستجرام وتيك توك — وبعمل مواقع ومتاجر وأنظمة حجز للشركات والمحلات، وبظبط أتمتة بالذكاء الاصطناعي تشيل الشغل اليدوي، وبعمل فيديوهات AI للإعلانات.</p>
+      <p>شغلي كله على أساس إن العميل يفهم بياخد إيه، ويقدر يعدّل ويشوف النتيجة بنفسه.</p>
+    </div>
+
+    <div class="sec-title"><h2>الخدمات</h2></div>
+    <div class="grid" id="svcGrid"></div>
+
+    <div class="footer">
+      <b>ويب تك</b> — عمرو محمد عبد الرحيم<br>
+      للتواصل: <a href="tel:01067763081">01067763081</a> · <a href="#" onclick="openWa();return false">واتساب</a><br>
+      <span style="opacity:.75">© 2026 ويب تك. جميع الحقوق محفوظة.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SERVICE ================= -->
+<div class="screen" id="service">
+  <div class="topbar"><div class="inner">
+    <div class="logo" id="svcLogo"></div>
+    <button class="btn btn-ghost btn-sm" onclick="go('home')">الرئيسية</button>
+  </div></div>
+  <div class="wrap">
+    <div class="page-head">
+      <button class="back" onclick="go('home')" aria-label="رجوع">→</button>
+      <div><h2 id="svcTitle"></h2><div class="sub" id="svcSub"></div></div>
+    </div>
+    <div class="form-card" id="svcForm"></div>
+    <div class="sticky-submit">
+      <button class="btn btn-line" onclick="openChat()" style="margin-bottom:9px">جهّز طلبك مع المساعد الذكي</button>
+      <button class="btn btn-main" onclick="submitOrder()">إرسال الطلب</button>
+      <p class="hint" style="text-align:center;margin-top:8px">الطلب هيوصلك على واتساب، وهيتحفظ في «طلباتي».</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ORDERS ================= -->
+<div class="screen" id="orders">
+  <div class="topbar"><div class="inner">
+    <div class="logo" id="ordLogo"></div>
+    <button class="btn btn-ghost btn-sm" onclick="go('home')">الرئيسية</button>
+  </div></div>
+  <div class="wrap">
+    <div class="page-head">
+      <button class="back" onclick="go('home')" aria-label="رجوع">→</button>
+      <div><h2>طلباتي</h2><div class="sub">كل طلب بعتّه من الحساب ده</div></div>
+    </div>
+    <div id="ordersList"></div>
+  </div>
+</div>
+
+<!-- ================= SUCCESS ================= -->
+<div class="screen" id="done">
+  <div class="wrap">
+    <div class="ok-screen">
+      <div class="tick">✓</div>
+      <h2>طلبك وصل</h2>
+      <p>فتحتلك واتساب بالطلب كامل — ابعت الرسالة وهتلاقي ردّي عليك في أقرب وقت. الطلب محفوظ برضه في «طلباتي».</p>
+      <button class="btn btn-main" onclick="openWa()" style="max-width:320px;margin:0 auto 10px">افتح واتساب تاني</button>
+      <button class="btn btn-line" onclick="go('orders')" style="max-width:320px;margin:0 auto">شوف طلباتي</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ASSISTANT ================= -->
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeChat()">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <b>مساعد ويب تك</b>
+      <button class="x" onclick="closeChat()">✕</button>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="chat-input">
+      <input id="chatIn" placeholder="اكتب ردك هنا…" onkeydown="if(event.key==='Enter')sendChat()">
+      <button onclick="sendChat()">إرسال</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG — backend / AI hooks
+   local  : accounts + orders saved on this device (works now)
+   firebase: set firebase.databaseURL + apiKey to switch on
+   ai.endpoint: a server-side proxy (Gemini). Never put a key here.
+   ========================================================= */
+const CONFIG = {
+  backend: "local",              // "local" | "firebase"
+  firebase: { apiKey: "", databaseURL: "" },
+  ai: { endpoint: "", model: "gemini" },   // POST {messages:[...], service:"ads"}
+  phone: "201067763081",         // where orders arrive
+  phoneLocal: "01067763081"
+};
+
+const LOGO_SVG = (w,h,colorB) => `
+<svg width="${w}" height="${h}" viewBox="0 0 128 108" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="wb">
+  <path d="M8 26 L26 88 L48 52 L70 88 L88 26" stroke="#9C8CFF" stroke-width="13" stroke-linecap="square" stroke-linejoin="miter" fill="none"/>
+  <path d="M107 6 V88" stroke="${colorB}" stroke-width="13" stroke-linecap="square"/>
+  <circle cx="107" cy="66" r="22" stroke="${colorB}" stroke-width="13" fill="none"/>
+</svg>`;
+const LOGO_MARK = `<div class="logo"><span style="width:42px;height:36px;display:inline-block">${LOGO_SVG(42,36,"#14121F")}</span><span class="word">ويب<span> تك</span></span></div>`;
+
+/* ---------- storage ---------- */
+const DB = {
+  key: "wibtik.v1",
+  read(){ try{ return JSON.parse(localStorage.getItem(this.key)) || {users:[],session:null,orders:[]}; }catch(e){ return {users:[],session:null,orders:[]}; } },
+  write(d){ try{ localStorage.setItem(this.key, JSON.stringify(d)); }catch(e){} }
+};
+async function hash(txt){
+  if(!crypto.subtle) return "p"+txt;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("wibtik|"+txt));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+const normPhone = p => (p||"").replace(/[^\d]/g,"").replace(/^20/,"0").replace(/^0?1/,"01");
+const validPhone = p => /^01[0-9]{9}$/.test(p);
+
+/* ---------- state ---------- */
+let state = { user:null, service:null, answers:{}, files:{} };
+let authMode = "login";
+
+/* ---------- boot ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("authLogo").innerHTML = `<div style="display:flex;align-items:center;gap:10px">${LOGO_SVG(64,54,"#14121F")}<span style="font-size:26px;font-weight:900">ويب<span style="color:var(--purple)"> تك</span></span></div>`;
+  ["homeLogo","svcLogo","ordLogo"].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=LOGO_MARK; });
+  renderServices();
+  const d = DB.read();
+  if(d.session){
+    const u = d.users.find(x=>x.phone===d.session);
+    if(u){ state.user=u; enterApp(); return; }
+  }
+  setAuthMode("login");
+});
+
+/* ---------- auth ---------- */
+function setAuthMode(m){
+  authMode = m;
+  document.getElementById("tabLogin").classList.toggle("on", m==="login");
+  document.getElementById("tabSignup").classList.toggle("on", m==="signup");
+  document.getElementById("fName").style.display = m==="signup" ? "block":"none";
+  document.getElementById("authBtn").textContent = m==="signup" ? "إنشاء الحساب" : "دخول";
+  document.getElementById("authH").textContent = m==="signup" ? "اعمل حسابك" : "أهلاً بيك في ويب تك";
+  document.getElementById("authP").textContent = m==="signup" ? "اسمك ورقمك وكلمة سر، وخلاص" : "دخل برقمك وكلمة السر";
+  document.getElementById("authErr").textContent = "";
+}
+
+async function submitAuth(e){
+  e.preventDefault();
+  const name = document.getElementById("inName").value.trim();
+  const phone = normPhone(document.getElementById("inPhone").value);
+  const pass = document.getElementById("inPass").value;
+  const err = document.getElementById("authErr");
+  err.textContent = "";
+  if(!validPhone(phone)){ err.textContent = "رقم الموبايل مش مظبوط — اكتبه ١١ رقم زي 01012345678"; return false; }
+  if(pass.length < 6){ err.textContent = "كلمة السر ٦ حروف أو أرقام على الأقل"; return false; }
+  const d = DB.read();
+  const h = await hash(pass);
+  if(authMode === "signup"){
+    if(!name){ err.textContent = "اكتب اسمك الأول"; return false; }
+    if(d.users.some(u=>u.phone===phone)){ err.textContent = "الرقم ده معمول بيه حساب قبل كده — دخل بيه"; return false; }
+    const user = { name, phone, pass:h, at:new Date().toISOString() };
+    d.users.push(user); d.session = phone; DB.write(d);
+    state.user = user; enterApp();
+  } else {
+    const user = d.users.find(u=>u.phone===phone);
+    if(!user || user.pass!==h){ err.textContent = "الرقم أو كلمة السر مش صح"; return false; }
+    d.session = phone; DB.write(d);
+    state.user = user; enterApp();
+  }
+  return false;
+}
+
+function enterApp(){
+  document.getElementById("uName").textContent = state.user.name.split(" ")[0];
+  document.getElementById("avatar").textContent = (state.user.name||"ع").trim()[0];
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  document.getElementById("home").classList.add("on");
+  history.replaceState({screen:"home"},"","#home");
+  window.scrollTo(0,0);
+}
+
+function logout(){
+  const d = DB.read(); d.session = null; DB.write(d);
+  state.user = null;
+  document.getElementById("menu").classList.remove("on");
+  document.getElementById("inPass").value="";
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  document.getElementById("auth").classList.add("on");
+  setAuthMode("login");
+}
+
+/* ---------- nav (back steps inside the site) ---------- */
+function go(screen, opts){
+  document.getElementById("menu").classList.remove("on");
+  if(screen==="service" && opts && opts.id) openService(opts.id, false);
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  document.getElementById(screen).classList.add("on");
+  if(screen==="orders") renderOrders();
+  history.pushState({screen},"","#"+screen);
+  window.scrollTo(0,0);
+}
+window.addEventListener("popstate", (e)=>{
+  if(document.getElementById("sheet").classList.contains("on")){ closeChat(); return; }
+  const st = e.state && e.state.screen ? e.state.screen : (state.user ? "home" : "auth");
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  document.getElementById(screen = document.getElementById(st) ? st : "home").classList.add("on");
+  if(st==="orders") renderOrders();
+});
+
+/* ---------- services ---------- */
+const SERVICES = [
+  { id:"ads", icon:"📈", name:"ميديا باينج", short:"حملات إعلانية ممولة على فيسبوك وإنستجرام وتيك توك",
+    sub:"حملات ممولة تجيبلك عملاء فعلاً، مش مجرد لايكات",
+    fields:[
+      {k:"business", l:"اسم النشاط أو المنتج", t:"text", req:true, ph:"مثال: مطعم أبو حمزة — فرع سموحة"},
+      {k:"field", l:"مجال النشاط", t:"select", opts:["مطاعم وكافيهات","ملابس وأزياء","صحة وجمال","عقارات","تعليم ودورات","خدمات ومنتجات منزلية","سيارات","أخرى"]},
+      {k:"area", l:"المدن أو المناطق المستهدفة", t:"text", ph:"مثال: الإسكندرية — سموحة وسيدي جابر"},
+      {k:"audience", l:"الفئة المستهدفة (السن والاهتمامات)", t:"textarea", ph:"مثال: بنات 20–35، مهتمين بالموضة والعرايس"},
+      {k:"goal", l:"هدف الحملة", t:"radio", opts:["مبيعات","رسائل واتساب","مكالمات تليفون","زيارات للموقع","متابعين وتفاعل"]},
+      {k:"budget", l:"ميزانية الإعلان الشهرية", t:"select", opts:["أقل من 3000 جنيه","3000 – 7000 جنيه","7000 – 15000 جنيه","أكثر من 15000 جنيه","مش محدد لسه"]},
+      {k:"page", l:"عندك صفحة أو حساب إعلاني شغال؟", t:"radio", opts:["أيوه وفيه متابعين","أيوه بس جديد","لأ ومحتاج نعملها"]},
+      {k:"offers", l:"عروضك الحالية", t:"textarea", ph:"مثال: خصم 20% على أول أوردر، توصيل مجاني فوق 300 جنيه"},
+      {k:"refs", l:"منافسين أو إعلانات بتعجبك", t:"textarea", ph:"اكتب أسماءهم أو وصف الإعلان"},
+      {k:"notes", l:"ملاحظات وميعاد محتاج الحملة تشتغل فيه", t:"textarea"}
+    ]},
+  { id:"automation", icon:"⚙️", name:"أتمتة AI", short:"أنظمة تشتغل لوحدها بدل الشغل اليدوي المتكرر",
+    sub:"شغل يدوي بيتكرر كل يوم؟ نخليه يشتغل لوحده",
+    fields:[
+      {k:"task", l:"إيه الشغل اليدوي اللي عايز تلغيه؟", t:"textarea", req:true, ph:"مثال: بكتب بيانات كل عميل في الشيت وببعته رسالة تأكيد يدوي"},
+      {k:"field", l:"مجالك", t:"text", ph:"مثال: عيادة أسنان / متجر ملابس / مركز تعليمي"},
+      {k:"tools", l:"الأدوات اللي بتستخدمها دلوقتي", t:"chips", opts:["واتساب","جوجل شيتس","إكسيل","n8n","ميكر Make","سيستم أو CRM","إيميل","مفيش أدوات"]},
+      {k:"data", l:"البيانات بتتخزن فين؟", t:"text", ph:"شيت، سيستم، ورق، تطبيق معين…"},
+      {k:"trigger", l:"إيه اللي بيشغّل العملية؟", t:"radio", opts:["رسالة واتساب","فورم أو موقع","إيميل جديد","ميعاد يومي/أسبوعي","يدوي من حد"]},
+      {k:"output", l:"المخرجات المطلوبة", t:"textarea", ph:"مثال: يتسجل في الشيت + رسالة تأكيد للعميل + تنبيه ليّ"},
+      {k:"users", l:"مين هيستخدم النظام؟", t:"text", ph:"أنا لوحدي / فريق من 3 / موظف استقبال…"},
+      {k:"access", l:"عندك وصول للأدوات والسيرفرات؟", t:"radio", opts:["أيوه","جزئياً","لأ محتاج مساعدة"]},
+      {k:"notes", l:"أي تفاصيل تانية", t:"textarea"}
+    ]},
+  { id:"web", icon:"💻", name:"تصميم مواقع", short:"موقع أو متجر أو نظام حجز باسمك، سريع وبيتحرك",
+    sub:"موقع يبيعلك وإنت نايم، وتقدر تعدّل فيه بنفسك",
+    fields:[
+      {k:"type", l:"نوع الموقع", t:"radio", opts:["موقع تعريفي للشركة","متجر إلكتروني","حجز مواعيد","منصة أو نظام إدارة","بورتفوليو شخصي"]},
+      {k:"field", l:"مجال النشاط", t:"text", ph:"مثال: صيدلية / مصنع ملابس / دكتور"},
+      {k:"pages", l:"الصفحات أو الأقسام المطلوبة", t:"textarea", ph:"مثال: رئيسية، منتجات، عننا، تواصل، صفحة أسئلة شائعة"},
+      {k:"style", l:"الألوان والستايل اللي بتحبه", t:"text", ph:"مثال: أسود وذهبي وفخم / بسيط أبيض"},
+      {k:"refs", l:"مواقع بتعجبك", t:"textarea", ph:"اكتب اللينكات أو الأسماء"},
+      {k:"content", l:"المحتوى (كلام وصور) جاهز؟", t:"radio", opts:["جاهز كامل","جزء منه","لأ محتاج مساعدة فيه"]},
+      {k:"brand", l:"عندك لوجو وهوية بصرية؟", t:"radio", opts:["أيوه","لأ محتاج واحد"]},
+      {k:"host", l:"الدومين والاستضافة", t:"radio", opts:["عندي الاتنين","محتاج مساعدة فيهم"]},
+      {k:"pay", l:"الموقع محتاج دفع أونلاين؟", t:"radio", opts:["أيوه","لأ","مش متأكد"]},
+      {k:"lang", l:"لغة الموقع", t:"radio", opts:["عربي","إنجليزي","الاتنين"]},
+      {k:"notes", l:"ميعاد التسليم وأي ملاحظات", t:"textarea"}
+    ]},
+  { id:"video", icon:"🎬", name:"فيديوهات AI", short:"فيديوهات إعلانية بالذكاء الاصطناعي لمنتجاتك",
+    sub:"فيديو إعلاني شكله احترافي، من غير استوديو ولا مصورين",
+    fields:[
+      {k:"idea", l:"فكرة الفيديو", t:"textarea", req:true, ph:"مثال: إعلان لكريم شعر — البنت بتعاني من التقصف وبعدين النتيجة"},
+      {k:"vtype", l:"نوع الفيديو", t:"select", opts:["إعلان منتج","ريلز ترويجي","شرح خدمة","شخصية أو أفاتار","موشن جرافيك"]},
+      {k:"platform", l:"المنصة", t:"chips", opts:["تيك توك","ريلز","شورتس","فيسبوك","يوتيوب"]},
+      {k:"duration", l:"المدة", t:"radio", opts:["15 ثانية","30 ثانية","60 ثانية","أكثر من دقيقة"]},
+      {k:"voice", l:"الصوت والتعليق", t:"radio", opts:["تعليق عربي","تعليق إنجليزي","موسيقى بس","مش متأكد"]},
+      {k:"look", l:"الستايل البصري", t:"text", ph:"مثال: نضيف وفخم، إضاءة ناعمة، ألوان هادية"},
+      {k:"upload", l:"ارفع فيديو أو صور مرجعية (اختياري)", t:"file", note:"ارفع المرجع اللي على أساسه نعمل الفيديو — فيديو، صور المنتج، أو الهوية."},
+      {k:"link", l:"لينك فيديو مرجعي (اختياري)", t:"url", ph:"https://…"},
+      {k:"script", l:"السكريبت جاهز؟", t:"radio", opts:["جاهز","محتاج مساعدة فيه","مش عايز سكريبت"]},
+      {k:"notes", l:"ميعاد التسليم وأي ملاحظات", t:"textarea"}
+    ]}
+];
+const svcById = id => SERVICES.find(s=>s.id===id);
+
+function renderServices(){
+  const g = document.getElementById("svcGrid");
+  g.innerHTML = SERVICES.map(s=>`
+    <button class="svc" onclick="openService('${s.id}',true)">
+      <div class="ico">${s.icon}</div>
+      <div class="txt"><h3>${s.name}</h3><p>${s.short}</p></div>
+      <div class="go">←</div>
+    </button>`).join("");
+}
+
+/* ---------- service form ---------- */
+function openService(id, push){
+  const s = svcById(id);
+  state.service = id; state.answers = {}; state.files = {};
+  document.getElementById("svcTitle").textContent = s.name;
+  document.getElementById("svcSub").textContent = s.sub;
+  document.getElementById("svcForm").innerHTML = s.fields.map(f=>fieldHTML(f)).join("");
+  if(push) go("service");
+}
+
+function fieldHTML(f){
+  const id = "f_"+f.k;
+  let inner = "";
+  if(f.t==="text" || f.t==="url"){
+    inner = `<input class="input" id="${id}" type="${f.t==="url"?"url":"text"}" placeholder="${f.ph||""}" oninput="setAnswer('${f.k}',this.value)">`;
+  } else if(f.t==="textarea"){
+    inner = `<textarea id="${id}" placeholder="${f.ph||""}" oninput="setAnswer('${f.k}',this.value)"></textarea>`;
+  } else if(f.t==="select"){
+    inner = `<select id="${id}" onchange="setAnswer('${f.k}',this.value)">
+      <option value="">اختار…</option>${f.opts.map(o=>`<option>${o}</option>`).join("")}</select>`;
+  } else if(f.t==="radio"){
+    inner = `<div class="opts" id="${id}">${f.opts.map((o,i)=>`
+      <label class="opt" onclick="pickRadio('${f.k}',this,'${esc(o)}')">
+        <input type="radio" name="${id}">${o}</label>`).join("")}</div>`;
+  } else if(f.t==="chips"){
+    inner = `<div class="chips" id="${id}">${f.opts.map(o=>`
+      <button type="button" class="chip" onclick="toggleChip('${f.k}',this,'${esc(o)}')">${o}</button>`).join("")}</div>`;
+  } else if(f.t==="file"){
+    inner = `<label class="filebox" for="${id}">
+        <div class="fi">⬆️</div><b>اختار ملف</b><small>فيديو أو صور — لغاية 100 ميجا</small>
+      </label>
+      <input id="${id}" type="file" accept="video/*,image/*" multiple style="display:none" onchange="setFiles('${f.k}',this.files)">
+      <div class="files" id="${id}_list"></div>`;
+  }
+  return `<div class="q"><label class="lbl">${f.l}${f.req?' <span class="req">*</span>':''}</label>
+    ${f.note?`<p class="note">${f.note}</p>`:""}${inner}</div>`;
+}
+const esc = t => String(t).replace(/'/g,"&#39;");
+
+function setAnswer(k,v){ state.answers[k]=v; }
+function pickRadio(k, el, v){
+  state.answers[k]=v;
+  [...el.parentNode.children].forEach(c=>c.classList.remove("on"));
+  el.classList.add("on");
+}
+function toggleChip(k, el, v){
+  el.classList.toggle("on");
+  const picked = [...el.parentNode.querySelectorAll(".chip.on")].map(c=>c.textContent.trim());
+  state.answers[k] = picked.join("، ");
+}
+function setFiles(k, fileList){
+  state.files[k] = [...fileList];
+  document.getElementById("f_"+k+"_list").innerHTML =
+    state.files[k].map(f=>`<span>📎 ${f.name} (${(f.size/1048576).toFixed(1)} ميجا)</span>`).join("");
+}
+
+/* ---------- submit ---------- */
+function orderText(){
+  const s = svcById(state.service);
+  const lines = [`طلب جديد من موقع ويب تك`, `الخدمة: ${s.name}`, `الاسم: ${state.user.name}`, `الموبايل: ${state.user.phone}`, ""];
+  s.fields.forEach(f=>{
+    const v = state.answers[f.k];
+    if(v && String(v).trim()) lines.push(`${f.l}: ${v}`);
+    if(f.t==="file" && state.files[f.k] && state.files[f.k].length)
+      lines.push(`${f.l}: ${state.files[f.k].map(x=>x.name).join("، ")}`);
+  });
+  lines.push("", `الوقت: ${new Date().toLocaleString("ar-EG")}`);
+  return lines.join("\n");
+}
+
+function submitOrder(){
+  const s = svcById(state.service);
+  const missing = s.fields.filter(f=>f.req && !String(state.answers[f.k]||"").trim());
+  if(missing.length){ alert("لسه فاضل: " + missing.map(m=>m.l).join("، ")); return; }
+  const txt = orderText();
+  const d = DB.read();
+  d.orders.unshift({ id:"WT-"+Date.now().toString().slice(-6), service:s.name, text:txt, at:new Date().toISOString(), phone:state.user.phone });
+  DB.write(d);
+  lastOrderText = txt;
+  go("done");
+  openWa();
+}
+
+let lastOrderText = "";
+function openWa(){
+  const txt = lastOrderText || "أهلاً عمرو، عايز أستفسر عن خدمات ويب تك";
+  window.open(`https://wa.me/${CONFIG.phone}?text=${encodeURIComponent(txt)}`,"_blank");
+}
+
+function renderOrders(){
+  const d = DB.read();
+  const mine = d.orders.filter(o=>o.phone===state.user.phone);
+  const box = document.getElementById("ordersList");
+  if(!mine.length){ box.innerHTML = `<div class="empty">مفيش طلبات لسه.<br>اختار خدمة من الرئيسية وابعت أول طلب.</div>`; return; }
+  box.innerHTML = mine.map(o=>`
+    <div class="order">
+      <div class="top"><h4>${o.service}</h4><span class="badge">${o.id}</span></div>
+      <div class="meta">${new Date(o.at).toLocaleString("ar-EG")}</div>
+      <pre>${o.text.replace(/</g,"&lt;")}</pre>
+    </div>`).join("");
+}
+
+/* ---------- assistant ---------- */
+let chatIdx = 0, chatOpen = false, chatBusy = false, chatHistory = [];
+
+function openChat(){
+  chatOpen = true;
+  document.getElementById("sheet").classList.add("on");
+  if(!document.getElementById("chat").children.length) startChat();
+}
+function closeChat(){
+  chatOpen = false;
+  document.getElementById("sheet").classList.remove("on");
+}
+function bubble(text, cls){
+  const el = document.createElement("div");
+  el.className = "msg "+cls;
+  el.textContent = text;
+  const c = document.getElementById("chat");
+  c.appendChild(el); c.scrollTop = c.scrollHeight;
+  return el;
+}
+
+function startChat(){
+  const s = svcById(state.service);
+  chatIdx = 0; chatHistory = [];
+  bubble(`أهلاً ${state.user.name.split(" ")[0]} — أنا مساعد ويب تك. هسألك كام سؤال عن ${s.name} وأجهّز طلبك كامل — تقدر ترد بجملة عادية.`, "bot");
+  askNext();
+}
+
+function askNext(){
+  const s = svcById(state.service);
+  const asked = s.fields.filter(f=>f.t!=="file");
+  if(chatIdx >= asked.length){
+    bubble("تمام، جهزت طلبك ✅ راجع التفاصيل في الفورم واضغط «إرسال الطلب».", "sys");
+    return;
+  }
+  const f = asked[chatIdx];
+  let q = f.l;
+  if(f.opts) q += ` — (${f.opts.join(" / ")})`;
+  bubble(q, "bot");
+  chatHistory.push({role:"assistant", text:q});
+}
+
+async function geminiTurn(text){
+  const s = svcById(state.service);
+  chatBusy = true;
+  const box = document.getElementById("chatIn");
+  box.disabled = true;
+  try{
+    const res = await fetch(CONFIG.ai.endpoint, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        service: s.id,
+        serviceName: s.name,
+        questions: s.fields.filter(f=>f.t!=="file").map(f=>({key:f.k,label:f.l,options:f.opts||null})),
+        answers: state.answers,
+        messages: chatHistory
+      })
+    });
+    if(!res.ok) throw new Error("bad status "+res.status);
+    const data = await res.json();
+    if(data.reply){ bubble(data.reply,"bot"); chatHistory.push({role:"assistant", text:data.reply}); }
+    if(data.answers && typeof data.answers==="object"){
+      Object.keys(data.answers).forEach(k=>{
+        const v = data.answers[k];
+        if(v===null || v===undefined || v==="") return;
+        state.answers[k] = String(v);
+        const f = s.fields.find(x=>x.k===k);
+        if(f) syncField(f, String(v));
+      });
+    }
+    if(data.done) bubble("تمام، جهزت طلبك ✅ راجع الفورم واضغط «إرسال الطلب».","sys");
+  }catch(e){
+    bubble("النت قطع مع المساعد. كمّل الأسئلة في الفورم زي ما هي واضغط «إرسال الطلب» — هيوصلك عادي.","sys");
+  }
+  box.disabled = false;
+  chatBusy = false;
+}
+
+function sendChat(){
+  const input = document.getElementById("chatIn");
+  const val = input.value.trim();
+  if(!val || chatBusy) return;
+  input.value = "";
+  bubble(val, "me");
+  chatHistory.push({role:"user", text:val});
+  if(CONFIG.ai.endpoint){ geminiTurn(val); return; }
+  const s = svcById(state.service);
+  const asked = s.fields.filter(f=>f.t!=="file");
+  const f = asked[chatIdx];
+  if(f){
+    state.answers[f.k] = val;
+    syncField(f, val);
+    chatIdx++;
+  }
+  setTimeout(askNext, 380);
+}
+
+function syncField(f, val){
+  const el = document.getElementById("f_"+f.k);
+  if(!el) return;
+  if(f.t==="text"||f.t==="url"||f.t==="textarea"){ el.value = val; }
+  else if(f.t==="select"){
+    const opt = [...el.options].find(o=>o.text.includes(val)||val.includes(o.text));
+    if(opt) el.value = opt.text;
+  } else if(f.t==="radio"){
+    [...el.children].forEach(c=>{
+      const t = c.textContent.trim();
+      const on = t===val || val.includes(t);
+      c.classList.toggle("on", on);
+      const r = c.querySelector("input"); if(r) r.checked = on;
+    });
+  } else if(f.t==="chips"){
+    [...el.children].forEach(c=>{
+      const t = c.textContent.trim();
+      if(val.includes(t)) c.classList.add("on");
+    });
+  }
+}
+</script>
+</body>
+</html>
