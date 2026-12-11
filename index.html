@@ -530,6 +530,7 @@ button{color:inherit}
     <div class="page-head">
       <button class="back" onclick="go('home')" aria-label="رجوع">→</button>
       <div><h2>طلباتي</h2><div class="sub">كل طلب بعتّه من الحساب ده</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="go('deliveries')">📦 التسليمات</button>
     </div>
     <div id="ordersList"></div>
   </div>
@@ -960,11 +961,12 @@ function renderServices(){
 async function renderDeliveries(){
   const box = document.getElementById("delivList");
   box.innerHTML = '<div class="empty">بنجيب تسليماتك…</div>';
-  let items = [];
+  let items = [], dlFailed = false;
   try{
     const out = await api("my_deliveries", {token: DB.read().session});
-    if(out && out.ok) items = out.items || [];
-  }catch(e){}
+    if(out && out.ok) items = out.items || []; else dlFailed = true;
+  }catch(e){ dlFailed = true; }
+  if(dlFailed && !items.length){ box.innerHTML = '<div class="empty">مش قادر أجيب التسليمات دلوقتي.<br>جرّب تاني بعد شوية.</div>'; return; }
   if(!items.length){
     box.innerHTML = '<div class="empty">مفيش تسليمات لسه.<br>أول ما الشغل يخلص ويعتمده عمرو هيظهر هنا.</div>';
     return;
