@@ -7,42 +7,53 @@
 <meta name="robots" content="noindex,nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--purple:#6C4BF0;--soft:#F1EDFF;--ink:#14121F;--muted:#8A85A0;--line:#EAE7F5}
+:root{--purple:#6C4BF0;--purple-d:#4B2FD6;--soft:#F1EDFF;--ink:#14121F;--muted:#8A85A0;--line:#EAE7F5}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Cairo",system-ui,Tahoma,sans-serif;background:#FBFAFF;color:var(--ink)}
-.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
-.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .top b{font-size:18px}
+.sub{font-size:12.5px;color:var(--muted);margin:0 0 16px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
 label{display:block;font-size:13px;font-weight:700;color:#4A4560;margin:10px 0 5px}
-input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:15px;background:#FCFBFF}
-button{border:0;border-radius:12px;padding:13px 18px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
-.btn{background:var(--purple);color:#fff;width:100%}
-.btn-sm{width:auto;padding:9px 14px;font-size:13.5px;border-radius:10px}
-.ghost{background:var(--soft);color:var(--purple)}
-.wa{background:#25D366;color:#fff;text-decoration:none;display:inline-block}
-.err{color:#D92D20;font-size:13px;font-weight:700;min-height:18px}
-.order{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
-.order h3{margin:0 0 4px;font-size:16px}
-.meta{font-size:12.5px;color:var(--muted)}
-.kv{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:14px}
+input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:15px;background:#FCFBFF;color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--purple);color:#fff;border:0;border-radius:12px;padding:13px 18px;font-weight:800;font-size:15px;width:100%}
+.btn-sm{border:0;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700}
+.ghost{background:var(--soft);color:var(--purple);border:1px solid var(--line)}
+.wa{background:#25D366;color:#fff;text-decoration:none;display:inline-block;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{background:#fff;border:1.5px solid var(--line);color:#4A4560;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700}
+.tabs button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.order{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:11px}
+.order h3{margin:0;font-size:16px}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.chip{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;border:1px solid}
+.chip.new{color:#8A5A00;background:#FFF6E5;border-color:#F7DFB0}
+.chip.approved{color:var(--purple-d);background:var(--soft);border-color:#DAD0FF}
+.chip.building{color:#0B5BA8;background:#EAF3FF;border-color:#CFE4FF}
+.chip.delivered{color:#067647;background:#EAFBF1;border-color:#BFEBD2}
+.meta{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.8;word-break:break-word}
+.kv{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px;font-size:13.5px}
 .kv div{display:flex;gap:8px;padding:3px 0}
-.kv span{color:var(--muted);flex:0 0 40%}
+.kv span{color:var(--muted);flex:0 0 38%}
 .kv b{font-weight:600}
-.row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.row{display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap}
 .empty{text-align:center;color:var(--muted);padding:40px 0}
+.err{color:#D92D20;font-size:13px;font-weight:700;min-height:18px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <b>ويب تك — الطلبات</b>
-    <button class="ghost btn-sm" id="out" style="display:none" onclick="logout()">خروج</button>
+    <button class="btn-sm ghost" id="out" style="display:none" onclick="logout()">خروج</button>
   </div>
+  <p class="sub">لوحة لصاحب الموقع بس.</p>
 
   <div class="card" id="loginCard">
     <div style="font-weight:900;font-size:17px;margin-bottom:4px">دخول الإدارة</div>
-    <div class="meta">لصاحب الموقع بس.</div>
+    <div class="meta">برقم الموبايل وكلمة السر بتوع حسابك في الموقع.</div>
     <label>رقم الموبايل</label>
     <input id="phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx">
     <label>كلمة السر</label>
@@ -51,7 +62,16 @@ button{border:0;border-radius:12px;padding:13px 18px;font-family:inherit;font-we
     <button class="btn" onclick="doLogin()">دخول</button>
   </div>
 
-  <div id="list"></div>
+  <div id="app" style="display:none">
+    <div class="tabs">
+      <button id="tAll" class="on" onclick="tab('tAll','all')">كل الطلبات</button>
+      <button id="tNew" onclick="tab('tNew','new')">جديدة</button>
+      <button id="tApp" onclick="tab('tApp','app')">موافق عليها</button>
+      <button id="tClients" onclick="tab('tClients','clients')">العملاء</button>
+    </div>
+    <div id="list"></div>
+    <p class="err" id="err2"></p>
+  </div>
 </div>
 <script>
 const API = "https://script.google.com/macros/s/AKfycbzxo3ajGUyGtGFO9TR6gz5CafcETTKK5xdK9xJjjJlX1yCCJ1fAl9bpLwFfz_gVFR3s7g/exec";
@@ -61,13 +81,18 @@ const SVC = {
   "تصميم مواقع":[["type","نوع الموقع"],["field","المجال"],["pages","الصفحات"],["style","الستايل"],["refs","مواقع مرجعية"],["content","المحتوى"],["brand","اللوجو"],["host","الدومين"],["pay","الدفع"],["lang","اللغة"],["notes","ملاحظات"]],
   "فيديوهات AI":[["idea","فكرة الفيديو"],["vtype","النوع"],["platform","المنصة"],["duration","المدة"],["voice","الصوت"],["look","الستايل"],["link","لينك مرجعي"],["script","السكريبت"],["notes","ملاحظات"]]
 };
+const ST = {new:"جديد", approved:"موافق عليه", building:"بيتبني", delivered:"تم التسليم"};
+const NEXT = {new:["approved","موافقة على الشغل"], approved:["building","ابدأ التنفيذ"], building:["delivered","تم التسليم"]};
 let token = localStorage.getItem("wibtik.admin") || "";
+let DATA = {orders:[], clients:[]}, VIEW = "all";
 
 async function api(action, payload){
   const res = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
     body: JSON.stringify(Object.assign({action:action}, payload||{}))});
   return await res.json();
 }
+function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function err2(m){ document.getElementById("err2").textContent = m || ""; }
 
 function doLogin(){
   const phone = (document.getElementById("phone").value||"").replace(/[^0-9]/g,"");
@@ -82,38 +107,93 @@ function doLogin(){
   }).catch(function(){ err.textContent = "النت وقع، جرب تاني"; });
 }
 
-function logout(){ token=""; localStorage.removeItem("wibtik.admin"); document.getElementById("list").innerHTML=""; document.getElementById("loginCard").style.display="block"; document.getElementById("out").style.display="none"; }
-
-function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function logout(){
+  token = ""; localStorage.removeItem("wibtik.admin");
+  DATA = {orders:[], clients:[]};
+  document.getElementById("list").innerHTML = "";
+  document.getElementById("app").style.display = "none";
+  document.getElementById("loginCard").style.display = "block";
+  document.getElementById("out").style.display = "none";
+}
 
 function load(){
-  api("admin_orders", {token:token}).then(function(out){
-    if(!out.ok){ logout(); return; }
+  Promise.all([api("admin_orders",{token:token}), api("admin_clients",{token:token})]).then(function(r){
+    if(!r[0].ok){ logout(); return; }
+    DATA.orders = r[0].orders || [];
+    DATA.clients = (r[1] && r[1].ok && r[1].clients) || [];
     document.getElementById("loginCard").style.display = "none";
+    document.getElementById("app").style.display = "block";
     document.getElementById("out").style.display = "inline-block";
-    const box = document.getElementById("list");
-    const orders = out.orders || [];
-    if(!orders.length){ box.innerHTML = '<div class="empty">مفيش طلبات لسه.</div>'; return; }
-    box.innerHTML = orders.map(function(o){
-      const fields = SVC[o.service] || [];
-      const rows = fields.map(function(f){
-        const v = o.answers && o.answers[f[0]];
-        return v ? '<div><span>'+esc(f[1])+'</span><b>'+esc(v)+'</b></div>' : '';
-      }).join("");
-      const files = (o.files||[]).map(function(f){
-        return f.url ? '<a href="'+esc(f.url)+'" target="_blank" rel="noopener">ملف: '+esc(f.name)+'</a>' : 'ملف: '+esc(f.name);
-      }).join(" · ");
-      const wa = "https://wa.me/2" + String(o.phone||"").replace(/^0/,"") + "?text=" + encodeURIComponent("أهلاً " + o.name + "، وصلني طلبك بخصوص " + o.service + " وهكلمك التفاصيل.");
-      return '<div class="order"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
-        + '<div class="meta">'+esc(o.phone)+' · '+new Date(o.created).toLocaleString("ar-EG")+' · '+esc(o.id)+'</div>'
-        + (rows ? '<div class="kv">'+rows+'</div>' : '')
-        + (files ? '<div class="meta" style="margin-top:8px">'+files+'</div>' : '')
-        + '<div class="row"><a class="btn-sm wa" style="text-decoration:none;padding:9px 14px;border-radius:10px" href="'+wa+'" target="_blank" rel="noopener">رد على واتساب</a></div>'
-        + '</div>';
-    }).join("");
+    render();
   }).catch(function(){
     document.getElementById("list").innerHTML = '<div class="empty">النت وقع، حدّث الصفحة.</div>';
   });
+}
+
+function render(){
+  const box = document.getElementById("list");
+  err2("");
+  if(VIEW === "clients"){
+    if(!DATA.clients.length){ box.innerHTML = '<div class="empty">مفيش عملاء لسه.</div>'; return; }
+    box.innerHTML = DATA.clients.map(function(c){
+      const wa = "https://wa.me/2" + String(c.phone||"").replace(/^0/,"") + "?text=" + encodeURIComponent("أهلاً " + (c.name||"") + "، معاك ويب تك.");
+      return '<div class="order"><div class="head"><h3>'+esc(c.name||"—")+'</h3>'
+        + '<span class="chip approved">'+c.orders+' طلب</span></div>'
+        + '<div class="meta">'+esc(c.phone)+' · انضم '+new Date(c.created).toLocaleDateString("ar-EG")+'</div>'
+        + '<div class="row"><a class="wa" href="'+wa+'" target="_blank" rel="noopener">واتساب</a></div></div>';
+    }).join("");
+    return;
+  }
+  const os = DATA.orders.filter(function(o){
+    if(VIEW === "new") return (o.status||"new") === "new";
+    if(VIEW === "app") return o.status === "approved" || o.status === "building";
+    return true;
+  });
+  if(!os.length){ box.innerHTML = '<div class="empty">مفيش طلبات في القسم ده.</div>'; return; }
+  box.innerHTML = os.map(function(o){
+    const st = o.status || "new";
+    const fields = SVC[o.service] || [];
+    const rows = fields.map(function(f){
+      const v = o.answers && o.answers[f[0]];
+      return v ? '<div><span>'+esc(f[1])+'</span><b>'+esc(v)+'</b></div>' : '';
+    }).join("");
+    const files = (o.files||[]).map(function(f){
+      return f.url ? '<a href="'+esc(f.url)+'" target="_blank" rel="noopener">ملف: '+esc(f.name)+'</a>' : 'ملف: '+esc(f.name);
+    }).join(" · ");
+    const wa = "https://wa.me/2" + String(o.phone||"").replace(/^0/,"") + "?text=" + encodeURIComponent("أهلاً " + o.name + "، وصلني طلبك بخصوص " + o.service + " وهكلمك التفاصيل.");
+    const nx = NEXT[st];
+    return '<div class="order"><div class="head"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
+      + '<span class="chip '+esc(st)+'">'+esc(ST[st]||st)+'</span></div>'
+      + '<div class="meta">'+esc(o.phone)+' · '+new Date(o.created).toLocaleString("ar-EG")+' · '+esc(o.id)+'</div>'
+      + (rows ? '<div class="kv">'+rows+'</div>' : '')
+      + (files ? '<div class="meta" style="margin-top:8px">'+files+'</div>' : '')
+      + '<div class="row">'
+      + (nx ? '<button class="btn-sm" style="background:var(--purple);color:#fff" data-move="'+esc(o.id)+'" data-to="'+nx[0]+'">'+nx[1]+'</button>' : '<span class="chip delivered">تم التسليم</span>')
+      + (st !== "new" ? '<button class="btn-sm ghost" data-move="'+esc(o.id)+'" data-to="new">رجّعه لجديد</button>' : '')
+      + '<a class="wa" href="'+wa+'" target="_blank" rel="noopener">رد على واتساب</a>'
+      + '</div></div>';
+  }).join("");
+  wire();
+}
+
+function wire(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-move]"), function(b){
+    b.addEventListener("click", function(){
+      const id = b.getAttribute("data-move"), to = b.getAttribute("data-to");
+      b.disabled = true;
+      api("admin_set_status", {token:token, id:id, status:to}).then(function(out){
+        if(!out.ok){ err2("مش قادر أغير الحالة، جرب تاني."); b.disabled = false; return; }
+        DATA.orders.forEach(function(o){ if(o.id === id) o.status = to; });
+        render();
+      }).catch(function(){ err2("النت وقع، جرب تاني."); b.disabled = false; });
+    });
+  });
+}
+
+function tab(id, view){
+  ["tAll","tNew","tApp","tClients"].forEach(function(x){ document.getElementById(x).className = ""; });
+  document.getElementById(id).className = "on";
+  VIEW = view; render();
 }
 
 if(token) load();
