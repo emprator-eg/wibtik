@@ -74,6 +74,14 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
 .note.chg{background:rgba(255,180,60,.10);border-color:rgba(255,180,60,.3)}
 .deliv{margin-top:10px;background:rgba(60,200,130,.10);border:1px solid rgba(60,200,130,.28);border-radius:12px;padding:10px 12px;font-size:13px}
 .deliv a{color:#6FE3A5;font-weight:800;margin-inline-end:10px}
+.deliv.cust{background:rgba(139,107,255,.12);border-color:rgba(139,107,255,.34)}
+.deliv.cust a{color:#B9A6FF}
+.deliv.panel{background:rgba(255,206,115,.10);border-color:rgba(255,206,115,.34)}
+.deliv.panel code{background:rgba(0,0,0,.35);border-radius:7px;padding:2px 7px;font-size:13px;color:#FFE0A3;direction:ltr;display:inline-block}
+.deliv .bad{color:#FF8A8A;font-weight:800;margin-inline-end:10px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.thumbs a{display:block;width:88px;height:88px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.16);margin:0}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .ebox{width:100%;box-sizing:border-box;min-height:92px;margin-top:10px;background:#151022;color:var(--ink);
   border:1px solid rgba(139,107,255,.35);border-radius:12px;padding:11px;font-family:inherit;font-size:13.5px;line-height:1.7}
 .up{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
@@ -144,6 +152,7 @@ async function api(action, payload, ms){
   } finally { clearTimeout(t); }
 }
 function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function driveId(u){ var m = String(u||"").match(/\/d\/([A-Za-z0-9_-]{10,})/); return m ? m[1] : ""; }
 function err2(m){ document.getElementById("err2").textContent = m || ""; }
 
 function doLogin(){
@@ -274,6 +283,27 @@ function cardHTML(o){
       + (dl.note ? '<div class="meta">'+esc(dl.note)+'</div>' : '') + '</div>' : '';
   const wa = "https://wa.me/2" + String(o.phone||"").replace(/^0/,"") + "?text=" + encodeURIComponent("أهلاً " + o.name + "، بخصوص طلبك: " + o.service + ".");
 
+  // ملفات/صور العميل اللي رفعها مع الطلب
+  const of = (o.files || []).filter(function(f){ return f && (f.url || f.error); });
+  const ofOk = of.filter(function(f){ return !!f.url; });
+  const custBlock = of.length ? '<div class="deliv cust"><b>صور/ملفات العميل (' + of.length + '):</b> '
+      + of.map(function(f){
+          return f.url
+            ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name || "ملف") + '</a>'
+            : '<span class="bad">فشل رفع: ' + esc(f.name || "ملف") + '</span>';
+        }).join("")
+      + (ofOk.length ? '<div class="thumbs">' + ofOk.map(function(f){
+          const fid = driveId(f.url);
+          return fid ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener"><img src="https://drive.google.com/thumbnail?id=' + esc(fid) + '&sz=w400" alt="" loading="lazy" onerror="this.parentNode.style.display=&quot;none&quot;"></a>' : '';
+        }).join("") + '</div>' : '')
+      + '</div>' : '';
+
+  // لوحة التحكم اللي العميل طلبها
+  const ans = o.answers || {};
+  const panelBlock = ans.admin_panel ? '<div class="deliv panel"><b>لوحة تحكم للعميل:</b> ' + esc(ans.admin_panel)
+      + (ans.admin_panel === "أيوه" ? '<div class="meta">المستخدم: <code>' + esc(ans.admin_user || "—") + '</code> · الباسورد: <code>' + esc(ans.admin_pass || "—") + '</code></div>' : '')
+      + '</div>' : '';
+
   const ed = EDIT[o.id];
   const edBox = ed ? '<textarea class="ebox" id="eb_'+esc(o.id)+'" placeholder="'
       + (ed.kind==="brief" ? "اكتب البريف بالشكل اللي تحب تشتغل عليه" : "اكتب المطلوب تعديله في الشغل")
@@ -308,6 +338,7 @@ function cardHTML(o){
     + '<span class="chip '+esc(st)+'">'+esc(ST_LABEL[st]||st)+'</span></div>'
     + '<div class="meta">'+esc(o.phone)+' · '+new Date(o.created).toLocaleString("ar-EG")+' · '+esc(o.id)+'</div>'
     + (kv ? '<div class="kv">'+kv+'</div>' : '')
+    + custBlock + panelBlock
     + brief + chg + deliv + edBox
     + '<div class="row">'+acts+'<a class="wa" href="'+wa+'" target="_blank" rel="noopener">رد على واتساب</a></div>'
     + '</div>';
