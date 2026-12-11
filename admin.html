@@ -81,6 +81,7 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
 .deliv .bad{color:#FF8A8A;font-weight:800;margin-inline-end:10px}
 .deliv.voice{background:rgba(90,180,255,.10);border-color:rgba(90,180,255,.32)}
 .deliv.voice audio{width:100%;max-width:420px;margin-top:8px;display:block}
+.deliv.voice .vplayer{width:100%;max-width:420px;height:96px;border:0;border-radius:10px;background:#0b0b12;margin-top:8px;display:block}
 .deliv.voice .vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
 .deliv.voice .vtext{margin-top:9px;font-size:13.5px;line-height:1.8;background:rgba(0,0,0,.22);border-radius:10px;padding:9px 11px;max-height:170px;overflow:auto}
 .deliv.voice .vtext b{color:#BBDCFF}
@@ -314,8 +315,10 @@ function cardHTML(o){
   const voiceBlock = voiceFiles.length ? '<div class="deliv voice"><b>تسجيل صوتي من العميل' + (ans.voice_secs ? ' (' + Math.floor(ans.voice_secs/60) + ':' + ('0' + (ans.voice_secs%60)).slice(-2) + ')' : '') + ':</b>'
       + voiceFiles.map(function(f){
           const fid = driveId(f.url);
-          const src = fid ? 'https://drive.google.com/uc?export=download&id=' + fid : '';
-          return '<div class="vrow"><audio controls preload="none" src="' + esc(src) + '"></audio>'
+          const player = fid
+            ? '<iframe class="vplayer" src="https://drive.google.com/file/d/' + esc(fid) + '/preview" title="تسجيل صوتي" loading="lazy" allow="autoplay"></iframe>'
+            : '';
+          return '<div class="vrow">' + player
             + '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">افتح التسجيل في درايف</a></div>';
         }).join("")
       + '<div class="vtext">' + (ans.voice_transcript
