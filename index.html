@@ -495,7 +495,7 @@ button{color:inherit}
         <label class="filebox" for="phInput">
           <div class="fi">🖼️</div>
           <b>اختار صور من الموبايل</b>
-          <small>لحد 6 صور · JPG أو PNG · كل صورة لحد 5 ميجا</small>
+          <small>لحد 6 صور · JPG أو PNG · بنصغّر الصور تلقائيًا</small>
         </label>
         <input id="phInput" type="file" accept="image/*" multiple style="display:none" onchange="photosPicked(this)">
         <div class="thumbs" id="phThumbs"></div>
@@ -1205,7 +1205,7 @@ function setFiles(k, fileList){
 }
 
 /* ---------- order extras: photos + admin panel ---------- */
-const PHOTO_MAX = 6, PHOTO_MAX_EACH = 5 * 1024 * 1024, PHOTO_MAX_TOTAL = 8 * 1024 * 1024;
+const PHOTO_MAX = 6, PHOTO_RAW_MAX = 20 * 1024 * 1024, PHOTO_MAX_EACH = 3 * 1024 * 1024, PHOTO_MAX_TOTAL = 8 * 1024 * 1024;
 let PHOTOS = [];
 let EXTRA = { admin_panel: "", admin_user: "", admin_pass: "" };
 
@@ -1290,9 +1290,10 @@ async function photosPicked(inp){
     const f = picked[i];
     if(PHOTOS.length >= PHOTO_MAX){ skipped.push("الحد الأقصى " + PHOTO_MAX + " صور"); break; }
     if(!/^image\//.test(f.type || "")){ skipped.push("«" + (f.name || "ملف") + "» مش صورة"); continue; }
-    if(f.size > PHOTO_MAX_EACH){ skipped.push("«" + f.name + "» أكبر من 5 ميجا"); continue; }
+    if(f.size > PHOTO_RAW_MAX){ skipped.push("«" + f.name + "» أكبر من 20 ميجا"); continue; }
     let p;
     try{ p = await preparePhoto(f); }catch(e){ skipped.push("مش قادر أقرا «" + (f.name || "الصورة") + "»"); continue; }
+    if(p.size > PHOTO_MAX_EACH){ skipped.push("«" + (f.name || "الصورة") + "» لسه كبيرة بعد التصغير"); continue; }
     const used = PHOTOS.reduce((s,x)=>s + x.size, 0);
     if(used + p.size > PHOTO_MAX_TOTAL){ skipped.push("حجم الصور كله زاد عن 8 ميجا"); continue; }
     PHOTOS.push(p); added++;
