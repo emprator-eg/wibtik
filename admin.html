@@ -295,9 +295,13 @@ function cardHTML(o){
       + '</div>'
       + '<div class="row"><button class="btn-sm ghost" data-op="reject" data-id="'+esc(o.id)+'">رفض الطلب</button></div>';
   } else if(st === "review"){
-    acts = '<button class="btn-sm" style="background:var(--purple);color:#fff" data-op="approve" data-id="'+esc(o.id)+'">موافقة وتسليم</button>'
+    const hasWork = ((dl.files||[]).length > 0) || String(dl.link||"").trim() !== "";
+    acts = (hasWork
+        ? '<button class="btn-sm" style="background:var(--purple);color:#fff" data-op="approve" data-id="'+esc(o.id)+'">موافقة وتسليم</button>'
+        : '<button class="btn-sm ghost" disabled>موافقة وتسليم</button>')
       + '<button class="btn-sm ghost" data-edit="delivery" data-id="'+esc(o.id)+'">تعديل</button>'
-      + '<button class="btn-sm ghost" data-op="redo" data-id="'+esc(o.id)+'">إعادة</button>';
+      + '<button class="btn-sm ghost" data-op="redo" data-id="'+esc(o.id)+'">إعادة</button>'
+      + (hasWork ? '' : '<div class="meta">ارفع الشغل الأول — مينفعش يتسلّم طلب من غير ملف أو لينك.</div>');
   }
 
   return '<div class="order"><div class="head"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
@@ -310,6 +314,14 @@ function cardHTML(o){
 }
 
 function move(id, op, extra){
+  if(op === "approve"){
+    const o = DATA.orders.filter(function(x){ return x.id === id; })[0] || {};
+    const dl = o.delivery || {};
+    if(o.status === "review" && !((dl.files||[]).length || String(dl.link||"").trim())){
+      err2("مش هينفع تسلّم من غير ملف أو لينك — ارفع الشغل الأول.");
+      return Promise.resolve(null);
+    }
+  }
   const body = Object.assign({token:token, id:id, op:op}, extra||{});
   return api("admin_update", body).then(function(out){
     if(!out || !out.ok){ err2("مش قادر أنفّذ: " + ((out&&out.error)||"خطأ")); return null; }
