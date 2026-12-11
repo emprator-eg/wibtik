@@ -67,6 +67,19 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
 .err{color:#FF8A8A}
 .wa{background:#25D366;color:#06280f}
 .meta{color:var(--muted)}
+
+.svc-tabs button{font-weight:800}
+.st-tabs button{font-size:12.5px;padding:7px 13px}
+.note{margin-top:10px;background:rgba(139,107,255,.10);border:1px solid rgba(139,107,255,.25);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.8}
+.note.chg{background:rgba(255,180,60,.10);border-color:rgba(255,180,60,.3)}
+.deliv{margin-top:10px;background:rgba(60,200,130,.10);border:1px solid rgba(60,200,130,.28);border-radius:12px;padding:10px 12px;font-size:13px}
+.deliv a{color:#6FE3A5;font-weight:800;margin-inline-end:10px}
+.ebox{width:100%;box-sizing:border-box;min-height:92px;margin-top:10px;background:#151022;color:var(--ink);
+  border:1px solid rgba(139,107,255,.35);border-radius:12px;padding:11px;font-family:inherit;font-size:13.5px;line-height:1.7}
+.up{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.up input[type=file]{font-size:12.5px;color:var(--ink-2);max-width:100%}
+.up input[type=text],.up input[type=url]{flex:1;min-width:170px;background:#151022;color:var(--ink);
+  border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:13px}
 </style>
 </head>
 <body>
@@ -102,12 +115,7 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
         <button class="btn" onclick="savePw()">حفظ كلمة السر</button>
       </div>
     </div>
-    <div class="tabs">
-      <button id="tAll" class="on" onclick="tab('tAll','all')">كل الطلبات</button>
-      <button id="tNew" onclick="tab('tNew','new')">جديدة</button>
-      <button id="tApp" onclick="tab('tApp','app')">موافق عليها</button>
-      <button id="tClients" onclick="tab('tClients','clients')">العملاء</button>
-    </div>
+<div id="tabbar"></div>
     <div id="list"></div>
     <p class="err" id="err2"></p>
   </div>
@@ -119,12 +127,13 @@ const SVC = {
   "AI automation":[["task","الشغل اليدوي"],["field","المجال"],["tools","الأدوات"],["data","البيانات"],["trigger","المشغّل"],["output","المخرجات"],["users","المستخدمين"],["access","الوصول"],["notes","ملاحظات"]],
   "أتمتة AI":[["task","الشغل اليدوي"],["field","المجال"],["tools","الأدوات"],["data","البيانات"],["trigger","المشغّل"],["output","المخرجات"],["users","المستخدمين"],["access","الوصول"],["notes","ملاحظات"]],
   "تصميم مواقع":[["type","نوع الموقع"],["field","المجال"],["pages","الصفحات"],["style","الستايل"],["refs","مواقع مرجعية"],["content","المحتوى"],["brand","اللوجو"],["host","الدومين"],["pay","الدفع"],["lang","اللغة"],["notes","ملاحظات"]],
+  "تصميم لوجو":[["brand","اسم النشاط"],["idea","الفكرة"],["kind","نوع اللوجو"],["colors","الألوان"],["use","هيستخدم فين"],["refs","مراجع"],["notes","ملاحظات"]],
   "فيديوهات AI":[["idea","فكرة الفيديو"],["vtype","النوع"],["platform","المنصة"],["duration","المدة"],["voice","الصوت"],["look","الستايل"],["link","لينك مرجعي"],["script","السكريبت"],["notes","ملاحظات"]]
 };
 const ST = {new:"جديد", approved:"موافق عليه", building:"بيتبني", delivered:"تم التسليم"};
 const NEXT = {new:["approved","موافقة على الشغل"], approved:["building","ابدأ التنفيذ"], building:["delivered","تم التسليم"]};
 let token = localStorage.getItem("wibtik.admin") || "";
-let DATA = {orders:[], clients:[]}, VIEW = "all";
+let DATA = {orders:[], clients:[]}, VIEW = "all", SVCV = "all";
 
 async function api(action, payload){
   const res = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
@@ -201,9 +210,28 @@ function load(){
   });
 }
 
+const ST_LABEL = {new:"جديد", approved:"قيد التنفيذ", review:"جاهز للمراجعة", delivered:"تم التسليم", rejected:"مرفوض"};
+const VIEWS = [["all","كل الطلبات"],["new","جديد"],["approved","قيد التنفيذ"],["review","جاهز للمراجعة"],["delivered","تم التسليم"],["rejected","مرفوض"],["clients","العملاء"]];
+let EDIT = {};           // id -> {kind, text}
+let REFRESH = null;
+
+function tabbar(){
+  const svcs = ["all"].concat(Object.keys(SVC));
+  const a = svcs.map(function(k){
+    const label = k === "all" ? "كل الخدمات" : k;
+    return '<button class="'+(SVCV===k?'on':'')+'" data-svc="'+esc(k)+'">'+esc(label)+'</button>';
+  }).join("");
+  const b = VIEWS.map(function(v){
+    return '<button class="'+(VIEW===v[0]?'on':'')+'" data-view="'+v[0]+'">'+v[1]+'</button>';
+  }).join("");
+  document.getElementById("tabbar").innerHTML =
+    '<div class="tabs svc-tabs">'+a+'</div><div class="tabs st-tabs">'+b+'</div>';
+}
+
 function render(){
   const box = document.getElementById("list");
   err2("");
+  tabbar();
   if(VIEW === "clients"){
     if(!DATA.clients.length){ box.innerHTML = '<div class="empty">مفيش عملاء لسه.</div>'; return; }
     box.innerHTML = DATA.clients.map(function(c){
@@ -216,55 +244,165 @@ function render(){
     return;
   }
   const os = DATA.orders.filter(function(o){
-    if(VIEW === "new") return (o.status||"new") === "new";
-    if(VIEW === "app") return o.status === "approved" || o.status === "building";
+    const st = o.status || "new";
+    if(SVCV !== "all" && o.service !== SVCV) return false;
+    if(VIEW !== "all" && st !== VIEW) return false;
     return true;
   });
   if(!os.length){ box.innerHTML = '<div class="empty">مفيش طلبات في القسم ده.</div>'; return; }
-  box.innerHTML = os.map(function(o){
-    const st = o.status || "new";
-    const fields = SVC[o.service] || [];
-    const rows = fields.map(function(f){
-      const v = o.answers && o.answers[f[0]];
-      return v ? '<div><span>'+esc(f[1])+'</span><b>'+esc(v)+'</b></div>' : '';
-    }).join("");
-    const files = (o.files||[]).map(function(f){
-      return f.url ? '<a href="'+esc(f.url)+'" target="_blank" rel="noopener">ملف: '+esc(f.name)+'</a>' : 'ملف: '+esc(f.name);
-    }).join(" · ");
-    const wa = "https://wa.me/2" + String(o.phone||"").replace(/^0/,"") + "?text=" + encodeURIComponent("أهلاً " + o.name + "، وصلني طلبك بخصوص " + o.service + " وهكلمك التفاصيل.");
-    const nx = NEXT[st];
-    return '<div class="order"><div class="head"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
-      + '<span class="chip '+esc(st)+'">'+esc(ST[st]||st)+'</span></div>'
-      + '<div class="meta">'+esc(o.phone)+' · '+new Date(o.created).toLocaleString("ar-EG")+' · '+esc(o.id)+'</div>'
-      + (rows ? '<div class="kv">'+rows+'</div>' : '')
-      + (files ? '<div class="meta" style="margin-top:8px">'+files+'</div>' : '')
-      + '<div class="row">'
-      + (nx ? '<button class="btn-sm" style="background:var(--purple);color:#fff" data-move="'+esc(o.id)+'" data-to="'+nx[0]+'">'+nx[1]+'</button>' : '<span class="chip delivered">تم التسليم</span>')
-      + (st !== "new" ? '<button class="btn-sm ghost" data-move="'+esc(o.id)+'" data-to="new">رجّعه لجديد</button>' : '')
-      + '<a class="wa" href="'+wa+'" target="_blank" rel="noopener">رد على واتساب</a>'
-      + '</div></div>';
-  }).join("");
+  box.innerHTML = os.map(cardHTML).join("");
   wire();
 }
 
+function cardHTML(o){
+  const st = o.status || "new";
+  const fields = SVC[o.service] || [];
+  const kv = fields.map(function(f){
+    const v = o.answers && o.answers[f[0]];
+    return v ? '<div><span>'+esc(f[1])+'</span><b>'+esc(v)+'</b></div>' : '';
+  }).join("");
+  const brief = o.brief ? '<div class="note"><b>البريف بعد تعديلك:</b><br>'+esc(o.brief).replace(/\n/g,"<br>")+'</div>' : '';
+  const chg = o.change_request ? '<div class="note chg"><b>تعديل مطلوب:</b><br>'+esc(o.change_request).replace(/\n/g,"<br>")+'</div>' : '';
+  const dl = o.delivery || {};
+  const dlFiles = (dl.files||[]).map(function(f){ return '<a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.name||"ملف")+'</a>'; }).join("");
+  const dlLink = dl.link ? '<a href="'+esc(dl.link)+'" target="_blank" rel="noopener">لينك الشغل</a>' : '';
+  const deliv = (dlFiles || dlLink) ? '<div class="deliv"><b>الشغل المرفوع:</b> '+dlFiles+' '+dlLink
+      + (dl.note ? '<div class="meta">'+esc(dl.note)+'</div>' : '') + '</div>' : '';
+  const wa = "https://wa.me/2" + String(o.phone||"").replace(/^0/,"") + "?text=" + encodeURIComponent("أهلاً " + o.name + "، بخصوص طلبك: " + o.service + ".");
+
+  const ed = EDIT[o.id];
+  const edBox = ed ? '<textarea class="ebox" id="eb_'+esc(o.id)+'" placeholder="'
+      + (ed.kind==="brief" ? "اكتب البريف بالشكل اللي تحب تشتغل عليه" : "اكتب المطلوب تعديله في الشغل")
+      + '">'+esc(ed.text||"")+'</textarea>'
+      + '<div class="row"><button class="btn-sm" data-save="'+esc(o.id)+'" data-kind="'+esc(ed.kind)+'">حفظ</button>'
+      + '<button class="btn-sm ghost" data-cancel="'+esc(o.id)+'">إلغاء</button></div>' : '';
+
+  let acts = "";
+  if(st === "new"){
+    acts = '<button class="btn-sm" style="background:var(--purple);color:#fff" data-op="approve" data-id="'+esc(o.id)+'">موافقة</button>'
+      + '<button class="btn-sm ghost" data-edit="brief" data-id="'+esc(o.id)+'">تعديل</button>'
+      + '<button class="btn-sm ghost" data-op="reject" data-id="'+esc(o.id)+'">رفض</button>';
+  } else if(st === "approved"){
+    acts = '<div class="up">'
+      + '<input type="file" id="up_'+esc(o.id)+'" multiple>'
+      + '<input type="url" id="ln_'+esc(o.id)+'" placeholder="أو حط لينك الشغل">'
+      + '<input type="text" id="nt_'+esc(o.id)+'" placeholder="ملاحظة (اختياري)">'
+      + '<button class="btn-sm" style="background:var(--purple);color:#fff" data-upload="'+esc(o.id)+'">ارفع الشغل</button>'
+      + '</div>'
+      + '<div class="row"><button class="btn-sm ghost" data-op="reject" data-id="'+esc(o.id)+'">رفض الطلب</button></div>';
+  } else if(st === "review"){
+    acts = '<button class="btn-sm" style="background:var(--purple);color:#fff" data-op="approve" data-id="'+esc(o.id)+'">موافقة وتسليم</button>'
+      + '<button class="btn-sm ghost" data-edit="delivery" data-id="'+esc(o.id)+'">تعديل</button>'
+      + '<button class="btn-sm ghost" data-op="redo" data-id="'+esc(o.id)+'">إعادة</button>';
+  }
+
+  return '<div class="order"><div class="head"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
+    + '<span class="chip '+esc(st)+'">'+esc(ST_LABEL[st]||st)+'</span></div>'
+    + '<div class="meta">'+esc(o.phone)+' · '+new Date(o.created).toLocaleString("ar-EG")+' · '+esc(o.id)+'</div>'
+    + (kv ? '<div class="kv">'+kv+'</div>' : '')
+    + brief + chg + deliv + edBox
+    + '<div class="row">'+acts+'<a class="wa" href="'+wa+'" target="_blank" rel="noopener">رد على واتساب</a></div>'
+    + '</div>';
+}
+
+function move(id, op, extra){
+  const body = Object.assign({token:token, id:id, op:op}, extra||{});
+  return api("admin_update", body).then(function(out){
+    if(!out || !out.ok){ err2("مش قادر أنفّذ: " + ((out&&out.error)||"خطأ")); return null; }
+    DATA.orders.forEach(function(o){ if(o.id === id){ o.status = out.status; } });
+    load(true);
+    return out;
+  }).catch(function(){ err2("النت وقع، جرب تاني."); return null; });
+}
+
+function readB64(file){
+  return new Promise(function(res){
+    const r = new FileReader();
+    r.onload = function(){ res(String(r.result).split(",")[1]||""); };
+    r.onerror = function(){ res(""); };
+    r.readAsDataURL(file);
+  });
+}
+
 function wire(){
-  Array.prototype.forEach.call(document.querySelectorAll("[data-move]"), function(b){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-svc]"), function(b){
+    b.addEventListener("click", function(){ SVCV = b.getAttribute("data-svc"); EDIT = {}; render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function(b){
+    b.addEventListener("click", function(){ VIEW = b.getAttribute("data-view"); EDIT = {}; render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-op]"), function(b){
     b.addEventListener("click", function(){
-      const id = b.getAttribute("data-move"), to = b.getAttribute("data-to");
+      const id = b.getAttribute("data-id"), op = b.getAttribute("data-op");
+      b.disabled = true; move(id, op);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function(b){
+    b.addEventListener("click", function(){
+      const id = b.getAttribute("data-id"), kind = b.getAttribute("data-edit");
+      const o = DATA.orders.filter(function(x){ return x.id === id; })[0] || {};
+      EDIT[id] = { kind: kind, text: kind === "brief" ? (o.brief || "") : (o.change_request || "") };
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cancel]"), function(b){
+    b.addEventListener("click", function(){ delete EDIT[b.getAttribute("data-cancel")]; render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-save]"), function(b){
+    b.addEventListener("click", function(){
+      const id = b.getAttribute("data-save"), kind = b.getAttribute("data-kind");
+      const ta = document.getElementById("eb_" + id);
+      const text = ta ? ta.value.trim() : "";
+      if(!text){ err2("اكتب الكلام الأول"); return; }
       b.disabled = true;
-      api("admin_set_status", {token:token, id:id, status:to}).then(function(out){
-        if(!out.ok){ err2("مش قادر أغير الحالة، جرب تاني."); b.disabled = false; return; }
-        DATA.orders.forEach(function(o){ if(o.id === id) o.status = to; });
+      move(id, kind === "brief" ? "edit_brief" : "edit_delivery", {text: text}).then(function(out){
+        if(out) delete EDIT[id];
         render();
-      }).catch(function(){ err2("النت وقع، جرب تاني."); b.disabled = false; });
+      });
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-upload]"), function(b){
+    b.addEventListener("click", async function(){
+      const id = b.getAttribute("data-upload");
+      const inp = document.getElementById("up_" + id);
+      const link = (document.getElementById("ln_" + id)||{}).value || "";
+      const note = (document.getElementById("nt_" + id)||{}).value || "";
+      const files = [];
+      let total = 0;
+      const list = inp && inp.files ? Array.from(inp.files) : [];
+      for(const f of list){
+        if(total + f.size > 8*1024*1024) continue;
+        total += f.size;
+        files.push({ name: f.name, mime: f.type || "application/octet-stream", data: await readB64(f) });
+      }
+      if(!files.length && !link.trim()){ err2("ارفع ملف أو حط لينك الشغل"); return; }
+      b.disabled = true; b.textContent = "بيرفع…";
+      const out = await move(id, "upload", {files: files, link: link.trim(), note: note.trim()});
+      if(!out){ b.disabled = false; b.textContent = "ارفع الشغل"; }
     });
   });
 }
 
-function tab(id, view){
-  ["tAll","tNew","tApp","tClients"].forEach(function(x){ document.getElementById(x).className = ""; });
-  document.getElementById(id).className = "on";
-  VIEW = view; render();
+function load(quiet){
+  Promise.all([api("admin_orders",{token:token}), api("admin_clients",{token:token})]).then(function(r){
+    if(!r[0] || !r[0].ok){ logout(); return; }
+    DATA.orders = r[0].orders || [];
+    DATA.clients = (r[1] && r[1].ok && r[1].clients) || [];
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    document.getElementById("out").style.display = "inline-block";
+    render();
+    if(!quiet && !REFRESH){
+      REFRESH = setInterval(function(){
+        const ae = document.activeElement;
+        if(ae && /INPUT|TEXTAREA/.test(ae.tagName)) return;
+        if(Object.keys(EDIT).length) return;
+        load(true);
+      }, 25000);
+    }
+  }).catch(function(){
+    if(!quiet) document.getElementById("list").innerHTML = '<div class="empty">النت وقع، حدّث الصفحة.</div>';
+  });
 }
 
 if(token) load();
