@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ويب تك | الطلبات</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--purple:#6C4BF0;--soft:#F1EDFF;--ink:#14121F;--muted:#8A85A0;--line:#EAE7F5}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Cairo",system-ui,Tahoma,sans-serif;background:#FBFAFF;color:var(--ink)}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.top b{font-size:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:700;color:#4A4560;margin:10px 0 5px}
+input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:15px;background:#FCFBFF}
+button{border:0;border-radius:12px;padding:13px 18px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.btn{background:var(--purple);color:#fff;width:100%}
+.btn-sm{width:auto;padding:9px 14px;font-size:13.5px;border-radius:10px}
+.ghost{background:var(--soft);color:var(--purple)}
+.wa{background:#25D366;color:#fff;text-decoration:none;display:inline-block}
+.err{color:#D92D20;font-size:13px;font-weight:700;min-height:18px}
+.order{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
+.order h3{margin:0 0 4px;font-size:16px}
+.meta{font-size:12.5px;color:var(--muted)}
+.kv{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:14px}
+.kv div{display:flex;gap:8px;padding:3px 0}
+.kv span{color:var(--muted);flex:0 0 40%}
+.kv b{font-weight:600}
+.row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <b>ويب تك — الطلبات</b>
+    <button class="ghost btn-sm" id="out" style="display:none" onclick="logout()">خروج</button>
+  </div>
+
+  <div class="card" id="loginCard">
+    <div style="font-weight:900;font-size:17px;margin-bottom:4px">دخول الإدارة</div>
+    <div class="meta">لصاحب الموقع بس.</div>
+    <label>رقم الموبايل</label>
+    <input id="phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx">
+    <label>كلمة السر</label>
+    <input id="pass" type="password" placeholder="كلمة سر حسابك">
+    <p class="err" id="err"></p>
+    <button class="btn" onclick="doLogin()">دخول</button>
+  </div>
+
+  <div id="list"></div>
+</div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzxo3ajGUyGtGFO9TR6gz5CafcETTKK5xdK9xJjjJlX1yCCJ1fAl9bpLwFfz_gVFR3s7g/exec";
+const SVC = {
+  "ميديا باينج":[["business","اسم النشاط"],["field","المجال"],["area","المناطق"],["audience","الفئة المستهدفة"],["goal","هدف الحملة"],["budget","الميزانية"],["page","الصفحة"],["offers","العروض"],["refs","منافسين"],["notes","ملاحظات"]],
+  "أتمتة AI":[["task","الشغل اليدوي"],["field","المجال"],["tools","الأدوات"],["data","البيانات"],["trigger","المشغّل"],["output","المخرجات"],["users","المستخدمين"],["access","الوصول"],["notes","ملاحظات"]],
+  "تصميم مواقع":[["type","نوع الموقع"],["field","المجال"],["pages","الصفحات"],["style","الستايل"],["refs","مواقع مرجعية"],["content","المحتوى"],["brand","اللوجو"],["host","الدومين"],["pay","الدفع"],["lang","اللغة"],["notes","ملاحظات"]],
+  "فيديوهات AI":[["idea","فكرة الفيديو"],["vtype","النوع"],["platform","المنصة"],["duration","المدة"],["voice","الصوت"],["look","الستايل"],["link","لينك مرجعي"],["script","السكريبت"],["notes","ملاحظات"]]
+};
+let token = localStorage.getItem("wibtik.admin") || "";
+
+async function api(action, payload){
+  const res = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(Object.assign({action:action}, payload||{}))});
+  return await res.json();
+}
+
+function doLogin(){
+  const phone = (document.getElementById("phone").value||"").replace(/[^0-9]/g,"");
+  const pass = document.getElementById("pass").value;
+  const err = document.getElementById("err");
+  err.textContent = "";
+  api("login", {phone:phone, password:pass}).then(function(out){
+    if(!out.ok){ err.textContent = "الرقم أو كلمة السر مش صح"; return; }
+    token = out.token;
+    localStorage.setItem("wibtik.admin", token);
+    load();
+  }).catch(function(){ err.textContent = "النت وقع، جرب تاني"; });
+}
+
+function logout(){ token=""; localStorage.removeItem("wibtik.admin"); document.getElementById("list").innerHTML=""; document.getElementById("loginCard").style.display="block"; document.getElementById("out").style.display="none"; }
+
+function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function load(){
+  api("admin_orders", {token:token}).then(function(out){
+    if(!out.ok){ logout(); return; }
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("out").style.display = "inline-block";
+    const box = document.getElementById("list");
+    const orders = out.orders || [];
+    if(!orders.length){ box.innerHTML = '<div class="empty">مفيش طلبات لسه.</div>'; return; }
+    box.innerHTML = orders.map(function(o){
+      const fields = SVC[o.service] || [];
+      const rows = fields.map(function(f){
+        const v = o.answers && o.answers[f[0]];
+        return v ? '<div><span>'+esc(f[1])+'</span><b>'+esc(v)+'</b></div>' : '';
+      }).join("");
+      const files = (o.files||[]).map(function(f){
+        return f.url ? '<a href="'+esc(f.url)+'" target="_blank" rel="noopener">ملف: '+esc(f.name)+'</a>' : 'ملف: '+esc(f.name);
+      }).join(" · ");
+      const wa = "https://wa.me/2" + String(o.phone||"").replace(/^0/,"") + "?text=" + encodeURIComponent("أهلاً " + o.name + "، وصلني طلبك بخصوص " + o.service + " وهكلمك التفاصيل.");
+      return '<div class="order"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
+        + '<div class="meta">'+esc(o.phone)+' · '+new Date(o.created).toLocaleString("ar-EG")+' · '+esc(o.id)+'</div>'
+        + (rows ? '<div class="kv">'+rows+'</div>' : '')
+        + (files ? '<div class="meta" style="margin-top:8px">'+files+'</div>' : '')
+        + '<div class="row"><a class="btn-sm wa" style="text-decoration:none;padding:9px 14px;border-radius:10px" href="'+wa+'" target="_blank" rel="noopener">رد على واتساب</a></div>'
+        + '</div>';
+    }).join("");
+  }).catch(function(){
+    document.getElementById("list").innerHTML = '<div class="empty">النت وقع، حدّث الصفحة.</div>';
+  });
+}
+
+if(token) load();
+</script>
+</body>
+</html>
