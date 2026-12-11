@@ -213,7 +213,7 @@
           db.session = "demo";
           db.user = { name: d.name || "عمرو", phone: d.phone, email: d.email };
           DB.write(db);
-          window.state && (window.state.user = db.user);
+          if (typeof state !== "undefined" && state) state.user = db.user;
         } catch (e) {}
         if (typeof enterApp === "function") enterApp();
       }, 500);
@@ -225,7 +225,7 @@
       db.session = s.token;
       db.user = s.user || { name: d.name, phone: d.phone, email: d.email };
       DB.write(db);
-      window.state && (window.state.user = db.user);
+      if (typeof state !== "undefined" && state) state.user = db.user;
       if (st.otp) { st.otp.hide(); st.otp = null; }
       if (typeof enterApp === "function") enterApp();
       return;
