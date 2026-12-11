@@ -320,6 +320,13 @@ button{color:inherit}
 .pay .filebox input{display:none}
 .pay .btn-main{margin-top:12px}
 .acct-note{color:var(--muted);font-size:12.5px;margin-top:6px}
+.stline{margin-top:6px}
+.st{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;border:1px solid transparent}
+.st.new{background:rgba(245,180,60,.14);color:#F5C15A;border-color:rgba(245,180,60,.35)}
+.st.approved{background:rgba(139,107,255,.16);color:#B9A7FF;border-color:rgba(139,107,255,.4)}
+.st.review{background:rgba(80,160,255,.14);color:#8CC2FF;border-color:rgba(80,160,255,.35)}
+.st.delivered{background:rgba(60,200,130,.14);color:#6FE3A5;border-color:rgba(60,200,130,.35)}
+.st.rejected{background:rgba(255,90,90,.14);color:#FF9C9C;border-color:rgba(255,90,90,.35)}
 .netbar{position:fixed;inset-inline:0;top:0;z-index:80;display:none;background:#3B2A05;color:#FFD98A;
   font-size:12.5px;font-weight:800;text-align:center;padding:8px 12px;border-bottom:1px solid rgba(255,217,138,.3)}
 </style>
@@ -367,6 +374,7 @@ button{color:inherit}
     </div>
     <div class="menu" id="menu">
       <button onclick="go('orders')">📋 طلباتي</button>
+      <button onclick="go('deliveries')">📦 التسليمات</button>
       <button onclick="openAccount()">👤 بياناتي</button>
       <button onclick="openWa()">💬 كلمني على واتساب</button>
       <button class="danger" onclick="logout()">تسجيل خروج</button>
@@ -527,6 +535,21 @@ button{color:inherit}
   </div>
 </div>
 
+<!-- ================= DELIVERIES ================= -->
+<div class="screen" id="deliveries">
+  <div class="topbar"><div class="inner">
+    <div class="logo" id="dlvLogo"></div>
+    <button class="btn btn-ghost btn-sm" onclick="go('home')">الرئيسية</button>
+  </div></div>
+  <div class="wrap">
+    <div class="page-head">
+      <button class="back" onclick="go('home')" aria-label="رجوع">→</button>
+      <div><h2>التسليمات</h2><div class="sub">الشغل اللي خلص واتسلّم ليك</div></div>
+    </div>
+    <div id="delivList"></div>
+  </div>
+</div>
+
 <!-- ================= SUCCESS ================= -->
 <div class="screen" id="done">
   <div class="wrap">
@@ -648,7 +671,7 @@ let authMode = "login";
 /* ---------- boot ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("authLogo").innerHTML = `<img src="${LOGO_LIGHT}" alt="wb" style="height:58px;width:auto;display:block;margin:0 auto">`;
-  ["homeLogo","svcLogo","ordLogo","accLogo"].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=LOGO_MARK; });
+  ["homeLogo","svcLogo","ordLogo","accLogo","dlvLogo"].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=LOGO_MARK; });
   renderServices();
   const s0 = storedSession();
   if(s0.token){ bootSession(s0.token, 0); return; }
@@ -758,6 +781,7 @@ function go(screen, opts){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
   document.getElementById(screen).classList.add("on");
   if(screen==="orders") renderOrders();
+  if(screen==="deliveries") renderDeliveries();
   history.pushState({screen},"","#"+screen);
   window.scrollTo(0,0);
 }
@@ -815,6 +839,19 @@ const SERVICES = [
       {k:"pay", l:"الموقع محتاج دفع أونلاين؟", t:"radio", opts:["أيوه","لأ","مش متأكد"]},
       {k:"lang", l:"لغة الموقع", t:"radio", opts:["عربي","إنجليزي","الاتنين"]},
       {k:"notes", l:"ميعاد التسليم وأي ملاحظات", t:"textarea"}
+    ]},
+  { id:"logo", icon:"🎨", name:"تصميم لوجو", short:"لوجو باسم نشاطك، جاهز للسوشيال والمطبوعات",
+    about:"لوجو بيقول نشاطك من أول نظرة، وبيتسلّم بملفات جاهزة للسوشيال والمطبوعات.",
+    sub:"اسمك يبقى علامة — لوجو بسيط وواضح ويثبت في الدماغ",
+    fields:[
+      {k:"brand", l:"اسم النشاط أو المنتج اللي اللوجو ليه", t:"text", req:true, ph:"مثال: أبو حمزة — مطعم مشويات"},
+      {k:"idea", l:"فكرة اللوجو أو الستايل اللي في دماغك", t:"textarea", ph:"مثال: بسيط، فيه رسمة شيش أو نار، ألوان دافية"},
+      {k:"kind", l:"نوع اللوجو", t:"radio", opts:["اسم مكتوب فقط","اسم + رمز","رمز فقط","مش متأكد"]},
+      {k:"colors", l:"ألوان بتحبها أو مش بتحبها", t:"text", ph:"مثال: أحمر وأسود، ومش بحب الأخضر"},
+      {k:"use", l:"اللوجو هيستخدم فين؟", t:"chips", opts:["سوشيال ميديا","يفط ولافتات","مطبوعات ومنيو","عربيات","موقع أو متجر"]},
+      {k:"refs", l:"لوجوهات بتعجبك (اختياري)", t:"textarea", ph:"اكتب أسماء، أو ارفع صور تحت"},
+      {k:"upload", l:"ارفع صور مرجعية أو لوجو قديم (اختياري)", t:"file", note:"صور، أو اللوجو القديم لو عندك."},
+      {k:"notes", l:"أي تفاصيل تانية", t:"textarea"}
     ]},
   { id:"video", icon:"🎬", name:"فيديوهات AI", short:"فيديوهات إعلانية بالذكاء الاصطناعي لمنتجاتك",
     about:"فيديوهات إعلانية لمنتجك معمولة بالذكاء الاصطناعي، من غير كاميرا ولا موديلز ولا يوم تصوير.",
@@ -918,6 +955,32 @@ function renderServices(){
         <span class="lbar"><i id="lbar"></i></span>
       </button>
     </div>`;
+  }).join("");
+}
+
+/* ---------- deliveries ---------- */
+async function renderDeliveries(){
+  const box = document.getElementById("delivList");
+  box.innerHTML = '<div class="empty">بنجيب تسليماتك…</div>';
+  let items = [];
+  try{
+    const out = await api("my_deliveries", {token: DB.read().session});
+    if(out && out.ok) items = out.items || [];
+  }catch(e){}
+  if(!items.length){
+    box.innerHTML = '<div class="empty">مفيش تسليمات لسه.<br>أول ما الشغل يخلص ويعتمده عمرو هيظهر هنا.</div>';
+    return;
+  }
+  box.innerHTML = items.map(function(it){
+    const files = (it.files||[]).map(function(f){
+      return f.url ? '<a class="btn btn-line btn-sm" href="'+esc(f.url)+'" target="_blank" rel="noopener">تحميل: '+esc(f.name||"ملف")+'</a>' : '';
+    }).join(" ");
+    const link = it.link ? '<a class="btn btn-line btn-sm" href="'+esc(it.link)+'" target="_blank" rel="noopener">افتح الشغل</a>' : '';
+    return '<div class="order"><div class="top"><h4>'+esc(it.service||"")+'</h4><span class="badge">'+esc(it.id||"")+'</span></div>'
+      + '<div class="meta">اتسلّم: '+new Date(it.at||Date.now()).toLocaleString("ar-EG")+'</div>'
+      + (it.note ? '<pre>'+esc(it.note)+'</pre>' : '')
+      + ((files||link) ? '<div class="row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+files+link+'</div>' : '')
+      + '</div>';
   }).join("");
 }
 
@@ -1143,6 +1206,10 @@ function openWa(){
   window.open(`https://wa.me/${CONFIG.phone}?text=${encodeURIComponent(txt)}`,"_blank");
 }
 
+const ST_LABEL = {new:"جديد — مستني مراجعة عمرو", approved:"قيد التنفيذ", review:"جاهز للمراجعة", delivered:"تم التسليم", rejected:"مرفوض"};
+function stKey(st){ return ST_LABEL[st] ? st : "new"; }
+function stLabel(st){ return ST_LABEL[st] || ST_LABEL.new; }
+
 async function renderOrders(){
   const box = document.getElementById("ordersList");
   box.innerHTML = '<div class="empty">بنجيب طلباتك…</div>';
@@ -1157,6 +1224,7 @@ async function renderOrders(){
     const fl = (o.files||[]).map(function(f){ return f.url ? '<a href="'+f.url+'" target="_blank" rel="noopener">ملف: '+f.name+'</a>' : 'ملف: '+f.name; }).join(" ");
     return '<div class="order"><div class="top"><h4>'+o.service+'</h4><span class="badge">'+o.id+'</span></div>'
       + '<div class="meta">'+new Date(o.created).toLocaleString("ar-EG")+'</div>'
+      + '<div class="stline"><span class="st '+stKey(o.status)+'">'+stLabel(o.status)+'</span></div>'
       + '<pre>'+orderTextFrom(o)+'</pre>'
       + (fl ? '<div class="meta" style="margin-top:8px">'+fl+'</div>' : '')
       + '</div>';
