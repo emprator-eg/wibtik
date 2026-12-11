@@ -254,6 +254,20 @@ button{color:inherit}
 .svc h3{color:var(--ink)}
 .svc p{color:var(--muted)}
 .svc .go{color:var(--purple-2)}
+.svc-wrap{display:flex;flex-direction:column;gap:8px}
+.listen{display:flex;align-items:center;gap:9px;width:100%;background:rgba(139,107,255,.14);
+  border:1px solid rgba(139,107,255,.45);color:var(--ink);border-radius:14px;padding:10px 13px 12px;
+  font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;position:relative;overflow:hidden;
+  transition:.16s;text-align:right}
+.listen:hover{background:rgba(139,107,255,.24);border-color:var(--purple-2)}
+.listen .lplay{width:27px;height:27px;flex:0 0 27px;border-radius:50%;background:var(--purple);color:#fff;
+  display:grid;place-items:center;font-size:10.5px;line-height:1}
+.listen .lplay.loading{background:rgba(255,255,255,.18)}
+.listen .lmeta{margin-inline-start:auto;display:flex;align-items:center;gap:8px;color:var(--purple-2);font-size:12.5px;font-weight:700}
+.listen .ltime{color:var(--muted);font-weight:700}
+.listen .lbar{position:absolute;inset-inline:0;bottom:0;height:3px;background:rgba(255,255,255,.10)}
+.listen .lbar i{display:block;height:100%;width:0;background:var(--purple-2);transition:width .25s linear}
+.listen.playing{border-color:var(--purple-2);background:rgba(139,107,255,.26)}
 .stat span{color:var(--ink-2)}
 .sec-title h2,.about h2,.page-head h2,.hero h1{color:var(--ink)}
 .sheet-head b{color:var(--ink)}
@@ -610,14 +624,85 @@ const SERVICES = [
 ];
 const svcById = id => SERVICES.find(s=>s.id===id);
 
+let LISTEN = { audio: null, btn: null, ready: false };
+
+function fmt(t){ t = Math.max(0, Math.round(t)); return '0:' + String(t).padStart(2,'0'); }
+
+function listenEls(){
+  return {
+    btn: document.getElementById('listenBtn'),
+    icon: document.getElementById('lplay'),
+    lbl: document.getElementById('llbl'),
+    time: document.getElementById('ltime'),
+    bar: document.getElementById('lbar')
+  };
+}
+
+function paintListen(){
+  const e = listenEls(); if(!e.btn || !LISTEN.audio) return;
+  const a = LISTEN.audio;
+  const playing = !a.paused && !a.ended;
+  e.btn.classList.toggle('playing', playing);
+  e.icon.textContent = playing ? '❚❚' : '▶';
+  if(a.ended){ e.lbl.textContent = 'اسمع الشرح'; e.time.textContent = '0:41'; e.bar.style.width = '0%'; }
+  else if(playing){ e.lbl.textContent = 'إيقاف مؤقت'; e.time.textContent = fmt(a.currentTime) + ' / 0:41'; e.bar.style.width = (a.currentTime / (a.duration || 41.6) * 100) + '%'; }
+  else if(a.currentTime > 0){ e.lbl.textContent = 'كمّل'; e.time.textContent = fmt(a.currentTime) + ' / 0:41'; }
+  else { e.lbl.textContent = 'اسمع الشرح'; e.time.textContent = '0:41'; e.bar.style.width = '0%'; }
+}
+
+function makeListenAudio(){
+  const a = new Audio(window.WIBTIK_AUDIO.src);
+  a.preload = 'auto';
+  a.addEventListener('timeupdate', paintListen);
+  a.addEventListener('play', paintListen);
+  a.addEventListener('pause', paintListen);
+  a.addEventListener('ended', function(){ a.currentTime = 0; paintListen(); });
+  LISTEN.audio = a;
+  LISTEN.ready = true;
+}
+
+function startListen(){
+  if(!LISTEN.audio) makeListenAudio();
+  document.querySelectorAll('audio').forEach(function(o){ if(o !== LISTEN.audio) o.pause(); });
+  LISTEN.audio.play().then(paintListen).catch(function(){
+    const e = listenEls(); if(e.lbl) e.lbl.textContent = 'الصوت مش متاح';
+  });
+}
+
+function toggleListen(ev){
+  if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+  const e = listenEls();
+  if(LISTEN.audio && !LISTEN.audio.paused){ LISTEN.audio.pause(); paintListen(); return; }
+  if(LISTEN.ready){ startListen(); return; }
+  if(window.WIBTIK_AUDIO){ startListen(); return; }
+  if(e.lbl) e.lbl.textContent = 'بيحمّل…';
+  if(e.icon) e.icon.classList.add('loading');
+  const sc = document.createElement('script');
+  sc.src = 'assets/ai-audio.js';
+  sc.onload = function(){ if(e.icon) e.icon.classList.remove('loading'); startListen(); };
+  sc.onerror = function(){ if(e.icon) e.icon.classList.remove('loading'); if(e.lbl) e.lbl.textContent = 'الصوت مش متاح'; };
+  document.head.appendChild(sc);
+}
+
 function renderServices(){
   const g = document.getElementById("svcGrid");
-  g.innerHTML = SERVICES.map(s=>`
-    <button class="svc" onclick="openService('${s.id}',true)">
+  g.innerHTML = SERVICES.map(s=>{
+    const card = `<button class="svc" onclick="openService('${s.id}',true)">
       <div class="ico">${s.icon}</div>
       <div class="txt"><h3>${s.name}</h3><p>${s.short}</p></div>
       <div class="go">←</div>
-    </button>`).join("");
+    </button>`;
+    if(s.id !== 'automation') return card;
+    return `<div class="svc-wrap">
+      <button class="listen" id="listenBtn" onclick="toggleListen(event)">
+        <span class="lplay" id="lplay">▶</span>
+        <span class="llbl" id="llbl">اسمع الشرح</span>
+        <span class="lmeta"><span class="ltime" id="ltime">0:41</span></span>
+        <span class="lbar"><i id="lbar"></i></span>
+      </button>
+      ${card}
+    </div>`;
+  }).join("");
 }
 
 /* ---------- service form ---------- */
