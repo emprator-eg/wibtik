@@ -786,6 +786,13 @@ function go(screen, opts){
   history.pushState({screen},"","#"+screen);
   window.scrollTo(0,0);
 }
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden || !state.user) return;
+  const cur = document.querySelector(".screen.on");
+  if(!cur) return;
+  if(cur.id === "orders") renderOrders();
+  if(cur.id === "deliveries") renderDeliveries();
+});
 window.addEventListener("popstate", (e)=>{
   if(document.getElementById("sheet").classList.contains("on")){ closeChat(); return; }
   const st = e.state && e.state.screen ? e.state.screen : (state.user ? "home" : "auth");
