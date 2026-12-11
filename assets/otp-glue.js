@@ -24,6 +24,7 @@
   var ACT_START = "email_start";
   var ACT_VERIFY = "email_verify";
   var RESEND_SECONDS = 45;
+  var CODE_LENGTH = 6;   // the live backend sends 6 digits (reel shows 4)
 
   var st = { email: "", otp: null, sending: false, mode: "signup" };
   var form, errEl, btn, emailField, emailInput, hintEl, hintDefault;
@@ -142,6 +143,7 @@
       brandName: "ويب تك",
       title: "اتأكد من إيميلك",
       subtitle: "بعتنالك كود 4 أرقام على",
+      codeLength: CODE_LENGTH,
       verifyLabel: "تأكيد الكود",
       resendPrompt: "ماجالكش كود؟",
       resendSeconds: RESEND_SECONDS,
