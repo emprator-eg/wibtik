@@ -185,6 +185,14 @@ textarea{min-height:96px;resize:vertical}
 .ok-screen p{color:var(--ink-2);font-size:14.5px;margin:0 auto 20px;max-width:420px}
 .footer{text-align:center;color:var(--muted);font-size:12.5px;padding:26px 10px 34px;line-height:1.9}
 .footer b{color:var(--ink-2)}
+.works{margin-top:16px}
+.works h3{font-size:12.5px;color:var(--muted);margin:0 0 8px;font-weight:800;letter-spacing:.2px}
+.works-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:560px){.works-grid{grid-template-columns:1fr 1fr 1fr}}
+.work{display:flex;flex-direction:column;gap:1px;background:var(--purple-soft);border:1px solid #E7DEFF;border-radius:12px;padding:11px 13px;color:var(--ink);transition:.16s}
+.work:hover{border-color:var(--purple-2)}
+.work b{font-size:14px;font-weight:900}
+.work span{font-size:12px;color:var(--ink-2)}
 #service .wrap{padding-bottom:110px}
 </style>
 </head>
@@ -245,6 +253,15 @@ textarea{min-height:96px;resize:vertical}
       <h2>نبذة عن شغلي</h2>
       <p>أنا <b>عمرو محمد</b>. بشتغل ميديا باير — إدارة حملات إعلانية ممولة على فيسبوك وإنستجرام وتيك توك — وبعمل مواقع ومتاجر وأنظمة حجز للشركات والمحلات، وبظبط أتمتة بالذكاء الاصطناعي تشيل الشغل اليدوي، وبعمل فيديوهات AI للإعلانات.</p>
       <p>شغلي كله على أساس إن العميل يفهم بياخد إيه، ويقدر يعدّل ويشوف النتيجة بنفسه.</p>
+
+      <div class="works">
+        <h3>مواقع شغّالة</h3>
+        <div class="works-grid">
+          <a class="work" href="https://yobe-eg.github.io/shop/" target="_blank" rel="noopener"><b>يوبي</b><span>متجر أزياء حريمي</span></a>
+          <a class="work" href="https://maroteramega.github.io/story-cin-m4v9zp/" target="_blank" rel="noopener"><b>ستوري</b><span>مصنع دينم — منصة جملة</span></a>
+          <a class="work" href="https://amramar629-dotcom.github.io/amr-/" target="_blank" rel="noopener"><b>بورتفوليو</b><span>ميديا باير — أعمالي</span></a>
+        </div>
+      </div>
     </div>
 
     <div class="sec-title"><h2>الخدمات</h2></div>
