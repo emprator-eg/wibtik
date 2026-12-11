@@ -396,7 +396,7 @@ button{color:inherit}
     <div class="about pay">
       <div class="vfhead">
         <span class="vfchip">فودافون كاش</span>
-        <div><b>فودافون كاش</b><span>تحويل على الرقم اللي تحت</span></div>
+        <div><span>حوّل على الرقم اللي تحت، وارفع صورة التحويل</span></div>
       </div>
       <div class="vnum"><b id="vnumTxt">01067763081</b><button class="btn btn-line btn-sm" onclick="copyVnum()">نسخ الرقم</button></div>
       <p>حوّل المبلغ على الرقم، وبعدها ارفع صورة التحويل من الموبايل واضغط «إرسال تحويل» — الصورة توصلني على واتساب وأأكدلك التحويل.</p>
@@ -592,7 +592,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const dd = DB.read(); dd.user = out.user; DB.write(dd);
         enterApp();
       } else {
-        logout(out && out.error === "token" ? "دخلت من جهاز تاني، سجّل دخول تاني." : "");
+        logout(out && out.error === "token" ? "الجلسة انتهت أو دخلت من جهاز تاني. سجّل دخول تاني." : "");
       }
     }).catch(function(){
       logout("مش عارفين نتأكد من حسابك دلوقتي. سجّل دخول تاني.");
