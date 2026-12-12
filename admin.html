@@ -281,6 +281,17 @@ function cardHTML(o){
     return v ? '<div><span>'+esc(f[1])+'</span><b>'+esc(v)+'</b></div>' : '';
   }).join("");
   const brief = o.brief ? '<div class="note"><b>البريف بعد تعديلك:</b><br>'+esc(o.brief).replace(/\n/g,"<br>")+'</div>' : '';
+  const known = (fields || []).map(function(f){ return f[0]; });
+  const extraPairs = Object.keys(o.answers || {}).filter(function(k){
+    return k.charAt(0) !== "_" && known.indexOf(k) < 0 && String((o.answers || {})[k] || "").trim() !== "";
+  }).map(function(k){ return '<div><span>'+esc(k)+'</span><b>'+esc(o.answers[k])+'</b></div>'; }).join("");
+  const extraBlock = extraPairs ? '<div class="kv extra">'+extraPairs+'</div>' : '';
+  const aiBrief = (o.answers && o.answers._from === "assistant")
+    ? '<div class="note ai"><b>اللي العميل قاله للمساعد:</b><br>'
+      + esc(o.answers._brief || o.answers.notes || "—").replace(/\n/g,"<br>")
+      + ((o.answers._title || o.answers._scope) ? '<div class="meta">'+esc(o.answers._title || "")+(o.answers._scope ? ' · قسم: '+esc(o.answers._scope) : "")+'</div>' : '')
+      + '</div>'
+    : '';
   const chg = o.change_request ? '<div class="note chg"><b>تعديل مطلوب:</b><br>'+esc(o.change_request).replace(/\n/g,"<br>")+'</div>' : '';
   const dl = o.delivery || {};
   const dlFiles = (dl.files||[]).map(function(f){ return '<a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.name||"ملف")+'</a>'; }).join("");
@@ -360,6 +371,7 @@ function cardHTML(o){
     + '<span class="chip '+esc(st)+'">'+esc(ST_LABEL[st]||st)+'</span></div>'
     + '<div class="meta">'+esc(o.phone)+' · '+new Date(o.created).toLocaleString("ar-EG")+' · '+esc(o.id)+'</div>'
     + (kv ? '<div class="kv">'+kv+'</div>' : '')
+    + aiBrief + extraBlock
     + custBlock + panelBlock + voiceBlock
     + brief + chg + deliv + edBox
     + '<div class="row">'+acts+'<a class="wa" href="'+wa+'" target="_blank" rel="noopener">رد على واتساب</a></div>'
