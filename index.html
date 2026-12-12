@@ -366,6 +366,16 @@ body.svc-open .aifab{bottom:212px}
 .aichip:active{background:rgba(139,107,255,.28)}
 .msg.typing{color:var(--muted);font-size:13px}
 @media (max-width:430px){.aifab{font-size:13.5px;padding:12px 15px}}
+.aiprop{align-self:stretch;background:#1A1529;border:1px solid rgba(139,107,255,.4);border-radius:16px;padding:13px 14px;margin-top:2px}
+.aiprop b{display:block;font-size:14px;margin-bottom:9px;color:var(--ink)}
+.aiprop .airow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+.aiprop .airow span{color:var(--muted)}
+.aiprop .airow em{font-style:normal;font-weight:700;color:var(--ink)}
+.aiprop p{font-size:13px;color:var(--ink-2);line-height:1.6;margin:10px 0 12px;white-space:pre-wrap}
+.aiprop .aibtn{display:flex;gap:8px;flex-wrap:wrap}
+.aiprop .aibtn button{flex:1;min-width:130px;border:0;background:var(--purple);color:#fff;border-radius:12px;padding:11px 12px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.aiprop .aibtn button.ghost{background:transparent;border:1px solid rgba(139,107,255,.45);color:var(--ink)}
+.aiprop .aibtn button[disabled]{opacity:.6}
 </style>
 </head>
 <body>
@@ -1801,28 +1811,32 @@ function syncField(f, val){
 /* =========================================================
    Site assistant — one assistant whose specialty follows the
    section the visitor is standing in. home = all five services.
+   It can also take an order: collects the brief, shows a summary,
+   and only writes the order after the visitor confirms.
    ========================================================= */
-const AI = { scope:"", history:[], busy:false };
+const AI = { scope:"", history:[], busy:false, pending:null, saving:false };
 const AI_SCOPES = {
   home:{ title:"مساعد ويب تك", sub:"الخدمات الخمسة — اسأل اللي تحبه",
     greet:"أهلاً، أنا مساعد ويب تك. عمرو بيقدّم خمس خدمات: تصميم مواقع، ميديا باينج، أتمتة AI، لوجو، وفيديوهات AI. اسألني عن أي واحدة فيهم، ولو عايز رأيي قولّي شغلك وأنا أقولك الأفضل ليك.",
-    chips:["أنهي خدمة تنفع لمحل ملابس؟","إيه الفرق بين الموقع والمتجر؟","الطلب بيوصل إزاي؟"] },
+    chips:["أنهي خدمة تنفع لمحل ملابس؟","إيه الفرق بين الموقع والمتجر؟","عايز أطلب لوجو"] },
   ads:{ title:"مساعد ميديا باينج", sub:"إعلانات ممولة بس",
     greet:"أنا مساعد الميديا باينج. كلامي هنا عن الحملات الممولة والاستهداف والأرقام بس — أي حاجة تانية هقولك عليها «ده مش تخصصي».",
-    chips:["ميزانية صغيرة تنفع؟","بتستهدف مين؟","بتقيس إيه؟"] },
+    chips:["ميزانية صغيرة تنفع؟","بتستهدف مين؟","عايز حملة لمحلي"] },
   automation:{ title:"مساعد أتمتة AI", sub:"شغل يمشي لوحده",
     greet:"أنا مساعد الأتمتة. كلامي عن الشغل اليدوي المتكرر وإزاي يتشال بأدوات زي n8n والواتساب والشيتس — غير كده مش تخصصي.",
-    chips:["إيه اللي ينفع يتأتمت؟","شغلي على إكسل ينفع؟","محتاج سيرفر؟"] },
+    chips:["إيه اللي ينفع يتأتمت؟","شغلي على إكسل ينفع؟","عايز أظبط أتمتة"] },
   web:{ title:"مساعد تصميم المواقع", sub:"مواقع ومتاجر وأنظمة حجز",
     greet:"أنا مساعد تصميم المواقع. اسألني عن الموقع أو المتجر أو نظام الحجز بتاعك — ولو سؤالك عن خدمة تانية هقولك «ده مش تخصصي» وأوديك للقسم الصح.",
-    chips:["موقع ولا متجر؟","أقدر أعدّل بعد التسليم؟","بتسلّم في قد إيه؟"] },
+    chips:["موقع ولا متجر؟","أقدر أعدّل بعد التسليم؟","عايز أعمل موقع"] },
   logo:{ title:"مساعد تصميم اللوجو", sub:"لوجو وهوية بصرية",
     greet:"أنا مساعد اللوجو. كلامي عن اللوجو والهوية والألوان — أي حاجة تانية مش تخصصي.",
-    chips:["اللوجو بياخد قد إيه؟","بيتسلّم بأي صيغة؟","ألوان تنفع لمطعم؟"] },
+    chips:["اللوجو بيتسلّم بأي صيغة؟","ألوان تنفع لمطعم؟","عايز لوجو لمحلي"] },
   video:{ title:"مساعد فيديوهات AI", sub:"فيديوهات إعلانية",
     greet:"أنا مساعد فيديوهات AI. اسألني عن الفيديو الإعلاني والريلز والسكريبت والستايل البصري — غير كده مش تخصصي.",
-    chips:["15 ثانية تنفع إعلان؟","محتاج مصور؟","فيه صوت وتعليق؟"] }
+    chips:["15 ثانية تنفع إعلان؟","محتاج مصور؟","عايز فيديو لمنتجي"] }
 };
+const AI_YES = /^(أيوه|ايوه|أيوة|ايوة|أكيد|اكيد|تمام|ماشي|موافق|يلا|سجله|سجّله|سجلها|سجل|احفظه|احجزه|أكد|اكد|ok|okay|yes|yep|sure|go ahead|confirm)/i;
+
 function aiScopeNow(){
   const cur = document.querySelector(".screen.on");
   if(!cur) return "home";
@@ -1838,7 +1852,7 @@ function aiSync(){
   const sc = aiScopeNow();
   fab.style.display = (state.user && sc) ? "flex" : "none";
   if(!sc) return;
-  if(sc !== AI.scope){ AI.scope = sc; AI.history = []; renderAiChat(true); }
+  if(sc !== AI.scope){ AI.scope = sc; AI.history = []; AI.pending = null; renderAiChat(true); }
   const m = AI_SCOPES[sc] || AI_SCOPES.home;
   document.getElementById("aiTitle").textContent = m.title;
   document.getElementById("aiSub").textContent = m.sub;
@@ -1883,6 +1897,71 @@ function aiAsk(q){
   if(i) i.value = q;
   aiSend();
 }
+
+/* ---- order summary card ---- */
+function aiDraftCard(draft){
+  const c = document.getElementById("aiChat");
+  if(!c) return;
+  const who = (state.user && state.user.name) || "";
+  const ph = (state.user && state.user.phone) || "";
+  const el = document.createElement("div");
+  el.className = "aiprop";
+  el.id = "aiProp";
+  const rows = [];
+  if(draft.title) rows.push(["الطلب", draft.title]);
+  if(draft.service) rows.push(["الخدمة", draft.service]);
+  if(who) rows.push(["الاسم", who]);
+  if(ph) rows.push(["الرقم", ph]);
+  el.innerHTML = '<b>ملخص الأوردر</b>'
+    + rows.map(function(r){ return '<div class="airow"><span>'+aiEsc(r[0])+'</span><em>'+aiEsc(r[1])+'</em></div>'; }).join("")
+    + (draft.brief ? '<p>'+aiEsc(draft.brief)+'</p>' : '')
+    + '<div class="aibtn"><button type="button" id="aiYes" onclick="aiConfirmOrder()">أيوه، سجّل الأوردر</button>'
+    + '<button type="button" class="ghost" id="aiNo" onclick="aiCancelOrder()">لأ، نعدّل</button></div>';
+  c.appendChild(el);
+  c.scrollTop = c.scrollHeight;
+}
+function aiEsc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function aiCancelOrder(){
+  const el = document.getElementById("aiProp");
+  if(el) el.remove();
+  AI.pending = null;
+  aiBubble("تمام، قولّي تعديل إيه ونظبطه.", "bot");
+  const i = document.getElementById("aiIn"); if(i) i.focus();
+}
+async function aiConfirmOrder(){
+  const d = AI.pending;
+  if(!d || AI.saving) return;
+  AI.saving = true;
+  const btn = document.getElementById("aiYes");
+  if(btn){ btn.disabled = true; btn.textContent = "بسجّل…"; }
+  const wait = aiBubble("بسجّل الأوردر…", "bot typing");
+  try{
+    const tok = (DB.read().session || "");
+    if(!tok) throw new Error("token");
+    const answers = Object.assign({}, d.answers || {});
+    answers._from = "assistant";
+    answers._scope = AI.scope;
+    if(d.title) answers._title = d.title;
+    if(d.brief) answers._brief = d.brief;
+    const out = await api("order", { token: tok, service: d.service, answers: answers, files: [] });
+    if(wait) wait.remove();
+    if(!out || !out.ok){
+      if(out && out.error === "token"){ aiBubble("الجلسة انتهت. سجّل دخول تاني وأنا أسجّل الأوردر.", "bot"); AI.saving = false; return; }
+      throw new Error("order");
+    }
+    const card = document.getElementById("aiProp");
+    if(card) card.remove();
+    AI.pending = null;
+    aiBubble("تم ✅ الأوردر اتسجل برقم " + out.id + ". هتلاقيه في «طلباتي»، وعمرو هيشوفه في لوحة التحكم ويبدأ فيه.", "sys");
+  }catch(e){
+    if(wait) wait.remove();
+    aiBubble("مش عارف أسجّل الأوردر دلوقتي. جرّب زرار التسجيل تاني، ولو كرر معاك كلم عمرو على واتساب 01067763081.", "bot");
+    const b = document.getElementById("aiYes");
+    if(b){ b.disabled = false; b.textContent = "أيوه، سجّل الأوردر"; }
+  }
+  AI.saving = false;
+}
+
 async function aiSend(){
   const inp = document.getElementById("aiIn");
   if(!inp) return;
@@ -1890,23 +1969,36 @@ async function aiSend(){
   if(!val || AI.busy) return;
   inp.value = "";
   aiBubble(val.slice(0,500), "me");
+  // a short "yes" right after a summary confirms the order
+  if(AI.pending && AI_YES.test(val) && val.length <= 30){ aiConfirmOrder(); return; }
   AI.history.push({role:"user", text: val.slice(0,500)});
   if(AI.history.length > 12) AI.history = AI.history.slice(-12);
   AI.busy = true;
   const wait = aiBubble("بيكتب…", "bot typing");
-  try{
-    const out = await api("ask", {
-      scope: AI.scope,
-      catalog: SERVICES.map(function(s){ return {id:s.id, name:s.name, about:s.about, fields:s.fields.map(function(f){ return f.l; })}; }),
-      messages: AI.history
-    });
-    if(wait) wait.remove();
-    if(!out || !out.ok || !out.reply) throw new Error("ai");
+  let out = null, tries = 0;
+  while(tries < 2){
+    try{
+      out = await api("ask", {
+        scope: AI.scope,
+        catalog: SERVICES.map(function(s){
+          return { id:s.id, name:s.name, about:s.about, fields:s.fields.map(function(f){ return {k:f.k, l:f.l}; }) };
+        }),
+        messages: AI.history
+      });
+    }catch(e){ out = null; }
+    if(out && out.ok) break;
+    if(out && out.error === "busy" && tries === 0){ tries++; await new Promise(function(r){ setTimeout(r, 1200); }); continue; }
+    break;
+  }
+  if(wait) wait.remove();
+  if(out && out.ok && out.reply){
     aiBubble(String(out.reply), "bot");
     AI.history.push({role:"assistant", text: String(out.reply)});
-  }catch(e){
-    if(wait) wait.remove();
-    aiBubble("مش قادر أرد دلوقتي. جرّب تاني بعد شوية، أو كلّم عمرو على واتساب 01067763081.", "bot");
+    if(out.draft && out.draft.service){ AI.pending = out.draft; aiDraftCard(out.draft); }
+  } else if(out && out.error === "busy"){
+    aiBubble("المساعد مشغول دلوقتي — جرّب تاني بعد لحظة، سؤالك محفوظ.", "bot");
+  } else {
+    aiBubble("النت قطع بيني وبين المساعد. جرّب تاني، ولو كرر معاك كلم عمرو على واتساب 01067763081.", "bot");
   }
   AI.busy = false;
 }
