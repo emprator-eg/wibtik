@@ -1981,7 +1981,12 @@ async function aiSend(){
       out = await api("ask", {
         scope: AI.scope,
         catalog: SERVICES.map(function(s){
-          return { id:s.id, name:s.name, about:s.about, fields:s.fields.map(function(f){ return {k:f.k, l:f.l}; }) };
+          var keys = s.fields.map(function(f){ return f.k; }).join(", ");
+          return {
+            id:s.id, name:s.name,
+            about: String(s.about || "") + " — إجابات الأوردر لازم تكون مفاتيحها بالحرف من دول: " + keys,
+            fields: s.fields.map(function(f){ return {k:f.k, l:f.l}; })
+          };
         }),
         messages: AI.history
       });
