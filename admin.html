@@ -335,7 +335,11 @@ function cardHTML(o){
   const known = (fields || []).map(function(f){ return f[0]; });
   const extraPairs = Object.keys(o.answers || {}).filter(function(k){
     return k.charAt(0) !== "_" && known.indexOf(k) < 0 && String((o.answers || {})[k] || "").trim() !== "";
-  }).map(function(k){ return '<div><span>'+esc(k)+'</span><b>'+esc(o.answers[k])+'</b></div>'; }).join("");
+  }).map(function(k){
+    const FL = {title:"عنوان الموقع", brand_help:"محتاج إيه في الهوية", sections:"الأقسام المطلوبة",
+      script_need:"سكريبت", script_ready:"السكريبت", script_style:"ستايل السكريبت"};
+    return '<div><span>'+esc(FL[k] || k)+'</span><b>'+esc(Array.isArray(o.answers[k]) ? o.answers[k].join(" · ") : o.answers[k])+'</b></div>';
+  }).join("");
   const extraBlock = extraPairs ? '<div class="kv extra">'+extraPairs+'</div>' : '';
   const aiBrief = (o.answers && o.answers._from === "assistant")
     ? '<div class="note ai"><b>اللي العميل قاله للمساعد:</b><br>'
