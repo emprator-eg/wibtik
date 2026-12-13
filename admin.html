@@ -499,7 +499,7 @@ function cardHTML(o){
       + (hasWork ? '' : '<div class="meta">ارفع الشغل الأول — مينفعش يتسلّم طلب من غير ملف أو لينك.</div>');
   }
 
-  return '<div class="order'+(st === "new" ? " isnew" : "")+'"><div class="head"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
+  return '<div class="order" data-oid="'+esc(o.id)+'"'+(st === "new" ? " isnew" : "")+'"><div class="head"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
     + '<span class="chip '+esc(st)+'">'+esc(ST_LABEL[st]||st)+'</span></div>'
     + '<div class="meta">'+esc(o.phone)+' · '+new Date(o.created).toLocaleString("ar-EG")+' · '+esc(o.id)+'</div>'
     + (kv ? '<div class="kv">'+kv+'</div>' : '')
@@ -537,21 +537,22 @@ function readB64(file){
   });
 }
 
-function wire(){
-  Array.prototype.forEach.call(document.querySelectorAll("[data-svc]"), function(b){
+function wire(root){ wireIn(root || document); }
+function wireIn(root){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-svc]"), function(b){
     b.addEventListener("click", function(){ SVCV = b.getAttribute("data-svc"); EDIT = {}; render(); });
   });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function(b){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-view]"), function(b){
     b.addEventListener("click", function(){ VIEW = b.getAttribute("data-view"); EDIT = {}; render(); });
   });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-op]"), function(b){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-op]"), function(b){
     b.addEventListener("click", function(){
       const id = b.getAttribute("data-id"), op = b.getAttribute("data-op");
       b.disabled = true;
       move(id, op).then(function(out){ if(!out) b.disabled = false; });
     });
   });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function(b){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-edit]"), function(b){
     b.addEventListener("click", function(){
       const id = b.getAttribute("data-id"), kind = b.getAttribute("data-edit");
       const o = DATA.orders.filter(function(x){ return x.id === id; })[0] || {};
@@ -559,10 +560,10 @@ function wire(){
       render();
     });
   });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-cancel]"), function(b){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-cancel]"), function(b){
     b.addEventListener("click", function(){ delete EDIT[b.getAttribute("data-cancel")]; render(); });
   });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-save]"), function(b){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-save]"), function(b){
     b.addEventListener("click", function(){
       const id = b.getAttribute("data-save"), kind = b.getAttribute("data-kind");
       const ta = document.getElementById("eb_" + id);
@@ -575,7 +576,7 @@ function wire(){
       });
     });
   });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-upload]"), function(b){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-upload]"), function(b){
     b.addEventListener("click", async function(){
       const id = b.getAttribute("data-upload");
       const inp = document.getElementById("up_" + id);
@@ -604,8 +605,8 @@ function showApp(){
   document.getElementById("out").style.display = "inline-block";
   paintBell();
 }
-/* red bell with the count of orders still new; it rides every render, so the
-   25 second refresh keeps it current without touching the editing pauses. */
+/* red bell with the count of orders still new; it rides every render and every
+   background refresh, so it stays current without touching the editing pauses. */
 function paintBell(){
   const b = document.getElementById("bell"), n = document.getElementById("bellN");
   if(!b || !n) return;
@@ -615,18 +616,61 @@ function paintBell(){
   b.style.display = token ? "inline-flex" : "none";
 }
 function showNew(){ VIEW = "new"; render(); }
+function visibleIds(list){
+  return list.filter(function(o){
+    const st = o.status || "new";
+    if(SVCV !== "all" && o.service !== SVCV) return false;
+    if(VIEW !== "all" && st !== VIEW) return false;
+    return true;
+  }).map(function(o){ return o.id; }).join(",");
+}
+/* Re-fetch in the background and redraw only what actually changed, so the list
+   never jumps and the scroll position survives. A card whose status moved shows
+   the new status within one tick, or straight away when the tab is refocused. */
+function syncCards(){
+  if(LOADING || !token || document.hidden) return;
+  const ae = document.activeElement;
+  if(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+  if(Object.keys(EDIT).length) return;
+  const fi = document.querySelectorAll('input[type=file]');
+  for(let i=0;i<fi.length;i++){ if(fi[i].files && fi[i].files.length) return; }
+  LOADING = true;
+  Promise.all([api("admin_orders",{token:token}), api("admin_clients",{token:token})]).then(function(r){
+    LOADING = false;
+    if(!r[0] || !r[0].ok){ logout(); return; }
+    const next = r[0].orders || [];
+    const before = visibleIds(DATA.orders);
+    const prev = {};
+    DATA.orders.forEach(function(o){ prev[o.id] = JSON.stringify(o); });
+    const changed = next.filter(function(o){ return prev[o.id] !== JSON.stringify(o); });
+    const sameSet = next.length === DATA.orders.length && next.every(function(o){ return prev[o.id] !== undefined; });
+    if(!changed.length && sameSet) return;
+    DATA.orders = next;
+    if(r[1] && r[1].ok) DATA.clients = r[1].clients || [];
+    if(!sameSet || VIEW === "clients" || visibleIds(DATA.orders) !== before){
+      const y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+      return;
+    }
+    changed.forEach(function(o){
+      const el = document.querySelector('.order[data-oid="' + o.id + '"]');
+      if(!el) return;
+      const tmp = document.createElement("div");
+      tmp.innerHTML = cardHTML(o);
+      const fresh = tmp.firstElementChild;
+      if(!fresh) return;
+      el.parentNode.replaceChild(fresh, el);
+      wire(fresh);
+    });
+    paintBell();
+  }).catch(function(){ LOADING = false; });
+}
 function startRefresh(){
   if(REFRESH) return;
-  REFRESH = setInterval(function(){
-    if(LOADING) return;
-    if(document.hidden) return;
-    const ae = document.activeElement;
-    if(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
-    if(Object.keys(EDIT).length) return;
-    const fi = document.querySelectorAll('input[type=file]');
-    for(let i=0;i<fi.length;i++){ if(fi[i].files && fi[i].files.length) return; }
-    load(true);
-  }, 25000);
+  REFRESH = setInterval(syncCards, 45000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) syncCards(); });
+  window.addEventListener("focus", syncCards);
 }
 function load(quiet){
   if(LOADING) return;
