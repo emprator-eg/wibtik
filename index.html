@@ -1677,6 +1677,20 @@ function orderText(){
   return lines.join("\n");
 }
 
+async function smallThumb(file){
+  try{
+    const url = URL.createObjectURL(file);
+    const img = await new Promise(function(res, rej){ const i = new Image(); i.onload = function(){ res(i); }; i.onerror = rej; i.src = url; });
+    const max = 200;
+    const sc = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.width * sc));
+    c.height = Math.max(1, Math.round(img.height * sc));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    return c.toDataURL("image/jpeg", 0.6);
+  }catch(e){ return ""; }
+}
 function readFileB64(file){
   return new Promise(function(resolve){
     const r = new FileReader();
@@ -1701,11 +1715,14 @@ async function submitOrder(){
   if(btn){ btn.disabled = true; btn.textContent = "بينبعت…"; }
   const answers = Object.assign({}, state.answers);
   if(EXTRA.admin_panel){ answers.admin_panel = EXTRA.admin_panel; }
+  if(thumbs.length) answers._thumbs = thumbs;
   if(REC.blob){
     answers.voice_secs = REC.secs;
     answers.voice_transcript = REC.transcript || "";
   }
   const files = [];
+  const thumbs = [];
+  let thumbChars = 0;
   let total = 0;
   for(const k in state.files){
     for(const f of state.files[k]){
@@ -1713,6 +1730,10 @@ async function submitOrder(){
       total += f.size;
       const label = k.indexOf("secimg:") === 0 ? (k.slice(7) + "-") : "";
       files.push({ name: label + f.name, mime: f.type || "application/octet-stream", data: await readFileB64(f) });
+      if(/^image\//.test(f.type || "") && thumbChars < 45000){
+        const th = await smallThumb(f);
+        if(th && thumbChars + th.length <= 45000){ thumbs.push({ name: label + f.name, thumb: th }); thumbChars += th.length; }
+      }
     }
   }
   for(const p of PHOTOS){

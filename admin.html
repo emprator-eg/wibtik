@@ -365,6 +365,11 @@ function cardHTML(o){
   // ملفات/صور العميل اللي رفعها مع الطلب
   const of = (o.files || []).filter(function(f){ return f && (f.url || f.error); });
   const ofOk = of.filter(function(f){ return !!f.url && /\.(jpe?g|png|gif|webp|heic|bmp|avif)(\?|$)/i.test(String(f.name || "")); });
+  const thumbsArr = Array.isArray(ans._thumbs) ? ans._thumbs : [];
+  const thumbFor = function(a, n){
+    const hit = (Array.isArray(a._thumbs) ? a._thumbs : []).filter(function(t){ return String(t.name) === String(n); })[0];
+    return hit ? hit.thumb : "";
+  };
   const secOf = function(n){
     const t = String(n || "");
     const i = t.indexOf("-");
@@ -374,9 +379,12 @@ function cardHTML(o){
       + '<div class="thumbs">' + of.map(function(f){
           const fid = driveId(f.url);
           const cap = secOf(f.name);
-          const inner = fid
-            ? '<img src="https://drive.google.com/thumbnail?id=' + esc(fid) + '&sz=w400" alt="' + esc(cap || f.name || "") + '" loading="lazy" onerror="this.parentNode.classList.add(&quot;noimg&quot;)">'
-            : '<span class="bad">فشل الرفع</span>';
+          const th = thumbFor(ans, f.name);
+          const inner = th
+            ? '<img src="' + esc(th) + '" alt="' + esc(cap || f.name || "") + '" loading="lazy">'
+            : (fid
+              ? '<img src="https://drive.google.com/thumbnail?id=' + esc(fid) + '&sz=w400" alt="' + esc(cap || f.name || "") + '" loading="lazy" onerror="this.parentNode.classList.add(&quot;noimg&quot;)">'
+              : '<span class="bad">فشل الرفع</span>');
           return '<a class="thumb" href="' + esc(f.url) + '" target="_blank" rel="noopener" title="' + esc(f.name || "") + '">'
             + inner + (cap ? '<em>' + esc(cap) + '</em>' : '') + '</a>';
         }).join("") + '</div></div>' : '';
