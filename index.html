@@ -1002,6 +1002,7 @@ function go(screen, opts){
   history.pushState({screen},"","#"+screen);
   window.scrollTo(0,0);
   aiSync();
+  if(typeof notifBells === "function") notifBells();
 }
 document.addEventListener("visibilitychange", function(){
   if(document.hidden || !state.user) return;

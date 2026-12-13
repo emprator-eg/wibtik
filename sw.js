@@ -1,6 +1,6 @@
 /* Web Tech service worker — keeps the app shell loading on a flaky connection.
    The site's data still comes from the Apps Script backend: only same-origin GETs are cached. */
-var CACHE = 'wibtik-shell-v2';
+var CACHE = 'wibtik-shell-v3';
 var SHELL = [
   './',
   './index.html',
@@ -52,7 +52,26 @@ self.addEventListener('fetch', function(e){
     return;
   }
 
-  // Files: cache first, then network, and remember what we fetched.
+  // Code (html/js/css/json): serve from cache but refresh it in the background,
+  // so a new deploy reaches the next visit instead of sticking. Images: cache first.
+  var isCode = /\.(html|js|css|json)$/i.test(url.pathname) || url.pathname.slice(-1) === '/';
+  if (isCode) {
+    e.respondWith(
+      caches.match(req).then(function(hit){
+        var net = fetch(req).then(function(r){
+          if (r && r.ok && r.type === 'basic') {
+            var cp = r.clone();
+            caches.open(CACHE).then(function(c){ c.put(req, cp); });
+          }
+          return r;
+        }).catch(function(){ return hit; });
+        return hit || net;
+      })
+    );
+    return;
+  }
+
+  // Other files: cache first, then network.
   e.respondWith(
     caches.match(req).then(function(hit){
       if (hit) return hit;
