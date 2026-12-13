@@ -20,7 +20,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/webtik-mark-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/webtik-mark-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ويب تك">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{
   --purple:#6C4BF0;
@@ -421,6 +426,10 @@ body.svc-open .aifab{bottom:212px}
 .nItem .nt{font-size:13px;line-height:1.65;color:#F3F1FB}
 .nItem .nm{font-size:11.5px;color:#8E89A6;margin-top:3px;direction:ltr;text-align:start}
 .nEmpty{color:#8E89A6;font-size:13px;text-align:center;padding:20px 10px;line-height:1.8}
+/* ---------- install as an app ---------- */
+.installBtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.installBtn::before{content:"⤓";font-size:15px;line-height:1}
+@media (max-width:430px){.installBtn{font-size:12px;padding:8px 11px}}
 </style>
 </head>
 <body>
@@ -2198,6 +2207,48 @@ function notifStop(){
 document.addEventListener("visibilitychange", function(){
   if(!document.hidden && state.user) loadNotifs();
 });
+
+/* ================= INSTALL AS AN APP (PWA) ================= */
+let INSTALL_EVT = null;
+function installBtnMount(){
+  if(document.getElementById("installBtn")) return;
+  const bar = document.querySelector("#home .topbar .inner");
+  if(!bar) return;
+  const b = document.createElement("button");
+  b.className = "btn btn-ghost btn-sm installBtn";
+  b.id = "installBtn";
+  b.type = "button";
+  b.textContent = "أضف للتطبيق";
+  b.addEventListener("click", installApp);
+  bar.appendChild(b);
+}
+function installBtnRemove(){
+  const b = document.getElementById("installBtn");
+  if(b) b.remove();
+}
+async function installApp(){
+  if(!INSTALL_EVT) return;
+  INSTALL_EVT.prompt();
+  let choice = null;
+  try{ choice = await INSTALL_EVT.userChoice; }catch(e){}
+  INSTALL_EVT = null;
+  installBtnRemove();
+  return choice;
+}
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault();
+  INSTALL_EVT = e;
+  installBtnMount();
+});
+window.addEventListener("appinstalled", function(){
+  INSTALL_EVT = null;
+  installBtnRemove();
+});
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
 
 </script>
 <!-- ================= NOTIFICATIONS ================= -->
