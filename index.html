@@ -232,6 +232,18 @@ label.lbl.sm{font-size:13px;font-weight:700;margin:12px 0 6px;display:block}
 .work b{font-size:14px;font-weight:900}
 .work span{font-size:12px;color:var(--ink-2)}
 
+/* ---------- sections repeater + per-section images ---------- */
+.secrepeater{display:flex;flex-direction:column;gap:10px}
+.secrow{display:flex;gap:8px;align-items:center}
+.secrow .input{flex:1;min-width:0}
+.secrow .btn{white-space:nowrap}
+.seclist{display:flex;flex-wrap:wrap;gap:8px}
+.secpill{display:inline-flex;align-items:center;gap:6px;background:rgba(139,107,255,.16);border:1px solid rgba(139,107,255,.4);
+  color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.secpill button{background:none;border:0;color:var(--purple-2);font-size:16px;line-height:1;cursor:pointer;padding:0}
+.secimgs{display:flex;flex-direction:column;gap:10px}
+.secimg .lbl{margin-top:0}
+
 /* ---------- work section: link-preview cards (image on top, text under) ---------- */
 .wcards{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:760px){.wcards{grid-template-columns:1fr 1fr;gap:16px}}
@@ -1047,15 +1059,17 @@ const SERVICES = [
     fields:[
       {k:"type", l:"نوع الموقع", t:"radio", opts:["موقع تعريفي للشركة","متجر إلكتروني","حجز مواعيد","منصة أو نظام إدارة","بورتفوليو شخصي"]},
       {k:"field", l:"مجال النشاط", t:"text", ph:"مثال: صيدلية / مصنع ملابس / دكتور"},
-      {k:"pages", l:"الصفحات أو الأقسام المطلوبة", t:"textarea", ph:"مثال: رئيسية، منتجات، عننا، تواصل، صفحة أسئلة شائعة"},
+      {k:"sections", l:"الأقسام المطلوبة", t:"sections", note:"اكتب اسم كل قسم واضغط «إضافة قسم» — كريب، مشويات، غرف، أي حاجة. تضيف اللي تحبه وتشيل اللي مش عايزه."},
+      {k:"title", l:"عنوان الموقع", t:"text", ph:"مثال: صيدلية النور — الدوا والدكتور في مكان واحد"},
       {k:"style", l:"الألوان والستايل اللي بتحبه", t:"text", ph:"مثال: أسود وذهبي وفخم / بسيط أبيض"},
       {k:"refs", l:"مواقع بتعجبك", t:"textarea", ph:"اكتب اللينكات أو الأسماء"},
-      {k:"content", l:"المحتوى (كلام وصور) جاهز؟", t:"radio", opts:["جاهز كامل","جزء منه","لأ محتاج مساعدة فيه"]},
-      {k:"brand", l:"عندك لوجو وهوية بصرية؟", t:"radio", opts:["أيوه","لأ محتاج واحد"]},
+      {k:"content", l:"المحتوى (كلام وصور) جاهز؟", t:"radio", opts:["جاهز كامل","جزء منه","محتاج مساعدة منكم"]},
+      {k:"secimg", l:"صور الأقسام", t:"secimg", note:"خانة صورة لكل قسم ضفته — اختار صورة القسم من موبايلك."},
+      {k:"brand", l:"لوجو وهوية بصرية", t:"radio", opts:["عندي","محتاج واحد"]},
+      {k:"brand_help", l:"قولنا محتاج إيه في الهوية", t:"textarea", ph:"مثال: عايز لوجو جديد وألوان تناسب المطعم", showIf:{k:"brand", v:"محتاج واحد"}},
       {k:"host", l:"الدومين والاستضافة", t:"radio", opts:["عندي الاتنين","محتاج مساعدة فيهم"]},
-      {k:"pay", l:"الموقع محتاج دفع أونلاين؟", t:"radio", opts:["أيوه","لأ","مش متأكد"]},
-      {k:"lang", l:"لغة الموقع", t:"radio", opts:["عربي","إنجليزي","الاتنين"]},
-      {k:"notes", l:"ميعاد التسليم وأي ملاحظات", t:"textarea"}
+      {k:"pay", l:"الموقع يحتاج دفع أونلاين؟", t:"radio", opts:["آه","لأ"]},
+      {k:"notes", l:"ملاحظات التسليم", t:"textarea", ph:"ميعاد تحبه، أو أي حاجة لازم أعرفها"}
     ]},
   { id:"logo", price:60, icon:"🎨", name:"تصميم لوجو", short:"لوجو باسم نشاطك، جاهز للسوشيال والمطبوعات",
     about:"لوجو بيقول نشاطك من أول نظرة، وبيتسلّم بملفات جاهزة للسوشيال والمطبوعات.",
@@ -1080,7 +1094,9 @@ const SERVICES = [
       {k:"voice", l:"الصوت والتعليق", t:"radio", opts:["تعليق عربي","تعليق إنجليزي","موسيقى بس","مش متأكد"]},
       {k:"look", l:"الستايل البصري", t:"text", ph:"مثال: نضيف وفخم، إضاءة ناعمة، ألوان هادية"},
       {k:"link", l:"لينك فيديو مرجعي (اختياري)", t:"url", ph:"https://…"},
-      {k:"script", l:"السكريبت جاهز؟", t:"radio", opts:["جاهز","محتاج مساعدة فيه","مش عايز سكريبت"]},
+      {k:"script_need", l:"محتاج سكريبت؟", t:"radio", opts:["عندي سكريبت جاهز","محتاج مساعدة فيه","مش محتاج"]},
+      {k:"script_ready", l:"اكتب السكريبت", t:"textarea", max:300, ph:"الصق السكريبت هنا — ٣٠٠ حرف بالكتير", showIf:{k:"script_need", v:"عندي سكريبت جاهز"}},
+      {k:"script_style", l:"نعمل السكريبت على أي ستايل؟", t:"chips", opts:["كوميدي","أكشن","هادئ","سينمائي"], showIf:{k:"script_need", v:"محتاج مساعدة فيه"}},
       {k:"notes", l:"ميعاد التسليم وأي ملاحظات", t:"textarea"}
     ]}
 ];
@@ -1272,6 +1288,7 @@ function openService(id, push){
   const sp = document.getElementById("svcPrice");
   if(sp) sp.innerHTML = '<b>' + money(s.price) + '</b><span>عرض ٧ أيام</span><span class="cd">' + offerLeft() + '</span>';
   document.getElementById("svcForm").innerHTML = s.fields.map(f=>fieldHTML(f)).join("");
+  renderSections(); renderSecImages(); syncCond();
   if(push) go("service");
 }
 
@@ -1281,7 +1298,7 @@ function fieldHTML(f){
   if(f.t==="text" || f.t==="url"){
     inner = `<input class="input" id="${id}" type="${f.t==="url"?"url":"text"}" placeholder="${f.ph||""}" oninput="setAnswer('${f.k}',this.value)">`;
   } else if(f.t==="textarea"){
-    inner = `<textarea id="${id}" placeholder="${f.ph||""}" oninput="setAnswer('${f.k}',this.value)"></textarea>`;
+    inner = `<textarea id="${id}"${f.max?` maxlength="${f.max}"`:""} placeholder="${f.ph||""}" oninput="setAnswer('${f.k}',this.value)"></textarea>`;
   } else if(f.t==="select"){
     inner = `<select id="${id}" onchange="setAnswer('${f.k}',this.value)">
       <option value="">اختار…</option>${f.opts.map(o=>`<option>${o}</option>`).join("")}</select>`;
@@ -1292,6 +1309,16 @@ function fieldHTML(f){
   } else if(f.t==="chips"){
     inner = `<div class="chips" id="${id}">${f.opts.map(o=>`
       <button type="button" class="chip" onclick="toggleChip('${f.k}',this,'${esc(o)}')">${o}</button>`).join("")}</div>`;
+  } else if(f.t==="sections"){
+    inner = `<div class="secrepeater">
+      <div class="secrow">
+        <input class="input" id="${id}_in" placeholder="اسم القسم" onkeydown="if(event.key==='Enter'){event.preventDefault();addSection('${f.k}')}">
+        <button type="button" class="btn btn-line btn-sm" onclick="addSection('${f.k}')">إضافة قسم</button>
+      </div>
+      <div class="seclist" id="${id}_list"></div>
+    </div>`;
+  } else if(f.t==="secimg"){
+    inner = `<div class="secimgs" id="${id}_imgs"></div>`;
   } else if(f.t==="file"){
     inner = `<label class="filebox" for="${id}">
         <div class="fi">⬆️</div><b>اختار ملف</b><small>فيديو أو صور — لغاية 100 ميجا</small>
@@ -1299,7 +1326,7 @@ function fieldHTML(f){
       <input id="${id}" type="file" accept="video/*,image/*" multiple style="display:none" onchange="setFiles('${f.k}',this.files)">
       <div class="files" id="${id}_list"></div>`;
   }
-  return `<div class="q"><label class="lbl">${f.l}${f.req?' <span class="req">*</span>':''}</label>
+  return `<div class="q" id="q_${f.k}"${f.showIf?` data-dep="${f.showIf.k}" data-showif="${esc(f.showIf.v)}" style="display:none"`:""}><label class="lbl">${f.l}${f.req?' <span class="req">*</span>':''}</label>
     ${f.note?`<p class="note">${f.note}</p>`:""}${inner}</div>`;
 }
 const esc = t => String(t).replace(/'/g,"&#39;");
@@ -1309,6 +1336,67 @@ function pickRadio(k, el, v){
   state.answers[k]=v;
   [...el.parentNode.children].forEach(c=>c.classList.remove("on"));
   el.classList.add("on");
+  syncCond();
+}
+/* ---------- الأقسام: قائمة يضيفها العميل بنفسه، وصورة لكل قسم ---------- */
+function getSections(){ return Array.isArray(state.answers.sections) ? state.answers.sections : []; }
+function addSection(k){
+  const inp = document.getElementById("f_"+k+"_in");
+  const v = String((inp && inp.value) || "").trim().slice(0, 40);
+  if(!v) return;
+  const list = getSections().slice();
+  if(list.length >= 12) return;
+  if(list.indexOf(v) < 0) list.push(v);
+  state.answers.sections = list;
+  if(inp) inp.value = "";
+  renderSections(); renderSecImages();
+}
+function removeSection(i){
+  const list = getSections().slice();
+  const name = list[i];
+  list.splice(i, 1);
+  state.answers.sections = list;
+  try{ delete state.files["secimg:" + name]; }catch(e){}
+  renderSections(); renderSecImages();
+}
+function renderSections(){
+  const box = document.getElementById("f_sections_list");
+  if(!box) return;
+  const list = getSections();
+  box.innerHTML = list.length
+    ? list.map(function(n, i){
+        return '<span class="secpill">' + esc(n) + '<button type="button" onclick="removeSection(' + i + ')" aria-label="حذف القسم">×</button></span>';
+      }).join("")
+    : '<span class="ph-hint">لسه مفيش أقسام.</span>';
+}
+function renderSecImages(){
+  const box = document.getElementById("f_secimg_imgs");
+  if(!box) return;
+  const list = getSections();
+  if(!list.length){
+    box.innerHTML = '<p class="ph-hint">ضيف الأقسام الأول، وبعدها هتظهر خانة صورة لكل قسم.</p>';
+    return;
+  }
+  box.innerHTML = list.map(function(n, i){
+    const files = state.files["secimg:" + n] || [];
+    return '<div class="secimg"><label class="lbl">صورة قسم: ' + esc(n) + '</label>'
+      + '<label class="filebox" for="f_secimg_' + i + '"><div class="fi">⬆️</div><b>'
+      + (files.length ? esc(files[0].name) : "اختار صورة") + '</b><small>صورة واحدة للقسم ده</small></label>'
+      + '<input id="f_secimg_' + i + '" type="file" accept="image/*" style="display:none" onchange="setSecImage(this.files, ' + i + ')"></div>';
+  }).join("");
+}
+function setSecImage(fileList, i){
+  const f = fileList && fileList[0];
+  const list = getSections();
+  if(!f || !list[i]) return;
+  state.files["secimg:" + list[i]] = [f];
+  renderSecImages();
+}
+function syncCond(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-showif]"), function(q){
+    const dep = q.getAttribute("data-dep"), want = q.getAttribute("data-showif");
+    q.style.display = (String(state.answers[dep] || "") === want) ? "" : "none";
+  });
 }
 function toggleChip(k, el, v){
   el.classList.toggle("on");
@@ -1623,7 +1711,8 @@ async function submitOrder(){
     for(const f of state.files[k]){
       if(total + f.size > 8 * 1024 * 1024) continue;
       total += f.size;
-      files.push({ name: f.name, mime: f.type || "application/octet-stream", data: await readFileB64(f) });
+      const label = k.indexOf("secimg:") === 0 ? (k.slice(7) + "-") : "";
+      files.push({ name: label + f.name, mime: f.type || "application/octet-stream", data: await readFileB64(f) });
     }
   }
   for(const p of PHOTOS){

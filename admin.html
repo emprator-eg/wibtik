@@ -368,6 +368,16 @@ function cardHTML(o){
 
   // لوحة التحكم اللي العميل طلبها
   const ans = o.answers || {};
+  const secs = Array.isArray(ans.sections) ? ans.sections : [];
+  const secBlock = secs.length
+    ? '<div class="note"><b>الأقسام المطلوبة (' + secs.length + '):</b> ' + secs.map(esc).join(' · ') + '</div>'
+    : '';
+  const scriptBlock = ans.script_need
+    ? '<div class="note"><b>سكريبت:</b> ' + esc(ans.script_need)
+      + (ans.script_style ? ' — ستايل: ' + esc(ans.script_style) : '')
+      + (ans.script_ready ? '<div class="meta">' + esc(ans.script_ready) + '</div>' : '')
+      + '</div>'
+    : '';
   const wantsPanel = ans.admin_panel === "أيوه";
   const panelBlock = ans.admin_panel ? '<div class="deliv panel"><b>لوحة تحكم للعميل:</b> ' + esc(ans.admin_panel)
       + (wantsPanel ? '<div class="meta">العميل عايز لوحة تحكم — تتجهّزله وقت التسليم.</div>' : '<div class="meta">مش محتاج لوحة تحكم.</div>')
@@ -425,7 +435,7 @@ function cardHTML(o){
     + (kv ? '<div class="kv">'+kv+'</div>' : '')
     + aiBrief + extraBlock
     + custBlock + panelBlock + voiceBlock
-    + brief + chg + deliv + edBox
+    + secBlock + scriptBlock + brief + chg + deliv + edBox
     + '<div class="row">'+acts+'<a class="wa" href="'+wa+'" target="_blank" rel="noopener">رد على واتساب</a></div>'
     + '</div>';
 }
