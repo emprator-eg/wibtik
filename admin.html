@@ -349,7 +349,7 @@ function cardHTML(o){
   const brief = o.brief ? '<div class="note"><b>البريف بعد تعديلك:</b><br>'+esc(o.brief).replace(/\n/g,"<br>")+'</div>' : '';
   const known = (fields || []).map(function(f){ return f[0]; });
   const extraPairs = Object.keys(o.answers || {}).filter(function(k){
-    return k.charAt(0) !== "_" && known.indexOf(k) < 0 && String((o.answers || {})[k] || "").trim() !== "";
+    return k.charAt(0) !== "_" && k !== "sections" && known.indexOf(k) < 0 && String((o.answers || {})[k] || "").trim() !== "";
   }).map(function(k){
     const FL = {title:"عنوان الموقع", brand_help:"محتاج إيه في الهوية", sections:"الأقسام المطلوبة",
       script_need:"سكريبت", script_ready:"السكريبت", script_style:"ستايل السكريبت"};
@@ -373,7 +373,6 @@ function cardHTML(o){
   // ملفات/صور العميل اللي رفعها مع الطلب
   const of = (o.files || []).filter(function(f){ return f && (f.url || f.error); });
   const ofOk = of.filter(function(f){ return !!f.url && /\.(jpe?g|png|gif|webp|heic|bmp|avif)(\?|$)/i.test(String(f.name || "")); });
-  const thumbsArr = Array.isArray(ans._thumbs) ? ans._thumbs : [];
   const thumbFor = function(a, n){
     const hit = (Array.isArray(a._thumbs) ? a._thumbs : []).filter(function(t){ return String(t.name) === String(n); })[0];
     return hit ? hit.thumb : "";
