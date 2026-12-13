@@ -339,6 +339,12 @@ function render(){
   wire();
 }
 
+function linkFor(t){
+  const v = String(t || "").trim();
+  if(/^https?:\/\//i.test(v)) return v;
+  if(/^www\./i.test(v)) return "https://" + v;
+  return "";
+}
 function cardHTML(o){
   const st = o.status || "new";
   const ans = o.answers || {};
@@ -352,9 +358,15 @@ function cardHTML(o){
   const extraPairs = Object.keys(o.answers || {}).filter(function(k){
     return k.charAt(0) !== "_" && k !== "sections" && known.indexOf(k) < 0 && String((o.answers || {})[k] || "").trim() !== "";
   }).map(function(k){
-    const FL = {title:"عنوان الموقع", brand_help:"محتاج إيه في الهوية", sections:"الأقسام المطلوبة",
+    const FL = {title:"عنوان الموقع", title_kind:"نوع العنوان", brand_help:"محتاج إيه في الهوية", sections:"الأقسام المطلوبة",
+      content_have:"اللي موجود عنده", content_help:"محتاج مساعدة في", pay_number:"رقم المحفظة",
+      admin_panel:"لوحة تحكم للعميل",
       script_need:"سكريبت", script_ready:"السكريبت", script_style:"ستايل السكريبت"};
-    return '<div><span>'+esc(FL[k] || k)+'</span><b>'+esc(Array.isArray(o.answers[k]) ? o.answers[k].join(" · ") : o.answers[k])+'</b></div>';
+    const raw = o.answers[k];
+    const shown = Array.isArray(raw) ? raw.join(" · ") : String(raw);
+    const href = (k === "title" && o.answers.title_kind === "لينك مكان") ? linkFor(shown) : "";
+    const cell = href ? '<a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(shown)+'</a>' : esc(shown);
+    return '<div><span>'+esc(FL[k] || k)+'</span><b>'+cell+'</b></div>';
   }).join("");
   const extraBlock = extraPairs ? '<div class="kv extra">'+extraPairs+'</div>' : '';
   const aiBrief = (o.answers && o.answers._from === "assistant")
