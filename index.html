@@ -384,6 +384,19 @@ body.svc-open .aifab{bottom:212px}
 .aiprop .aibtn button{flex:1;min-width:130px;border:0;background:var(--purple);color:#fff;border-radius:12px;padding:11px 12px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
 .aiprop .aibtn button.ghost{background:transparent;border:1px solid rgba(139,107,255,.45);color:var(--ink)}
 .aiprop .aibtn button[disabled]{opacity:.6}
+.offerbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 4px;
+  background:linear-gradient(135deg,rgba(139,107,255,.20),rgba(139,107,255,.07));
+  border:1px solid rgba(139,107,255,.42);border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.7}
+.offerbar b{color:#fff;font-size:13.5px}
+.offerbar span{color:#C7C2DA}
+.offerbar .cd{color:#fff;font-weight:800;background:rgba(139,107,255,.28);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.price{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px}
+.price b{color:#B4A4FF;font-size:15px;font-weight:900}
+.price span{color:#8E89A6;font-size:12px}
+.price .cd{color:#fff;background:rgba(139,107,255,.24);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800}
+.price.big{margin:6px 0 14px;padding:11px 14px;border-radius:14px;background:rgba(139,107,255,.10);border:1px solid rgba(139,107,255,.28)}
+.price.big b{font-size:20px}
+.price.big span{font-size:12.5px;color:#C7C2DA}
 </style>
 </head>
 <body>
@@ -437,6 +450,7 @@ body.svc-open .aifab{bottom:212px}
   </div></div>
 
   <div class="wrap">
+    <div class="offerbar" id="offerBar"></div>
     <div class="hero">
       <h1 id="greet">أهلاً <em id="uName">بيك</em></h1>
       <p>اختار الخدمة اللي محتاجها، جاوب على الأسئلة، والمساعد الذكي يجهّز طلبك كامل ويوصلني على واتساب.</p>
@@ -526,6 +540,7 @@ body.svc-open .aifab{bottom:212px}
       <div><h2 id="svcTitle"></h2><div class="sub" id="svcSub"></div></div>
     </div>
     <p class="svc-about" id="svcAbout"></p>
+    <div class="price big" id="svcPrice"></div>
     <div class="form-card" id="svcForm"></div>
 
     <div class="form-card" id="extraCard">
@@ -801,6 +816,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("authLogo").innerHTML = `<img src="assets/webtik-logo.png" alt="Web Tik" style="height:62px;width:auto;display:block;margin:0 auto">`;
   ["homeLogo","svcLogo","ordLogo","accLogo","dlvLogo"].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=LOGO_MARK; });
   renderServices();
+  renderOffer();
   const s0 = storedSession();
   if(s0.token){ bootSession(s0.token, 0); return; }
   setAuthMode("login");
@@ -934,7 +950,7 @@ window.addEventListener("popstate", (e)=>{
 
 /* ---------- services ---------- */
 const SERVICES = [
-  { id:"ads", icon:"📈", name:"ميديا باينج", short:"حملات إعلانية ممولة على فيسبوك وإنستجرام وتيك توك",
+  { id:"ads", price:150, icon:"📈", name:"ميديا باينج", short:"حملات إعلانية ممولة على فيسبوك وإنستجرام وتيك توك",
     about:"حملة ممولة بتتظبط على ناس تهمها الخدمة فعلاً، مع تقرير أرقام كل أسبوع يقولك فلوسك رايحة فين.",
     sub:"حملات ممولة تجيبلك عملاء فعلاً، مش مجرد لايكات",
     fields:[
@@ -949,7 +965,7 @@ const SERVICES = [
       {k:"refs", l:"منافسين أو إعلانات بتعجبك", t:"textarea", ph:"اكتب أسماءهم أو وصف الإعلان"},
       {k:"notes", l:"ملاحظات وميعاد محتاج الحملة تشتغل فيه", t:"textarea"}
     ]},
-  { id:"automation", icon:"⚙️", name:"AI automation", short:"أنظمة تشتغل لوحدها بدل الشغل اليدوي المتكرر",
+  { id:"automation", price:600, icon:"⚙️", name:"AI automation", short:"أنظمة تشتغل لوحدها بدل الشغل اليدوي المتكرر",
     about:"بوصّل أدواتك ببعض — واتساب، شيت، فورم — بحيث الشغل اليدوي المتكرر يمشي لوحده، وإنت تشوف النتيجة بس.",
     sub:"شغل يدوي بيتكرر كل يوم؟ نخليه يشتغل لوحده",
     fields:[
@@ -963,7 +979,7 @@ const SERVICES = [
       {k:"access", l:"عندك وصول للأدوات والسيرفرات؟", t:"radio", opts:["أيوه","جزئياً","لأ محتاج مساعدة"]},
       {k:"notes", l:"أي تفاصيل تانية", t:"textarea"}
     ]},
-  { id:"web", icon:"💻", name:"تصميم مواقع", short:"موقع أو متجر أو نظام حجز باسمك، سريع وبيتحرك",
+  { id:"web", price:1300, icon:"💻", name:"تصميم مواقع", short:"موقع أو متجر أو نظام حجز باسمك، سريع وبيتحرك",
     about:"موقع أو متجر باسمك، سريع وبيفتح من الموبايل، وتقدر تعدّل فيه بنفسك من غير ما تستنّى حد.",
     sub:"موقع يبيعلك وإنت نايم، وتقدر تعدّل فيه بنفسك",
     fields:[
@@ -979,7 +995,7 @@ const SERVICES = [
       {k:"lang", l:"لغة الموقع", t:"radio", opts:["عربي","إنجليزي","الاتنين"]},
       {k:"notes", l:"ميعاد التسليم وأي ملاحظات", t:"textarea"}
     ]},
-  { id:"logo", icon:"🎨", name:"تصميم لوجو", short:"لوجو باسم نشاطك، جاهز للسوشيال والمطبوعات",
+  { id:"logo", price:60, icon:"🎨", name:"تصميم لوجو", short:"لوجو باسم نشاطك، جاهز للسوشيال والمطبوعات",
     about:"لوجو بيقول نشاطك من أول نظرة، وبيتسلّم بملفات جاهزة للسوشيال والمطبوعات.",
     sub:"اسمك يبقى علامة — لوجو بسيط وواضح ويثبت في الدماغ",
     fields:[
@@ -991,7 +1007,7 @@ const SERVICES = [
       {k:"refs", l:"لوجوهات بتعجبك (اختياري)", t:"textarea", ph:"اكتب أسماء لوجوهات بتحبها"},
       {k:"notes", l:"أي تفاصيل تانية", t:"textarea"}
     ]},
-  { id:"video", icon:"🎬", name:"فيديوهات AI", short:"فيديوهات إعلانية بالذكاء الاصطناعي لمنتجاتك",
+  { id:"video", price:30, icon:"🎬", name:"فيديوهات AI", short:"فيديوهات إعلانية بالذكاء الاصطناعي لمنتجاتك",
     about:"فيديوهات إعلانية لمنتجك معمولة بالذكاء الاصطناعي، من غير كاميرا ولا موديلز ولا يوم تصوير.",
     sub:"فيديو إعلاني شكله احترافي، من غير استوديو ولا مصورين",
     fields:[
@@ -1068,12 +1084,46 @@ function toggleListen(ev){
   document.head.appendChild(sc);
 }
 
+const OFFER_END = "2026-12-20T07:15:00+02:00";
+function arNum(n){ return Number(n).toLocaleString("ar-EG", {useGrouping:false}); }
+function money(n){ return arNum(n) + " جنيه"; }
+function offerLeft(){
+  const ms = new Date(OFFER_END).getTime() - Date.now();
+  if(!(ms > 0)) return "";
+  const d = Math.floor(ms/86400000), h = Math.floor((ms%86400000)/3600000), m = Math.floor((ms%3600000)/60000);
+  const parts = [];
+  if(d) parts.push(arNum(d) + " يوم");
+  if(h) parts.push(arNum(h) + " ساعة");
+  if(!d) parts.push(arNum(m) + " دقيقة");
+  return "فاضل " + parts.join(" و");
+}
+function offerEndTxt(){
+  return new Date(OFFER_END).toLocaleString("ar-EG", {dateStyle:"long", timeStyle:"short", timeZone:"Africa/Cairo"});
+}
+function renderOffer(){
+  const t = offerLeft();
+  Array.prototype.forEach.call(document.querySelectorAll(".cd"), function(e){
+    e.textContent = t || "";
+    e.style.display = t ? "" : "none";
+  });
+  const bar = document.getElementById("offerBar");
+  if(bar){
+    bar.innerHTML = t
+      ? '<b>عرض ٧ أيام على كل الخدمات</b><span>الأسعار دي لحد ' + offerEndTxt() + '</span><span class="cd">' + t + '</span>'
+      : '<b>العرض خلص</b><span>الأسعار هتترجع للأصل قريب</span>';
+  }
+}
+function priceBlock(s){
+  return '<div class="price"><b>' + money(s.price) + '</b><span class="cd">' + offerLeft() + '</span></div>';
+}
+setInterval(renderOffer, 30000);
+
 function renderServices(){
   const g = document.getElementById("svcGrid");
   g.innerHTML = SERVICES.map(s=>{
     const card = `<button class="svc" onclick="openService('${s.id}',true)">
       <div class="ico">${s.icon}</div>
-      <div class="txt"><h3>${s.name}</h3><p>${s.short}</p><p class="blurb">${s.about || ""}</p></div>
+      <div class="txt"><h3>${s.name}</h3><p>${s.short}</p><p class="blurb">${s.about || ""}</p>${priceBlock(s)}</div>
       <div class="go">←</div>
     </button>`;
     if(s.id !== 'automation') return card;
@@ -1082,7 +1132,7 @@ function renderServices(){
         onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openService('automation',true)}">
       <div class="svc-in">
         <div class="ico">${s.icon}</div>
-        <div class="txt"><h3>${s.name}</h3><p>${s.short}</p><p class="blurb">${s.about || ""}</p></div>
+        <div class="txt"><h3>${s.name}</h3><p>${s.short}</p><p class="blurb">${s.about || ""}</p>${priceBlock(s)}</div>
         <div class="go">←</div>
       </div>
       <button class="listen" id="listenBtn" onclick="toggleListen(event)">
@@ -1235,6 +1285,8 @@ function openService(id, push){
   document.getElementById("svcTitle").textContent = s.name;
   document.getElementById("svcSub").textContent = s.sub;
   document.getElementById("svcAbout").textContent = s.about || "";
+  const sp = document.getElementById("svcPrice");
+  if(sp) sp.innerHTML = '<b>' + money(s.price) + '</b><span>عرض ٧ أيام</span><span class="cd">' + offerLeft() + '</span>';
   document.getElementById("svcForm").innerHTML = s.fields.map(f=>fieldHTML(f)).join("");
   if(push) go("service");
 }
