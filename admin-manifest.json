@@ -1,0 +1,19 @@
+{
+  "name": "Web Tech Admin",
+  "short_name": "Web Tech Admin",
+  "description": "لوحة طلبات ويب تك",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0810",
+  "theme_color": "#0A0810",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "assets/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -3,11 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ويب تك | الطلبات</title>
+<title>Web Tech Admin | الطلبات</title>
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0A0810">
+<link rel="manifest" href="admin-manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Web Tech Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/webtik-mark-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/webtik-mark-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/admin-192.png">
 <style>
 :root{--purple:#6C4BF0;--purple-d:#4B2FD6;--soft:#F1EDFF;--ink:#14121F;--muted:#8A85A0;--line:#EAE7F5}
 *{box-sizing:border-box}
@@ -115,6 +121,7 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
       <b>ويب تك — الطلبات</b>
     </div>
     <div style="display:flex;align-items:center;gap:8px">
+      <button class="btn-sm ghost" id="installBtn" style="display:none" onclick="doInstall()">تثبيت التطبيق</button>
       <button class="btn-sm ghost bellBtn" id="bell" onclick="showNew()">🔔 <span class="bellBadge" id="bellN">0</span></button>
       <button class="btn-sm ghost" id="out" style="display:none" onclick="logout()">خروج</button>
     </div>
@@ -190,6 +197,31 @@ function doLogin(){
     load();
   }).catch(function(){ err.textContent = "النت وقع، جرب تاني"; });
 }
+
+/* ---------- installable admin app: own manifest + own service worker ---------- */
+let INSTALL_EVT = null;
+function paintInstall(){
+  const b = document.getElementById("installBtn");
+  if(!b) return;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  b.style.display = (INSTALL_EVT || (ios && !window.navigator.standalone)) ? "inline-flex" : "none";
+}
+function doInstall(){
+  if(INSTALL_EVT){
+    INSTALL_EVT.prompt();
+    INSTALL_EVT.userChoice.then(function(){ INSTALL_EVT = null; paintInstall(); }).catch(function(){ INSTALL_EVT = null; paintInstall(); });
+    return;
+  }
+  alert("على الآيفون: اضغط زر المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».");
+}
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); INSTALL_EVT = e; paintInstall(); });
+window.addEventListener("appinstalled", function(){ INSTALL_EVT = null; paintInstall(); });
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("admin-sw.js", {scope: "./"}).catch(function(){});
+  });
+}
+document.addEventListener("DOMContentLoaded", paintInstall);
 
 function logout(){
   token = ""; localStorage.removeItem("wibtik.admin");
