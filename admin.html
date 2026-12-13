@@ -93,7 +93,14 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
 .deliv.voice .vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
 .deliv.voice .vtext{margin-top:9px;font-size:13.5px;line-height:1.8;background:rgba(0,0,0,.22);border-radius:10px;padding:9px 11px;max-height:170px;overflow:auto}
 .deliv.voice .vtext b{color:#BBDCFF}
-.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px}
+.thumbs .thumb{position:relative;display:block;width:104px;height:104px;border-radius:12px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.16);margin:0;background:rgba(255,255,255,.04)}
+.thumbs .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs .thumb em{position:absolute;inset-inline:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;
+  font-size:11px;font-style:normal;font-weight:700;text-align:center;padding:3px 4px}
+.thumbs .thumb.noimg img{display:none}
+.thumbs .thumb.noimg::before{content:"صورة";display:grid;place-items:center;height:100%;font-size:12px;color:var(--muted)}
 .thumbs a{display:block;width:88px;height:88px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.16);margin:0}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .ebox{width:100%;box-sizing:border-box;min-height:92px;margin-top:10px;background:#151022;color:var(--ink);
@@ -358,17 +365,21 @@ function cardHTML(o){
   // ملفات/صور العميل اللي رفعها مع الطلب
   const of = (o.files || []).filter(function(f){ return f && (f.url || f.error); });
   const ofOk = of.filter(function(f){ return !!f.url && /\.(jpe?g|png|gif|webp|heic|bmp|avif)(\?|$)/i.test(String(f.name || "")); });
-  const custBlock = of.length ? '<div class="deliv cust"><b>صور/ملفات العميل (' + of.length + '):</b> '
-      + of.map(function(f){
-          return f.url
-            ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name || "ملف") + '</a>'
-            : '<span class="bad">فشل رفع: ' + esc(f.name || "ملف") + '</span>';
-        }).join("")
-      + (ofOk.length ? '<div class="thumbs">' + ofOk.map(function(f){
+  const secOf = function(n){
+    const t = String(n || "");
+    const i = t.indexOf("-");
+    return i > 0 ? t.slice(0, i) : "";
+  };
+  const custBlock = of.length ? '<div class="deliv cust"><b>صور/ملفات العميل (' + of.length + '):</b>'
+      + '<div class="thumbs">' + of.map(function(f){
           const fid = driveId(f.url);
-          return fid ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener"><img src="https://drive.google.com/thumbnail?id=' + esc(fid) + '&sz=w400" alt="" loading="lazy" onerror="this.parentNode.style.display=&quot;none&quot;"></a>' : '';
-        }).join("") + '</div>' : '')
-      + '</div>' : '';
+          const cap = secOf(f.name);
+          const inner = fid
+            ? '<img src="https://drive.google.com/thumbnail?id=' + esc(fid) + '&sz=w400" alt="' + esc(cap || f.name || "") + '" loading="lazy" onerror="this.parentNode.classList.add(&quot;noimg&quot;)">'
+            : '<span class="bad">فشل الرفع</span>';
+          return '<a class="thumb" href="' + esc(f.url) + '" target="_blank" rel="noopener" title="' + esc(f.name || "") + '">'
+            + inner + (cap ? '<em>' + esc(cap) + '</em>' : '') + '</a>';
+        }).join("") + '</div></div>' : '';
 
   // لوحة التحكم اللي العميل طلبها
   const ans = o.answers || {};
