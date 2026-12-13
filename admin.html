@@ -96,15 +96,6 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
 .up input[type=file]{font-size:12.5px;color:var(--ink-2);max-width:100%}
 .up input[type=text],.up input[type=url]{flex:1;min-width:170px;background:#151022;color:var(--ink);
   border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:13px}
-
-/* ---------- new-order alert: bell, count, row marker ---------- */
-.bellBtn{display:none;align-items:center;gap:6px;background:rgba(255,77,109,.14);border:1px solid rgba(255,77,109,.42);
-  color:#FFD9E0;border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:800}
-.bellBadge{display:none;min-width:19px;height:19px;border-radius:999px;background:#FF4D6D;color:#fff;
-  font-size:11.5px;font-weight:800;align-items:center;justify-content:center;padding:0 5px}
-.bellBadge.on{display:inline-flex}
-.order.isnew{border-color:rgba(255,77,109,.5);box-shadow:0 0 0 1px rgba(255,77,109,.18)}
-.order.isnew h3::before{content:"\25CF";color:#FF4D6D;font-size:11px;margin-inline-end:7px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -114,10 +105,7 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
       <img src="assets/webtik-mark-v6.png" alt="Web Tech" style="height:30px;width:30px;border-radius:8px;display:block;background:#fff">
       <b>ويب تك — الطلبات</b>
     </div>
-    <div style="display:flex;align-items:center;gap:8px">
-      <button class="btn-sm ghost bellBtn" id="bell" onclick="showNew()">🔔 <span class="bellBadge" id="bellN">0</span></button>
-      <button class="btn-sm ghost" id="out" style="display:none" onclick="logout()">خروج</button>
-    </div>
+    <button class="btn-sm ghost" id="out" style="display:none" onclick="logout()">خروج</button>
   </div>
   <p class="sub">لوحة لصاحب الموقع بس.</p>
 
@@ -198,7 +186,6 @@ function logout(){
   document.getElementById("app").style.display = "none";
   document.getElementById("loginCard").style.display = "block";
   document.getElementById("out").style.display = "none";
-  const bl = document.getElementById("bell"); if(bl) bl.style.display = "none";
 }
 
 function togglePw(){
@@ -268,7 +255,6 @@ function render(){
   const box = document.getElementById("list");
   err2("");
   tabbar();
-  paintBell();
   if(VIEW === "clients"){
     if(!DATA.clients.length){ box.innerHTML = '<div class="empty">مفيش عملاء لسه.</div>'; wire(); return; }
     box.innerHTML = DATA.clients.map(function(c){
@@ -386,7 +372,7 @@ function cardHTML(o){
       + (hasWork ? '' : '<div class="meta">ارفع الشغل الأول — مينفعش يتسلّم طلب من غير ملف أو لينك.</div>');
   }
 
-  return '<div class="order'+(st === "new" ? " isnew" : "")+'"><div class="head"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
+  return '<div class="order"><div class="head"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
     + '<span class="chip '+esc(st)+'">'+esc(ST_LABEL[st]||st)+'</span></div>'
     + '<div class="meta">'+esc(o.phone)+' · '+new Date(o.created).toLocaleString("ar-EG")+' · '+esc(o.id)+'</div>'
     + (kv ? '<div class="kv">'+kv+'</div>' : '')
@@ -489,19 +475,7 @@ function showApp(){
   document.getElementById("loginCard").style.display = "none";
   document.getElementById("app").style.display = "block";
   document.getElementById("out").style.display = "inline-block";
-  paintBell();
 }
-/* red bell with the count of orders still new; it rides every render, so the
-   25 second refresh keeps it current without touching the editing pauses. */
-function paintBell(){
-  const b = document.getElementById("bell"), n = document.getElementById("bellN");
-  if(!b || !n) return;
-  const c = DATA.orders.filter(function(o){ return (o.status || "new") === "new"; }).length;
-  n.textContent = c > 99 ? "99+" : String(c);
-  n.classList.toggle("on", c > 0);
-  b.style.display = token ? "inline-flex" : "none";
-}
-function showNew(){ VIEW = "new"; render(); }
 function startRefresh(){
   if(REFRESH) return;
   REFRESH = setInterval(function(){
