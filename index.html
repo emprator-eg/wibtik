@@ -483,12 +483,14 @@ body.svc-open .aifab{bottom:212px}
 .topbar .inner > div{min-width:0}
 @media (max-width:560px){
   .hideSm{display:none!important}
+  .onlySm{display:inline-flex!important}
   .logo img.mark{height:30px;width:30px}
   .logo .word{font-size:16px}
 }
 @media (max-width:360px){
   .logo .word{display:none}
 }
+.onlySm{display:none}
 .auth-logo{flex-direction:column;align-items:center}
 .authWord{text-align:center}
 </style>
@@ -531,6 +533,7 @@ body.svc-open .aifab{bottom:212px}
     <div class="logo" id="homeLogo"></div>
     <div style="display:flex;align-items:center;gap:10px">
       <button class="btn btn-ghost btn-sm hideSm" onclick="openAccount()">بياناتي</button>
+      <button class="btn btn-ghost btn-sm onlySm" onclick="go('orders')" aria-label="طلباتي">طلباتي</button>
       <button class="btn btn-ghost btn-sm hideSm" onclick="go('orders')">طلباتي</button>
       <div class="avatar" id="avatar" onclick="toggleMenu(event)">ع</div>
     </div>
@@ -1018,6 +1021,17 @@ function logout(msg){
 }
 
 /* ---------- nav (back steps inside the site) ---------- */
+function toggleMenu(e){
+  if(e && e.stopPropagation) e.stopPropagation();
+  const m = document.getElementById("menu");
+  if(m) m.classList.toggle("on");
+}
+document.addEventListener("click", function(e){
+  const m = document.getElementById("menu");
+  if(!m || !m.classList.contains("on")) return;
+  if(m.contains(e.target) || e.target.id === "avatar") return;
+  m.classList.remove("on");
+});
 function go(screen, opts){
   document.getElementById("menu").classList.remove("on");
   if(screen==="service" && opts && opts.id) openService(opts.id, false);
