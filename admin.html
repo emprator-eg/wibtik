@@ -115,6 +115,8 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
   border:1px solid rgba(139,107,255,.35);border-radius:12px;padding:11px;font-family:inherit;font-size:13.5px;line-height:1.7}
 .up{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .up input[type=file]{font-size:12.5px;color:var(--ink-2);max-width:100%}
+.uprog{flex:1 1 100%;height:6px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;margin-top:6px}
+.upbar{height:100%;width:0;background:var(--purple);transition:width .2s;font-size:0}
 .up input[type=text],.up input[type=url]{flex:1;min-width:170px;background:#151022;color:var(--ink);
   border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:13px}
 
@@ -487,6 +489,7 @@ function cardHTML(o){
       + '<input type="url" id="ln_'+esc(o.id)+'" placeholder="أو حط لينك الشغل">'
       + '<input type="text" id="nt_'+esc(o.id)+'" placeholder="ملاحظة (اختياري)">'
       + '<button class="btn-sm" style="background:var(--purple);color:#fff" data-upload="'+esc(o.id)+'">ارفع الشغل</button>'
+      + '<div class="uprog"><div class="upbar" id="pr_'+esc(o.id)+'"></div></div>'
       + '</div>'
       + '<div class="row"><button class="btn-sm ghost" data-op="reject" data-id="'+esc(o.id)+'">رفض الطلب</button></div>';
   } else if(st === "review"){
@@ -528,6 +531,44 @@ function move(id, op, extra){
   }).catch(function(){ err2("النت وقع، جرب تاني."); return null; });
 }
 
+/* ملف كبير؟ بنرفعه على درايف على طول (resumable) بتوكن قصير الأجل من الباك-إند،
+   وبنبعت للباك-إند الـ id بس — مفيش base64 في نص الطلب. */
+async function driveUpload(file, onProgress){
+  const tok = await api("drive_token", {token:token});
+  if(!tok || !tok.ok || !tok.token) throw new Error("مفيش توكن رفع");
+  const meta = { name: file.name };
+  if(tok.folder) meta.parents = [tok.folder];
+  const init = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + tok.token,
+      "Content-Type": "application/json; charset=UTF-8",
+      "X-Upload-Content-Type": file.type || "application/octet-stream",
+      "X-Upload-Content-Length": String(file.size)
+    },
+    body: JSON.stringify(meta)
+  });
+  if(!init.ok) throw new Error("بدء الرفع فشل (" + init.status + ")");
+  const loc = init.headers.get("Location");
+  if(!loc) throw new Error("السيرفر مداش مكان الرفع");
+  const out = await new Promise(function(resolve, reject){
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", loc, true);
+    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    xhr.upload.onprogress = function(e){
+      if(e.lengthComputable && onProgress) onProgress(Math.min(100, Math.round(e.loaded * 100 / e.total)));
+    };
+    xhr.onload = function(){
+      if(xhr.status >= 200 && xhr.status < 300){
+        try { resolve(JSON.parse(xhr.responseText || "{}")); } catch(e){ resolve({}); }
+      } else reject(new Error("الرفع فشل (" + xhr.status + ")"));
+    };
+    xhr.onerror = function(){ reject(new Error("الشبكة قطعت الرفع")); };
+    xhr.send(file);
+  });
+  if(!out.id) throw new Error("درايف مرجعش ملف");
+  return out;
+}
 function readB64(file){
   return new Promise(function(res){
     const r = new FileReader();
@@ -582,18 +623,31 @@ function wireIn(root){
       const inp = document.getElementById("up_" + id);
       const link = (document.getElementById("ln_" + id)||{}).value || "";
       const note = (document.getElementById("nt_" + id)||{}).value || "";
-      const files = [];
-      let total = 0;
+      const bar = document.getElementById("pr_" + id);
       const list = inp && inp.files ? Array.from(inp.files) : [];
-      for(const f of list){
-        if(total + f.size > 8*1024*1024) continue;
-        total += f.size;
-        files.push({ name: f.name, mime: f.type || "application/octet-stream", data: await readB64(f) });
+      if(!list.length && !link.trim()){ err2("ارفع ملف أو حط لينك الشغل"); return; }
+      b.disabled = true;
+      const files = [];
+      try{
+        for(let i = 0; i < list.length; i++){
+          const f = list[i];
+          if(f.size > 500*1024*1024) throw new Error("الملف أكبر من 500 ميجا");
+          b.textContent = list.length > 1 ? ("بيرفع… " + (i+1) + "/" + list.length) : "بيرفع…";
+          const up = await driveUpload(f, function(p){
+            if(!bar) return;
+            bar.style.width = p + "%";
+            bar.textContent = p + "%";
+          });
+          files.push({ id: up.id, name: f.name, mime: f.type || "" });
+        }
+        const out = await move(id, "upload", {files: files, link: link.trim(), note: note.trim()});
+        if(!out) throw new Error("مش قادر أسجّل التسليم");
+        if(bar){ bar.style.width = "100%"; bar.textContent = "تم"; }
+      }catch(e){
+        if(bar){ bar.style.width = "0"; bar.textContent = ""; }
+        err2("الرفع وقف: " + ((e && e.message) || "خطأ") + " — جرّب تاني.");
+        b.disabled = false; b.textContent = "ارفع الشغل";
       }
-      if(!files.length && !link.trim()){ err2("ارفع ملف أو حط لينك الشغل"); return; }
-      b.disabled = true; b.textContent = "بيرفع…";
-      const out = await move(id, "upload", {files: files, link: link.trim(), note: note.trim()});
-      if(!out){ b.disabled = false; b.textContent = "ارفع الشغل"; }
     });
   });
 }
