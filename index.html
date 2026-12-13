@@ -27,6 +27,13 @@
 <meta name="apple-mobile-web-app-title" content="ويب تك">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
+.dplay{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0b0b12;margin:8px 0}
+.dplay iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.dplay.dimg{aspect-ratio:auto}
+.dplay.dimg img{display:block;width:100%;height:auto}
+.drow{margin-top:10px}
+.dname{font-size:12.5px;opacity:.8;margin-top:6px;word-break:break-word}
+.dacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 :root{
   --purple:#6C4BF0;
   --purple-2:#9C8CFF;
@@ -1885,6 +1892,42 @@ function orderCreatedOf(id){
   const m = (d.orders||[]).filter(function(o){ return o.id === id; })[0];
   return (m && (m.created || m.at)) || "";
 }
+function driveIdOf(u){
+  const m = String(u||"").match(/\/d\/([A-Za-z0-9_-]{10,})/) || String(u||"").match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+  return m ? m[1] : "";
+}
+function isImgName(n){ return /\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(String(n||"")); }
+/* الشغل المسلّم: بلاير جوه الصفحة لو الملف فيديو، وتحميل على طول */
+function delivBlock(dl){
+  dl = dl || {};
+  const items = [];
+  (dl.files||[]).forEach(function(f){
+    const id = driveIdOf(f.url || f.id);
+    items.push({name: f.name || "", id: id, url: f.url || (id ? "https://drive.google.com/file/d/"+id+"/view" : "")});
+  });
+  if(dl.link) items.push({name: "", id: driveIdOf(dl.link), url: dl.link});
+  const seen = {};
+  const html = items.map(function(it){
+    if(!it.id){
+      return it.url ? '<div class="drow"><a class="btn btn-line btn-sm" href="'+esc(it.url)+'" target="_blank" rel="noopener">افتح الشغل</a></div>' : '';
+    }
+    if(seen[it.id]) return "";
+    seen[it.id] = 1;
+    const view = "https://drive.google.com/file/d/"+it.id+"/view";
+    const dlurl = "https://drive.google.com/uc?export=download&id="+it.id;
+    const player = isImgName(it.name)
+      ? '<div class="dplay dimg"><img src="https://drive.google.com/thumbnail?id='+it.id+'&sz=w1200" alt="'+esc(it.name)+'" loading="lazy"></div>'
+      : '<div class="dplay"><iframe src="https://drive.google.com/file/d/'+it.id+'/preview" allow="autoplay; fullscreen" loading="lazy" title="'+esc(it.name||"الشغل المسلّم")+'"></iframe></div>';
+    return '<div class="drow">'
+      + (it.name ? '<div class="dname">'+esc(it.name)+'</div>' : '')
+      + player
+      + '<div class="dacts"><a class="btn btn-line btn-sm" href="'+dlurl+'" target="_blank" rel="noopener">تحميل</a>'
+      + '<a class="btn btn-ghost btn-sm" href="'+view+'" target="_blank" rel="noopener">افتح في درايف</a></div></div>';
+  }).join("");
+  if(!html) return "";
+  return '<div class="deliv"><div class="meta" style="margin-top:10px">الشغل المسلّم</div>'+html
+    + (dl.note ? '<pre>'+esc(dl.note)+'</pre>' : '')+'</div>';
+}
 async function renderOrders(){
   const box = document.getElementById("ordersList");
   box.innerHTML = '<div class="empty">بنجيب طلباتك…</div>';
@@ -1899,13 +1942,7 @@ async function renderOrders(){
   box.innerHTML = list.map(function(o){
     const fl = (o.files||[]).map(function(f){ return f.url ? '<a href="'+f.url+'" target="_blank" rel="noopener">ملف: '+f.name+'</a>' : 'ملف: '+f.name; }).join(" ");
     const dl = o.delivery || {};
-    const dlFiles = (dl.files||[]).map(function(f){ return f.url ? '<a class="btn btn-line btn-sm" href="'+esc(f.url)+'" target="_blank" rel="noopener">تحميل: '+esc(f.name||"ملف")+'</a>' : ''; }).join(" ");
-    const dlLink = dl.link ? '<a class="btn btn-line btn-sm" href="'+esc(dl.link)+'" target="_blank" rel="noopener">افتح الشغل</a>' : '';
-    const dlBlock = (dlFiles || dlLink)
-      ? '<div class="meta" style="margin-top:10px">الشغل المسلّم</div>'
-        + '<div class="row" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'+dlFiles+' '+dlLink+'</div>'
-        + (dl.note ? '<pre>'+esc(dl.note)+'</pre>' : '')
-      : '';
+    const dlBlock = delivBlock(dl);
     return '<div class="order"><div class="top"><h4>'+o.service+'</h4><span class="badge">'+o.id+'</span></div>'
       + '<div class="meta">اتطلب: '+fmtMin(o.created || o.at)+'</div>'
       + '<div class="stline"><span class="st '+stKey(o.status)+'">'+stLabel(o.status)+'</span></div>'
