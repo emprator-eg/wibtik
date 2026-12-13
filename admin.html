@@ -368,8 +368,9 @@ function cardHTML(o){
 
   // لوحة التحكم اللي العميل طلبها
   const ans = o.answers || {};
+  const wantsPanel = ans.admin_panel === "أيوه";
   const panelBlock = ans.admin_panel ? '<div class="deliv panel"><b>لوحة تحكم للعميل:</b> ' + esc(ans.admin_panel)
-      + (ans.admin_panel === "أيوه" ? '<div class="meta">المستخدم: <code>' + esc(ans.admin_user || "—") + '</code> · الباسورد: <code>' + esc(ans.admin_pass || "—") + '</code></div>' : '')
+      + (wantsPanel ? '<div class="meta">العميل عايز لوحة تحكم — تتجهّزله وقت التسليم.</div>' : '<div class="meta">مش محتاج لوحة تحكم.</div>')
       + '</div>' : '';
 
   // تسجيل صوتي من العميل

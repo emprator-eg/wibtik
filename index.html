@@ -640,21 +640,11 @@ body.svc-open .aifab{bottom:212px}
       </div>
 
       <div class="q">
-        <label class="lbl">محتاج لوحة تحكم تدير بيها الموقع بنفسك؟ <span class="opt-tag">اختياري</span></label>
-        <p class="note">لو أيوه، اكتب اسم المستخدم والباسورد اللي تحب تدخل بيهم — بتوصل لعمرو في طلبك بس.</p>
+        <label class="lbl">عايز لوحة تحكم تدير بيها موقعك؟</label>
+        <p class="note">لو أيوه، موقعك هيجيلك بلوحة تحكم تدخل بيها تعدّل اللي إنت عايزه بنفسك من غير كود. باسورد اللوحة بنستلمه وقت التسليم، مش من هنا.</p>
         <div class="chips" id="admChips">
-          <button type="button" class="chip" onclick="setAdminPanel('لأ',this)">لأ مش محتاج</button>
           <button type="button" class="chip" onclick="setAdminPanel('أيوه',this)">أيوه عايز لوحة تحكم</button>
-        </div>
-        <div id="admBox" style="display:none">
-          <label class="lbl sm" for="admUser">اسم المستخدم اللي عايزه</label>
-          <input class="input" id="admUser" type="text" placeholder="مثال: abohamza" autocomplete="off" oninput="setAdminCreds()">
-          <label class="lbl sm" for="admPass">الباسورد اللي عايزه</label>
-          <div class="pass-wrap">
-            <input class="input" id="admPass" type="password" placeholder="6 حروف أو أرقام على الأقل" autocomplete="new-password" oninput="setAdminCreds()">
-            <button type="button" class="peek" onclick="toggleAdmPass(this)" aria-label="إظهار الباسورد">👁</button>
-          </div>
-          <p class="ph-hint">التفاصيل دي مش بتظهر على الموقع — بتوصل لعمرو في الطلب بس.</p>
+          <button type="button" class="chip" onclick="setAdminPanel('لأ',this)">لأ مش محتاج</button>
         </div>
       </div>
 
@@ -1347,16 +1337,13 @@ function setFiles(k, fileList){
 /* ---------- order extras: photos + admin panel ---------- */
 const PHOTO_MAX = 6, PHOTO_RAW_MAX = 20 * 1024 * 1024, PHOTO_MAX_EACH = 3 * 1024 * 1024, PHOTO_MAX_TOTAL = 8 * 1024 * 1024;
 let PHOTOS = [];
-let EXTRA = { admin_panel: "", admin_user: "", admin_pass: "" };
+let EXTRA = { admin_panel: "" };
 
 function resetExtras(){
   PHOTOS = [];
-  EXTRA = { admin_panel: "", admin_user: "", admin_pass: "" };
+  EXTRA = { admin_panel: "" };
   try{ clearRec(); }catch(e){}
   const inp = document.getElementById("phInput"); if(inp) inp.value = "";
-  const u = document.getElementById("admUser"); if(u) u.value = "";
-  const p = document.getElementById("admPass"); if(p){ p.value = ""; p.type = "password"; }
-  const box = document.getElementById("admBox"); if(box) box.style.display = "none";
   const chips = document.getElementById("admChips");
   if(chips) [].forEach.call(chips.querySelectorAll(".chip"), c=>c.classList.remove("on"));
   renderPhotos(); phHint("");
@@ -1444,24 +1431,12 @@ async function photosPicked(inp){
   else phHint(skipped.join("، ") || "مفيش صور اتضافت", "err");
 }
 
+/* لوحة تحكم: أيوه أو لأ، والاختيار بيتحفظ مع الطلب. الباسورد بيتاخد وقت التسليم. */
 function setAdminPanel(v, el){
   EXTRA.admin_panel = v;
   const chips = document.getElementById("admChips");
   if(chips) [].forEach.call(chips.querySelectorAll(".chip"), c=>c.classList.remove("on"));
   if(el) el.classList.add("on");
-  const box = document.getElementById("admBox");
-  if(box) box.style.display = v === "أيوه" ? "block" : "none";
-  if(v !== "أيوه"){ EXTRA.admin_user = ""; EXTRA.admin_pass = ""; }
-}
-function setAdminCreds(){
-  const u = document.getElementById("admUser"), p = document.getElementById("admPass");
-  EXTRA.admin_user = u ? u.value.trim() : "";
-  EXTRA.admin_pass = p ? p.value : "";
-}
-function toggleAdmPass(btn){
-  const p = document.getElementById("admPass"); if(!p) return;
-  p.type = p.type === "password" ? "text" : "password";
-  btn.textContent = p.type === "password" ? "👁" : "🙈";
 }
 
 /* ---------- voice note ---------- */
@@ -1616,8 +1591,8 @@ function orderText(){
     if(f.t==="file" && state.files[f.k] && state.files[f.k].length)
       lines.push(`${f.l}: ${state.files[f.k].map(x=>x.name).join("، ")}`);
   });
-  if(EXTRA.admin_panel === "أيوه") lines.push(`لوحة تحكم: أيوه — المستخدم: ${EXTRA.admin_user} — الباسورد: محفوظ، شوفه في لوحة التحكم`);
-  else if(EXTRA.admin_panel === "لأ") lines.push("لوحة تحكم: مش محتاج");
+  if(EXTRA.admin_panel === "أيوه") lines.push("لوحة تحكم للعميل: أيوه");
+  else if(EXTRA.admin_panel === "لأ") lines.push("لوحة تحكم للعميل: لأ");
   if(PHOTOS.length) lines.push(`صور مرفوعة: ${PHOTOS.length} صورة`);
   if(REC.blob){
     lines.push(`تسجيل صوتي: ${recFmt(REC.secs)}${REC.transcript ? "" : " (النص مش متاح على المتصفح ده)"}`);
@@ -1640,10 +1615,6 @@ async function submitOrder(){
   const s = svcById(state.service);
   const missing = s.fields.filter(f=>f.req && !String(state.answers[f.k]||"").trim());
   if(missing.length){ alert("لسه فاضل: " + missing.map(m=>m.l).join("، ")); return; }
-  if(EXTRA.admin_panel === "أيوه"){
-    if(EXTRA.admin_user.length < 3){ alert("اكتب اسم مستخدم للوحة التحكم (3 حروف على الأقل)، أو اختار «لأ مش محتاج»."); return; }
-    if(EXTRA.admin_pass.length < 6){ alert("باسورد لوحة التحكم 6 حروف أو أرقام على الأقل، أو اختار «لأ مش محتاج»."); return; }
-  }
   if(REC.blob && !String(REC.transcript||"").trim()){
     const goOn = confirm("التسجيل اتسجل ✓ بس المتصفح ده مش بيحوّل الكلام لنص.\nلو تحب تكتب سطر بطلبك في الملاحظات: اضغط «إلغاء». لو عايز تكمّل كده: اضغط «موافق».");
     if(!goOn) return;
@@ -1654,10 +1625,7 @@ async function submitOrder(){
   const btn = document.querySelector(".sticky-submit .btn-main");
   if(btn){ btn.disabled = true; btn.textContent = "بينبعت…"; }
   const answers = Object.assign({}, state.answers);
-  if(EXTRA.admin_panel){
-    answers.admin_panel = EXTRA.admin_panel;
-    if(EXTRA.admin_panel === "أيوه"){ answers.admin_user = EXTRA.admin_user; answers.admin_pass = EXTRA.admin_pass; }
-  }
+  if(EXTRA.admin_panel){ answers.admin_panel = EXTRA.admin_panel; }
   if(REC.blob){
     answers.voice_secs = REC.secs;
     answers.voice_transcript = REC.transcript || "";
