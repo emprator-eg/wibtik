@@ -1,4 +1,4 @@
-/* Web Tik — "شارك واكسب": share link, 3 new accounts = 10% code, renews every 7 days.
+/* Web Tech — "شارك واكسب": share link, 3 new accounts = 10% code, renews every 7 days.
    Loaded from index.html with defer; it wraps the page's own functions instead of
    editing them, so the big page file stays untouched. */
 (function () {
@@ -247,7 +247,7 @@
       share.className = "screen";
       share.id = "share";
       share.innerHTML = '<div class="topbar"><div class="inner">'
-        + '<div class="logo"><img class="brand" src="assets/webtik-logo.png" alt="Web Tik"></div>'
+        + '<div class="logo"><img class="mark" src="assets/webtik-mark-v6.png" alt="Web Tech" style="height:32px;width:32px;border-radius:9px;background:#fff"><span class="word">Web <span>Tech</span></span></div>'
         + '<button class="btn btn-ghost btn-sm" onclick="go(\'home\')">الرئيسية</button>'
         + '</div></div><div class="wrap">'
         + '<div class="page-head"><button class="back" onclick="go(\'home\')" aria-label="رجوع">→</button>'
