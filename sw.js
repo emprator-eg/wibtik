@@ -1,4 +1,4 @@
-/* Web Tik service worker — keeps the app shell loading on a flaky connection.
+/* Web Tech service worker — keeps the app shell loading on a flaky connection.
    The site's data still comes from the Apps Script backend: only same-origin GETs are cached. */
 var CACHE = 'wibtik-shell-v2';
 var SHELL = [
