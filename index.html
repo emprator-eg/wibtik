@@ -1697,12 +1697,24 @@ function clearRec(){
 }
 
 /* ---------- submit ---------- */
+function secText(v){
+  if(!Array.isArray(v)) return String(v == null ? "" : v);
+  return v.map(function(sec){
+    if(sec === null || typeof sec !== "object") return String(sec);
+    const nm = String(sec.name || "");
+    const prods = (sec.products || []).map(function(p){
+      const pr = String(p && p.price || "").trim();
+      return String(p && p.name || "") + (pr ? " " + pr : "");
+    });
+    return nm + (prods.length ? " (" + prods.join("، ") + ")" : "");
+  }).join(" · ");
+}
 function orderText(){
   const s = svcById(state.service);
   const lines = [`طلب جديد من موقع ويب تك`, `الخدمة: ${s.name}`, `الاسم: ${state.user.name}`, `الموبايل: ${state.user.phone}`, ""];
   s.fields.forEach(f=>{
     const v = state.answers[f.k];
-    if(v && String(v).trim()) lines.push(`${f.l}: ${v}`);
+    if(v && String(v).trim()) lines.push(`${f.l}: ${secText(v)}`);
     if(f.t==="file" && state.files[f.k] && state.files[f.k].length)
       lines.push(`${f.l}: ${state.files[f.k].map(x=>x.name).join("، ")}`);
   });
@@ -1861,7 +1873,7 @@ function orderTextFrom(o){
   if(sv){
     sv.fields.forEach(function(f){
       const v = o.answers && o.answers[f.k];
-      if(v) lines.push(f.l + ": " + v);
+      if(v) lines.push(f.l + ": " + secText(v));
     });
   }
   if(!lines.length) lines.push(JSON.stringify(o.answers||{}));
