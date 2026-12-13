@@ -1715,7 +1715,6 @@ async function submitOrder(){
   if(btn){ btn.disabled = true; btn.textContent = "بينبعت…"; }
   const answers = Object.assign({}, state.answers);
   if(EXTRA.admin_panel){ answers.admin_panel = EXTRA.admin_panel; }
-  if(thumbs.length) answers._thumbs = thumbs;
   if(REC.blob){
     answers.voice_secs = REC.secs;
     answers.voice_transcript = REC.transcript || "";
@@ -1747,6 +1746,7 @@ async function submitOrder(){
     files.push({ name: "voice-note-" + REC.secs + "s." + ext, mime: REC.mime || "audio/webm", data: b64 });
   }
   try{
+    if(thumbs.length) answers._thumbs = thumbs;
     const out = await api("order", {token:d.session, service:s.name, answers:answers, files:files});
     if(!out || !out.ok) throw new Error((out && out.error) || "failed");
     const orders = d.orders || [];
