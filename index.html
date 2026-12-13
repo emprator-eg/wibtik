@@ -231,6 +231,18 @@ label.lbl.sm{font-size:13px;font-weight:700;margin:12px 0 6px;display:block}
 .work:hover{border-color:var(--purple-2)}
 .work b{font-size:14px;font-weight:900}
 .work span{font-size:12px;color:var(--ink-2)}
+
+/* ---------- work section: link-preview cards (image on top, text under) ---------- */
+.wcards{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.wcards{grid-template-columns:1fr 1fr;gap:16px}}
+.wcard{display:block;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  color:inherit;text-decoration:none;transition:transform .16s,border-color .16s,box-shadow .16s}
+.wcard:hover{transform:translateY(-2px);border-color:var(--purple-2);box-shadow:var(--shadow)}
+.wshot{display:block;aspect-ratio:16/10;background:#0B0912;overflow:hidden}
+.wshot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.wtxt{display:block;padding:12px 14px 14px}
+.wtxt b{display:block;font-size:15.5px;font-weight:900;margin:0 0 4px}
+.wtxt span{display:block;font-size:13px;line-height:1.7;color:var(--muted)}
 #service .wrap{padding-bottom:110px}
 
 /* ---------- dark theme ---------- */
@@ -528,6 +540,26 @@ body.svc-open .aifab{bottom:212px}
 
     <div class="sec-title"><h2>الخدمات</h2></div>
     <div class="grid" id="svcGrid"></div>
+
+    <div class="sec-title"><h2>مواقع شغّالة</h2></div>
+    <div class="wcards">
+      <a class="wcard" href="https://valantino.pages.dev" target="_blank" rel="noopener">
+        <span class="wshot"><img src="assets/work-valantino.webp" alt="فالنتينو" width="1200" height="750" loading="lazy" decoding="async"></span>
+        <span class="wtxt"><b>فالنتينو</b><span>منتجع على البحر في صقلية — صفحة هادية وشيك، والصور بتتكلم لوحدها.</span></span>
+      </a>
+      <a class="wcard" href="https://story-denim.pages.dev" target="_blank" rel="noopener">
+        <span class="wshot"><img src="assets/work-story.webp" alt="ستوري" width="1200" height="750" loading="lazy" decoding="async"></span>
+        <span class="wtxt"><b>ستوري</b><span>مصنع دينم مصري — بيع جملة وقطاعي، والموقع بيحكي حكاية كل بنطلون.</span></span>
+      </a>
+      <a class="wcard" href="https://abuhamza-eg.pages.dev" target="_blank" rel="noopener">
+        <span class="wshot"><img src="assets/work-abuhamza.webp" alt="أبو حمزة" width="1200" height="750" loading="lazy" decoding="async"></span>
+        <span class="wtxt"><b>أبو حمزة</b><span>مطعم فول وفلافل — المنيو والأوردر على واتساب في ثواني.</span></span>
+      </a>
+      <a class="wcard" href="https://pharmacy-nour.pages.dev" target="_blank" rel="noopener">
+        <span class="wshot"><img src="assets/work-pharmacy-nour.webp" alt="صيدلية النور" width="1200" height="750" loading="lazy" decoding="async"></span>
+        <span class="wtxt"><b>صيدلية النور</b><span>صيدلية بتوصّل الدوا للبيت — رفع روشتة وحجز دكتور من نفس الصفحة.</span></span>
+      </a>
+    </div>
 
     <div class="sec-title"><h2>التحويل</h2></div>
     <div class="about pay">
