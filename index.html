@@ -452,6 +452,18 @@ body.svc-open .aifab{bottom:212px}
   .authMark{height:68px;width:68px;border-radius:18px}
   .authWord{font-size:20px}
 }
+/* keep the mark and wordmark visible in the header on small screens */
+.topbar .inner{gap:8px}
+.logo{flex:0 0 auto;min-width:0}
+.topbar .inner > div{min-width:0}
+@media (max-width:560px){
+  .hideSm{display:none!important}
+  .logo img.mark{height:30px;width:30px}
+  .logo .word{font-size:16px}
+}
+@media (max-width:360px){
+  .logo .word{display:none}
+}
 </style>
 </head>
 <body>
@@ -491,8 +503,8 @@ body.svc-open .aifab{bottom:212px}
   <div class="topbar"><div class="inner">
     <div class="logo" id="homeLogo"></div>
     <div style="display:flex;align-items:center;gap:10px">
-      <button class="btn btn-ghost btn-sm" onclick="openAccount()">بياناتي</button>
-      <button class="btn btn-ghost btn-sm" onclick="go('orders')">طلباتي</button>
+      <button class="btn btn-ghost btn-sm hideSm" onclick="openAccount()">بياناتي</button>
+      <button class="btn btn-ghost btn-sm hideSm" onclick="go('orders')">طلباتي</button>
       <div class="avatar" id="avatar" onclick="toggleMenu(event)">ع</div>
     </div>
     <div class="menu" id="menu">
