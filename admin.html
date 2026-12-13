@@ -372,7 +372,17 @@ function cardHTML(o){
   const wa = "https://wa.me/2" + String(o.phone||"").replace(/^0/,"") + "?text=" + encodeURIComponent("أهلاً " + o.name + "، بخصوص طلبك: " + o.service + ".");
 
   // ملفات/صور العميل اللي رفعها مع الطلب
-  const of = (o.files || []).filter(function(f){ return f && (f.url || f.error); });
+  const prodPrefixes = [];
+  (Array.isArray(ans.sections) ? ans.sections : []).forEach(function(sec){
+    const nm = typeof sec === "string" ? sec : String((sec && sec.name) || "");
+    const n = (sec && sec.products) ? sec.products.length : 0;
+    for(let j = 0; j < n; j++) prodPrefixes.push(nm + "-" + j + "-");
+  });
+  const isProdImg = function(n){
+    const t = String(n || "");
+    return prodPrefixes.some(function(p){ return t.indexOf(p) === 0; });
+  };
+  const of = (o.files || []).filter(function(f){ return f && (f.url || f.error) && !isProdImg(f.name); });
   const ofOk = of.filter(function(f){ return !!f.url && /\.(jpe?g|png|gif|webp|heic|bmp|avif)(\?|$)/i.test(String(f.name || "")); });
   const thumbFor = function(a, n){
     const hit = (Array.isArray(a._thumbs) ? a._thumbs : []).filter(function(t){ return String(t.name) === String(n); })[0];
