@@ -341,6 +341,7 @@ function render(){
 
 function cardHTML(o){
   const st = o.status || "new";
+  const ans = o.answers || {};
   const fields = SVC[o.service] || [];
   const kv = fields.map(function(f){
     const v = o.answers && o.answers[f[0]];
@@ -397,7 +398,6 @@ function cardHTML(o){
         }).join("") + '</div></div>' : '';
 
   // لوحة التحكم اللي العميل طلبها
-  const ans = o.answers || {};
   const secs = Array.isArray(ans.sections) ? ans.sections : [];
   const thumbOf = function(prefix){
     const hit = (Array.isArray(ans._thumbs) ? ans._thumbs : []).filter(function(t){ return String(t.name || "").indexOf(prefix) === 0; })[0];
