@@ -93,6 +93,14 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
 .deliv.voice .vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
 .deliv.voice .vtext{margin-top:9px;font-size:13.5px;line-height:1.8;background:rgba(0,0,0,.22);border-radius:10px;padding:9px 11px;max-height:170px;overflow:auto}
 .deliv.voice .vtext b{color:#BBDCFF}
+.secgroup{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.12)}
+.sech{display:flex;align-items:center;gap:8px;font-size:13px}
+.sech span{font-size:11.5px;color:var(--muted)}
+.prodline{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px}
+.prodthumb{width:44px;height:44px;border-radius:9px;object-fit:cover;flex:0 0 44px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05)}
+.prodthumb.none{display:grid;place-items:center;font-size:10.5px;color:var(--muted)}
+.pname{flex:1;min-width:0}
+.pprice{color:var(--purple-2);font-weight:800}
 .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px}
 .thumbs .thumb{position:relative;display:block;width:104px;height:104px;border-radius:12px;overflow:hidden;
   border:1px solid rgba(255,255,255,.16);margin:0;background:rgba(255,255,255,.04)}
@@ -392,8 +400,26 @@ function cardHTML(o){
   // لوحة التحكم اللي العميل طلبها
   const ans = o.answers || {};
   const secs = Array.isArray(ans.sections) ? ans.sections : [];
+  const thumbOf = function(prefix){
+    const hit = (Array.isArray(ans._thumbs) ? ans._thumbs : []).filter(function(t){ return String(t.name || "").indexOf(prefix) === 0; })[0];
+    return hit ? hit.thumb : "";
+  };
   const secBlock = secs.length
-    ? '<div class="note"><b>الأقسام المطلوبة (' + secs.length + '):</b> ' + secs.map(esc).join(' · ') + '</div>'
+    ? '<div class="note"><b>الأقسام والمنتجات (' + secs.length + ' أقسام):</b>'
+      + secs.map(function(sec){
+          const nm = typeof sec === "string" ? sec : String(sec.name || "");
+          const prods = (sec && sec.products) ? sec.products : [];
+          const rows = prods.map(function(pr, j){
+            const th = thumbOf(nm + "-" + j + "-");
+            const pic = th
+              ? '<img class="prodthumb" src="' + esc(th) + '" alt="' + esc(pr.name || "") + '" loading="lazy">'
+              : '<span class="prodthumb none">صورة</span>';
+            return '<div class="prodline">' + pic + '<span class="pname">' + esc(pr.name || "منتج") + '</span>'
+              + '<span class="pprice">' + esc(pr.price || "—") + '</span></div>';
+          }).join("");
+          return '<div class="secgroup"><div class="sech"><b>' + esc(nm) + '</b><span>' + prods.length + ' منتج</span></div>' + rows + '</div>';
+        }).join('')
+      + '</div>'
     : '';
   const scriptBlock = ans.script_need
     ? '<div class="note"><b>سكريبت:</b> ' + esc(ans.script_need)

@@ -238,11 +238,16 @@ label.lbl.sm{font-size:13px;font-weight:700;margin:12px 0 6px;display:block}
 .secrow .input{flex:1;min-width:0}
 .secrow .btn{white-space:nowrap}
 .seclist{display:flex;flex-wrap:wrap;gap:8px}
-.secpill{display:inline-flex;align-items:center;gap:6px;background:rgba(139,107,255,.16);border:1px solid rgba(139,107,255,.4);
-  color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
-.secpill button{background:none;border:0;color:var(--purple-2);font-size:16px;line-height:1;cursor:pointer;padding:0}
-.secimgs{display:flex;flex-direction:column;gap:10px}
-.secimg .lbl{margin-top:0}
+.secrow .cnt{max-width:120px}
+.secbox{background:rgba(139,107,255,.07);border:1px solid rgba(139,107,255,.22);border-radius:14px;padding:10px 12px;margin-top:10px}
+.sechead{display:flex;align-items:center;gap:8px}
+.sechead b{font-size:14px;font-weight:900}
+.seccount{font-size:12px;color:var(--muted);background:rgba(255,255,255,.06);border-radius:999px;padding:2px 9px}
+.secx{margin-inline-start:auto;background:none;border:0;color:var(--purple-2);font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+.secbody{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.prodrow{display:grid;grid-template-columns:1fr 84px 64px;gap:6px;align-items:center}
+.prodrow .input{padding:9px 10px;font-size:13.5px}
+.filebox.small{padding:0;border:1px solid rgba(139,107,255,.4);border-radius:10px;display:grid;place-items:center;min-height:38px;font-size:11.5px;color:var(--purple-2);cursor:pointer}
 
 /* ---------- work section: link-preview cards (image on top, text under) ---------- */
 .wcards{display:grid;grid-template-columns:1fr;gap:14px}
@@ -1059,12 +1064,11 @@ const SERVICES = [
     fields:[
       {k:"type", l:"نوع الموقع", t:"radio", opts:["موقع تعريفي للشركة","متجر إلكتروني","حجز مواعيد","منصة أو نظام إدارة","بورتفوليو شخصي"]},
       {k:"field", l:"مجال النشاط", t:"text", ph:"مثال: صيدلية / مصنع ملابس / دكتور"},
-      {k:"sections", l:"الأقسام المطلوبة", t:"sections", note:"اكتب اسم كل قسم واضغط «إضافة قسم» — كريب، مشويات، غرف، أي حاجة. تضيف اللي تحبه وتشيل اللي مش عايزه."},
+      {k:"sections", l:"الأقسام والمنتجات", t:"sections", note:"اكتب اسم القسم وعدد المنتجات اللي فيه، وبعدها لكل منتج: اسمه وسعره وصورته."},
       {k:"title", l:"عنوان الموقع", t:"text", ph:"مثال: صيدلية النور — الدوا والدكتور في مكان واحد"},
       {k:"style", l:"الألوان والستايل اللي بتحبه", t:"text", ph:"مثال: أسود وذهبي وفخم / بسيط أبيض"},
       {k:"refs", l:"مواقع بتعجبك", t:"textarea", ph:"اكتب اللينكات أو الأسماء"},
       {k:"content", l:"المحتوى (كلام وصور) جاهز؟", t:"radio", opts:["جاهز كامل","جزء منه","محتاج مساعدة منكم"]},
-      {k:"secimg", l:"صور الأقسام", t:"secimg", note:"خانة صورة لكل قسم ضفته — اختار صورة القسم من موبايلك."},
       {k:"brand", l:"لوجو وهوية بصرية", t:"radio", opts:["عندي","محتاج واحد"]},
       {k:"brand_help", l:"قولنا محتاج إيه في الهوية", t:"textarea", ph:"مثال: عايز لوجو جديد وألوان تناسب المطعم", showIf:{k:"brand", v:"محتاج واحد"}},
       {k:"host", l:"الدومين والاستضافة", t:"radio", opts:["عندي الاتنين","محتاج مساعدة فيهم"]},
@@ -1288,7 +1292,7 @@ function openService(id, push){
   const sp = document.getElementById("svcPrice");
   if(sp) sp.innerHTML = '<b>' + money(s.price) + '</b><span>عرض ٧ أيام</span><span class="cd">' + offerLeft() + '</span>';
   document.getElementById("svcForm").innerHTML = s.fields.map(f=>fieldHTML(f)).join("");
-  renderSections(); renderSecImages(); syncCond();
+  renderSections(); syncCond();
   if(push) go("service");
 }
 
@@ -1313,12 +1317,11 @@ function fieldHTML(f){
     inner = `<div class="secrepeater">
       <div class="secrow">
         <input class="input" id="${id}_in" placeholder="اسم القسم" onkeydown="if(event.key==='Enter'){event.preventDefault();addSection('${f.k}')}">
+        <input class="input cnt" id="${id}_cnt" placeholder="عدد المنتجات" inputmode="numeric">
         <button type="button" class="btn btn-line btn-sm" onclick="addSection('${f.k}')">إضافة قسم</button>
       </div>
       <div class="seclist" id="${id}_list"></div>
     </div>`;
-  } else if(f.t==="secimg"){
-    inner = `<div class="secimgs" id="${id}_imgs"></div>`;
   } else if(f.t==="file"){
     inner = `<label class="filebox" for="${id}">
         <div class="fi">⬆️</div><b>اختار ملف</b><small>فيديو أو صور — لغاية 100 ميجا</small>
@@ -1338,59 +1341,96 @@ function pickRadio(k, el, v){
   el.classList.add("on");
   syncCond();
 }
-/* ---------- الأقسام: قائمة يضيفها العميل بنفسه، وصورة لكل قسم ---------- */
+/* ---------- الأقسام: كل قسم فيه عدد منتجات، ولكل منتج اسم وسعر وصورة ---------- */
 function getSections(){ return Array.isArray(state.answers.sections) ? state.answers.sections : []; }
+function setSections(list){ state.answers.sections = list; }
 function addSection(k){
-  const inp = document.getElementById("f_"+k+"_in");
-  const v = String((inp && inp.value) || "").trim().slice(0, 40);
-  if(!v) return;
+  const nIn = document.getElementById("f_" + k + "_in");
+  const cIn = document.getElementById("f_" + k + "_cnt");
+  const name = String((nIn && nIn.value) || "").trim().slice(0, 40);
+  let count = parseInt(String((cIn && cIn.value) || "0"), 10);
+  if(!name) return;
+  if(!(count > 0)) count = 0;
+  if(count > 30) count = 30;
   const list = getSections().slice();
   if(list.length >= 12) return;
-  if(list.indexOf(v) < 0) list.push(v);
-  state.answers.sections = list;
-  if(inp) inp.value = "";
-  renderSections(); renderSecImages();
+  if(list.some(function(x){ return x.name === name; })) return;
+  const products = [];
+  for(let i = 0; i < count; i++) products.push({ name: "", price: "" });
+  list.push({ name: name, count: count, products: products });
+  setSections(list);
+  if(nIn) nIn.value = "";
+  if(cIn) cIn.value = "";
+  renderSections();
 }
 function removeSection(i){
   const list = getSections().slice();
-  const name = list[i];
+  const sec = list[i];
+  if(!sec) return;
   list.splice(i, 1);
-  state.answers.sections = list;
-  try{ delete state.files["secimg:" + name]; }catch(e){}
-  renderSections(); renderSecImages();
+  setSections(list);
+  Object.keys(state.files).forEach(function(key){
+    if(key.indexOf("prodimg:" + sec.name + ":") === 0) delete state.files[key];
+  });
+  renderSections();
+}
+function setProductCount(i, v){
+  const list = getSections().slice();
+  const sec = list[i];
+  if(!sec) return;
+  let n = parseInt(String(v || "0"), 10);
+  if(!(n >= 0)) n = 0;
+  if(n > 30) n = 30;
+  sec.count = n;
+  while(sec.products.length < n) sec.products.push({ name: "", price: "" });
+  if(sec.products.length > n){
+    for(let j = n; j < sec.products.length; j++) delete state.files["prodimg:" + sec.name + ":" + j];
+    sec.products.length = n;
+  }
+  setSections(list);
+  renderSections();
+}
+function setProductField(i, j, field, v){
+  const list = getSections().slice();
+  const sec = list[i];
+  if(!sec || !sec.products[j]) return;
+  sec.products[j][field] = String(v || "").slice(0, 60);
+  setSections(list);
+}
+function setProdImage(i, j, fileList){
+  const list = getSections();
+  const sec = list[i];
+  const f = fileList && fileList[0];
+  if(!sec || !f) return;
+  state.files["prodimg:" + sec.name + ":" + j] = [f];
+  renderSections();
 }
 function renderSections(){
   const box = document.getElementById("f_sections_list");
   if(!box) return;
   const list = getSections();
-  box.innerHTML = list.length
-    ? list.map(function(n, i){
-        return '<span class="secpill">' + esc(n) + '<button type="button" onclick="removeSection(' + i + ')" aria-label="حذف القسم">×</button></span>';
-      }).join("")
-    : '<span class="ph-hint">لسه مفيش أقسام.</span>';
-}
-function renderSecImages(){
-  const box = document.getElementById("f_secimg_imgs");
-  if(!box) return;
-  const list = getSections();
   if(!list.length){
-    box.innerHTML = '<p class="ph-hint">ضيف الأقسام الأول، وبعدها هتظهر خانة صورة لكل قسم.</p>';
+    box.innerHTML = '<span class="ph-hint">لسه مفيش أقسام. اكتب اسم القسم وعدد المنتجات واضغط «إضافة قسم».</span>';
     return;
   }
-  box.innerHTML = list.map(function(n, i){
-    const files = state.files["secimg:" + n] || [];
-    return '<div class="secimg"><label class="lbl">صورة قسم: ' + esc(n) + '</label>'
-      + '<label class="filebox" for="f_secimg_' + i + '"><div class="fi">⬆️</div><b>'
-      + (files.length ? esc(files[0].name) : "اختار صورة") + '</b><small>صورة واحدة للقسم ده</small></label>'
-      + '<input id="f_secimg_' + i + '" type="file" accept="image/*" style="display:none" onchange="setSecImage(this.files, ' + i + ')"></div>';
+  box.innerHTML = list.map(function(sec, i){
+    const rows = (sec.products || []).map(function(pr, j){
+      const key = "prodimg:" + sec.name + ":" + j;
+      const picked = (state.files[key] || [])[0];
+      return '<div class="prodrow">'
+        + '<input class="input" value="' + esc(pr.name || "") + '" placeholder="اسم المنتج" oninput="setProductField(' + i + ',' + j + ',&quot;name&quot;,this.value)">'
+        + '<input class="input price" value="' + esc(pr.price || "") + '" placeholder="السعر" inputmode="numeric" oninput="setProductField(' + i + ',' + j + ',&quot;price&quot;,this.value)">'
+        + '<label class="filebox small" for="pi_' + i + '_' + j + '"><b>' + (picked ? "صورة ✓" : "صورة") + '</b></label>'
+        + '<input id="pi_' + i + '_' + j + '" type="file" accept="image/*" style="display:none" onchange="setProdImage(' + i + ',' + j + ',this.files)">'
+        + '</div>';
+    }).join("");
+    return '<div class="secbox">'
+      + '<div class="sechead"><b>' + esc(sec.name) + '</b>'
+      + '<span class="seccount">' + esc(sec.products.length) + ' منتج</span>'
+      + '<button type="button" class="secx" onclick="removeSection(' + i + ')" aria-label="حذف القسم">×</button></div>'
+      + '<div class="secbody">' + (rows || '<span class="ph-hint">مفيش منتجات في القسم ده.</span>') + '</div>'
+      + '</div>';
   }).join("");
-}
-function setSecImage(fileList, i){
-  const f = fileList && fileList[0];
-  const list = getSections();
-  if(!f || !list[i]) return;
-  state.files["secimg:" + list[i]] = [f];
-  renderSecImages();
 }
 function syncCond(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-showif]"), function(q){
@@ -1727,7 +1767,7 @@ async function submitOrder(){
     for(const f of state.files[k]){
       if(total + f.size > 8 * 1024 * 1024) continue;
       total += f.size;
-      const label = k.indexOf("secimg:") === 0 ? (k.slice(7) + "-") : "";
+      const label = k.indexOf("prodimg:") === 0 ? (k.slice(8).split(":").join("-") + "-") : "";
       files.push({ name: label + f.name, mime: f.type || "application/octet-stream", data: await readFileB64(f) });
       if(/^image\//.test(f.type || "") && thumbChars < 45000){
         const th = await smallThumb(f);
