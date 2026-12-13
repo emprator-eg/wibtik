@@ -397,6 +397,30 @@ body.svc-open .aifab{bottom:212px}
 .price.big{margin:6px 0 14px;padding:11px 14px;border-radius:14px;background:rgba(139,107,255,.10);border:1px solid rgba(139,107,255,.28)}
 .price.big b{font-size:20px}
 .price.big span{font-size:12.5px;color:#C7C2DA}
+
+/* ---------- notifications ---------- */
+.notifWrap{position:relative;display:inline-flex;align-items:center}
+.notifBtn{position:relative;background:rgba(139,107,255,.14);border:1px solid rgba(139,107,255,.32);color:#F3F1FB;
+  width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;line-height:1}
+.notifBtn:hover{background:rgba(139,107,255,.26)}
+.notifBadge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;border-radius:999px;background:#FF4D6D;
+  color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.notifBadge.on{display:inline-flex}
+.notifPanel{position:fixed;z-index:70;top:66px;inset-inline-end:14px;width:min(360px,calc(100vw - 28px));
+  max-height:min(70vh,470px);overflow:auto;background:#15112A;border:1px solid rgba(139,107,255,.36);border-radius:16px;
+  box-shadow:0 22px 60px rgba(0,0,0,.55);padding:10px;display:none}
+.notifPanel.on{display:block}
+.notifHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px 9px;
+  border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}
+.notifHead b{font-size:14px;color:#F3F1FB}
+.notifHead button{background:none;border:0;color:#B4A4FF;font-size:12.5px;font-weight:700;cursor:pointer;padding:0}
+.nItem{display:flex;gap:9px;padding:9px 8px;border-radius:12px}
+.nItem.unread{background:rgba(139,107,255,.13)}
+.nItem .ni{width:8px;height:8px;border-radius:50%;background:#8B6BFF;margin-top:7px;flex:0 0 8px}
+.nItem.read .ni{background:rgba(255,255,255,.16)}
+.nItem .nt{font-size:13px;line-height:1.65;color:#F3F1FB}
+.nItem .nm{font-size:11.5px;color:#8E89A6;margin-top:3px;direction:ltr;text-align:start}
+.nEmpty{color:#8E89A6;font-size:13px;text-align:center;padding:20px 10px;line-height:1.8}
 </style>
 </head>
 <body>
@@ -904,6 +928,7 @@ function enterApp(){
   history.replaceState({screen:"home"},"","#home");
   window.scrollTo(0,0);
   aiSync();
+  notifStart();
 }
 
 function logout(msg){
@@ -2067,6 +2092,116 @@ async function aiSend(){
   }
   AI.busy = false;
 }
+/* ================= NOTIFICATIONS (bell in the header) ================= */
+const NOTIF = { items: [], unread: 0, timer: null, loading: false };
+function notifEsc(t){
+  return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function notifBells(){
+  Array.prototype.forEach.call(document.querySelectorAll(".topbar .inner"), function(bar){
+    if(bar.querySelector(".notifWrap")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "notifWrap";
+    wrap.innerHTML = '<button class="notifBtn" type="button" aria-label="الإشعارات" onclick="toggleNotifs(event)">🔔<span class="notifBadge"></span></button>';
+    bar.appendChild(wrap);
+  });
+}
+function notifBadgeSet(n){
+  NOTIF.unread = n || 0;
+  Array.prototype.forEach.call(document.querySelectorAll(".notifBadge"), function(b){
+    b.textContent = NOTIF.unread > 9 ? "9+" : String(NOTIF.unread);
+    b.classList.toggle("on", NOTIF.unread > 0);
+  });
+}
+function notifTime(iso){
+  const t = new Date(iso);
+  if(!iso || isNaN(t.getTime())) return "";
+  const m = Math.floor((Date.now() - t.getTime()) / 60000);
+  if(m < 1) return "دلوقتي";
+  if(m < 60) return "من " + m + " دقيقة";
+  const h = Math.floor(m / 60);
+  if(h < 24) return "من " + h + " ساعة";
+  const d = Math.floor(h / 24);
+  if(d === 1) return "من يوم";
+  return "من " + d + " أيام";
+}
+function renderNotifs(){
+  const p = document.getElementById("notifPanel");
+  if(!p) return;
+  const items = NOTIF.items || [];
+  p.innerHTML = '<div class="notifHead"><b>الإشعارات</b>'
+    + (NOTIF.unread ? '<button type="button" onclick="markNotifsRead()">تحديد الكل كمقروء</button>' : '')
+    + '</div>'
+    + (items.length
+      ? items.map(function(n){
+          return '<div class="nItem ' + (n.read ? "read" : "unread") + '"><span class="ni"></span><div>'
+            + '<div class="nt">' + notifEsc(n.text) + '</div>'
+            + '<div class="nm">' + notifEsc(n.orderId) + ' · ' + notifTime(n.created) + '</div></div></div>';
+        }).join("")
+      : '<div class="nEmpty">مفيش إشعارات لسه.<br>أول ما يتحرك طلبك هتلاقي الخبر هنا.</div>');
+}
+async function loadNotifs(){
+  const d = DB.read();
+  if(!d.session || !state.user || NOTIF.loading) return;
+  NOTIF.loading = true;
+  try{
+    const out = await api("notifications", {token: d.session});
+    if(out && out.ok){
+      NOTIF.items = out.items || [];
+      notifBadgeSet(out.unread || 0);
+      const p = document.getElementById("notifPanel");
+      if(p && p.classList.contains("on")) renderNotifs();
+    }
+  }catch(e){}
+  NOTIF.loading = false;
+}
+async function markNotifsRead(silent){
+  const d = DB.read();
+  if(!d.session) return;
+  try{ await api("notif_read", {token: d.session}); }catch(e){}
+  (NOTIF.items || []).forEach(function(n){ n.read = true; });
+  notifBadgeSet(0);
+  if(silent !== true) renderNotifs();
+}
+function toggleNotifs(ev){
+  if(ev) ev.stopPropagation();
+  const p = document.getElementById("notifPanel");
+  if(!p) return;
+  const open = p.classList.toggle("on");
+  if(!open) return;
+  renderNotifs();
+  loadNotifs().then(function(){
+    renderNotifs();
+    if(NOTIF.unread) markNotifsRead(true);
+  });
+}
+document.addEventListener("click", function(e){
+  const p = document.getElementById("notifPanel");
+  if(!p || !p.classList.contains("on")) return;
+  if(p.contains(e.target)) return;
+  if(e.target && e.target.closest && e.target.closest(".notifWrap")) return;
+  p.classList.remove("on");
+});
+function notifStart(){
+  notifBells();
+  loadNotifs();
+  if(NOTIF.timer) clearInterval(NOTIF.timer);
+  NOTIF.timer = setInterval(function(){ if(!document.hidden) loadNotifs(); }, 60000);
+}
+function notifStop(){
+  if(NOTIF.timer){ clearInterval(NOTIF.timer); NOTIF.timer = null; }
+  NOTIF.items = [];
+  notifBadgeSet(0);
+  const p = document.getElementById("notifPanel");
+  if(p){ p.classList.remove("on"); p.innerHTML = ""; }
+}
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden && state.user) loadNotifs();
+});
+
 </script>
+<!-- ================= NOTIFICATIONS ================= -->
+<div class="notifPanel" id="notifPanel"></div>
+
 </body>
     </html>
