@@ -1,6 +1,6 @@
 /* Web Tik service worker — keeps the app shell loading on a flaky connection.
    The site's data still comes from the Apps Script backend: only same-origin GETs are cached. */
-var CACHE = 'wibtik-shell-v1';
+var CACHE = 'wibtik-shell-v2';
 var SHELL = [
   './',
   './index.html',
@@ -65,4 +65,37 @@ self.addEventListener('fetch', function(e){
       }).catch(function(){ return hit; });
     })
   );
+});
+
+/* ---- web push: shown even when the site is closed ---- */
+self.addEventListener('push', function(e){
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
+  var title = d.title || 'ويب تك';
+  var body = d.body || '';
+  var url = d.url || './#orders';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body,
+    icon: './assets/pwa-192.png',
+    badge: './assets/webtik-mark-32.png',
+    dir: 'rtl',
+    lang: 'ar',
+    tag: d.orderId ? ('order-' + d.orderId) : 'wibtik',
+    renotify: true,
+    data: { url: url }
+  }));
+});
+
+self.addEventListener('notificationclick', function(e){
+  e.notification.close();
+  var target = (e.notification.data && e.notification.data.url) || './#orders';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].url.indexOf(self.registration.scope) === 0) {
+        try { list[i].navigate(target); } catch (err) {}
+        return list[i].focus();
+      }
+    }
+    return clients.openWindow(target);
+  }));
 });
