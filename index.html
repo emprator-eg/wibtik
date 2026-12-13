@@ -484,6 +484,11 @@ body.svc-open .aifab{bottom:212px}
 @media (max-width:560px){
   .hideSm{display:none!important}
   .onlySm{display:inline-flex!important}
+  .topbar .inner{gap:10px;padding:10px 12px}
+  .topbar .inner > div{gap:10px}
+  .installBtn{font-size:0;padding:9px 10px;gap:0;flex:0 0 auto}
+  .installBtn::before{font-size:16px}
+  .btn-sm{padding:9px 12px}
   .logo img.mark{height:30px;width:30px}
   .logo .word{font-size:16px}
 }
@@ -2411,6 +2416,8 @@ function installBtnMount(){
   b.id = "installBtn";
   b.type = "button";
   b.textContent = "أضف للتطبيق";
+  b.title = "أضف للتطبيق";
+  b.setAttribute("aria-label", "أضف للتطبيق");
   b.addEventListener("click", installApp);
   bar.appendChild(b);
 }
