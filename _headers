@@ -1,0 +1,23 @@
+# Cloudflare Pages: never let the app shell or a worker script sit in a cache,
+# so a new deploy is picked up on the next open and a worker update is never missed.
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/admin.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/admin-sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/manifest.json
+  Cache-Control: no-cache, must-revalidate
+
+/admin-manifest.json
+  Cache-Control: no-cache, must-revalidate

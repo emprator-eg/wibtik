@@ -1,85 +1,14 @@
-/* Web Tech service worker — keeps the app shell loading on a flaky connection.
-   The site's data still comes from the Apps Script backend: only same-origin GETs are cached. */
-var CACHE = 'wibtik-shell-v4';
-var SHELL = [
-  './',
-  './index.html',
-  './admin.html',
-  './manifest.json',
-  './assets/webtik-logo.png',
-  './assets/webtik-mark-32.png',
-  './assets/webtik-mark-180.png',
-  './assets/pwa-192.png',
-  './assets/pwa-512.png'
-];
-
-self.addEventListener('install', function(e){
-  e.waitUntil(
-    caches.open(CACHE).then(function(c){
-      return Promise.all(SHELL.map(function(u){
-        return c.add(u).catch(function(){});
-      }));
-    }).then(function(){ return self.skipWaiting(); })
-  );
-});
+/* Web Tech service worker — push notifications only.
+   There is deliberately NO fetch handler and NO cache: the page always comes from
+   the network, so a new deploy can never be trapped behind an old cached shell.
+   Push still works, because that only needs the registration and the push events. */
+self.addEventListener('install', function(){ self.skipWaiting(); });
 
 self.addEventListener('activate', function(e){
   e.waitUntil(
     caches.keys().then(function(keys){
-      return Promise.all(keys.map(function(k){ return k === CACHE ? null : caches.delete(k); }));
+      return Promise.all(keys.map(function(k){ return caches.delete(k); }));
     }).then(function(){ return self.clients.claim(); })
-  );
-});
-
-self.addEventListener('fetch', function(e){
-  var req = e.request;
-  if (req.method !== 'GET') return;
-  var url;
-  try { url = new URL(req.url); } catch (err) { return; }
-  if (url.origin !== self.location.origin) return;
-
-  // Pages: network first, cached copy when the connection is down.
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(new Request(req, { cache: 'reload' })).then(function(r){
-        var cp = r.clone();
-        caches.open(CACHE).then(function(c){ c.put('./index.html', cp); });
-        return r;
-      }).catch(function(){
-        return caches.match('./index.html').then(function(hit){ return hit || caches.match('./'); });
-      })
-    );
-    return;
-  }
-
-  // Code (html/js/css/json): network first so a new deploy lands on the next open,
-  // and the cached copy is only the offline fallback. Images: cache first.
-  var isCode = /\.(html|js|css|json)$/i.test(url.pathname) || url.pathname.slice(-1) === '/';
-  if (isCode) {
-    e.respondWith(
-      fetch(new Request(req, { cache: 'reload' })).then(function(r){
-        if (r && r.ok && r.type === 'basic') {
-          var cp = r.clone();
-          caches.open(CACHE).then(function(c){ c.put(req, cp); });
-        }
-        return r;
-      }).catch(function(){ return caches.match(req); })
-    );
-    return;
-  }
-
-  // Other files: cache first, then network.
-  e.respondWith(
-    caches.match(req).then(function(hit){
-      if (hit) return hit;
-      return fetch(req).then(function(r){
-        if (r && r.ok && r.type === 'basic') {
-          var cp = r.clone();
-          caches.open(CACHE).then(function(c){ c.put(req, cp); });
-        }
-        return r;
-      }).catch(function(){ return hit; });
-    })
   );
 });
 
