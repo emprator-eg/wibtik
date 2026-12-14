@@ -901,16 +901,28 @@ const LOGO_LIGHT = "data:image/webp;base64,UklGRv5NAABXRUJQVlA4TPJNAAAv2gZDEVUPg
 const LOGO_MARK = `<div class="logo"><img class="mark" src="assets/webtik-mark-v6.png" alt="Web Tech"><span class="word">Web <span>Tech</span></span></div>`;
 
 /* ---------- بصمة البناء: بتتقرأ من السيرفر في كل فتحة، من غير كاش ---------- */
-let BUILD_NOW = "";
+let BUILD_NOW = "";      /* بصمة النسخة الشغالة فعلاً على الجهاز ده */
+let BUILD_SERVER = "";   /* بصمة اللي السيرفر بيقدّمه دلوقتي */
 async function refreshBuildStamp(){
   let txt = "بناء: مش معروف";
   try{
+    /* ETag النسخة اللي المتصفح فتحها (من الكاش المحلي) = اللي شغال دلوقتي */
+    if(!BUILD_NOW){
+      try{
+        const c = await fetch("./index.html", {cache:"force-cache"});
+        const ce = (c.headers.get("etag") || "").replace(/[^a-z0-9]/gi, "").slice(0, 8);
+        if(ce) BUILD_NOW = ce;
+      }catch(e){}
+    }
     const r = await fetch("./index.html?stamp=" + Date.now(), {method:"HEAD", cache:"no-store"});
     const et = (r.headers.get("etag") || "").replace(/[^a-z0-9]/gi, "").slice(0, 8);
     const lm = r.headers.get("last-modified");
     const when = lm ? new Date(lm) : null;
-    if(et) BUILD_NOW = et;
-    txt = "بناء " + (et || "—") + (when && !isNaN(when) ? " · آخر تحديث " + when.toLocaleString("ar-EG") : "");
+    if(et) BUILD_SERVER = et;
+    if(!BUILD_NOW) BUILD_NOW = et;
+    txt = "بناء " + (BUILD_NOW || "—")
+        + (when && !isNaN(when) ? " · آخر تحديث " + when.toLocaleString("ar-EG") : "");
+    if(BUILD_SERVER && BUILD_NOW && BUILD_SERVER !== BUILD_NOW) txt += " · فيه تحديث";
   }catch(e){ txt = "بناء — (مفيش نت)"; }
   document.querySelectorAll("[data-build]").forEach(function(el){ el.textContent = txt; });
   return txt;
