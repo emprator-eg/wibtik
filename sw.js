@@ -1,6 +1,6 @@
 /* Web Tech service worker — keeps the app shell loading on a flaky connection.
    The site's data still comes from the Apps Script backend: only same-origin GETs are cached. */
-var CACHE = 'wibtik-shell-v3';
+var CACHE = 'wibtik-shell-v4';
 var SHELL = [
   './',
   './index.html',
@@ -41,7 +41,7 @@ self.addEventListener('fetch', function(e){
   // Pages: network first, cached copy when the connection is down.
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(function(r){
+      fetch(new Request(req, { cache: 'reload' })).then(function(r){
         var cp = r.clone();
         caches.open(CACHE).then(function(c){ c.put('./index.html', cp); });
         return r;
@@ -52,21 +52,18 @@ self.addEventListener('fetch', function(e){
     return;
   }
 
-  // Code (html/js/css/json): serve from cache but refresh it in the background,
-  // so a new deploy reaches the next visit instead of sticking. Images: cache first.
+  // Code (html/js/css/json): network first so a new deploy lands on the next open,
+  // and the cached copy is only the offline fallback. Images: cache first.
   var isCode = /\.(html|js|css|json)$/i.test(url.pathname) || url.pathname.slice(-1) === '/';
   if (isCode) {
     e.respondWith(
-      caches.match(req).then(function(hit){
-        var net = fetch(req).then(function(r){
-          if (r && r.ok && r.type === 'basic') {
-            var cp = r.clone();
-            caches.open(CACHE).then(function(c){ c.put(req, cp); });
-          }
-          return r;
-        }).catch(function(){ return hit; });
-        return hit || net;
-      })
+      fetch(new Request(req, { cache: 'reload' })).then(function(r){
+        if (r && r.ok && r.type === 'basic') {
+          var cp = r.clone();
+          caches.open(CACHE).then(function(c){ c.put(req, cp); });
+        }
+        return r;
+      }).catch(function(){ return caches.match(req); })
     );
     return;
   }

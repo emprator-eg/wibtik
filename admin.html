@@ -242,6 +242,9 @@ document.addEventListener("DOMContentLoaded", paintInstall);
 
 function logout(){
   token = ""; localStorage.removeItem("wibtik.admin");
+  try{ document.cookie = "wibtik_session=; path=/; max-age=0; SameSite=Lax"; }catch(e){}
+  try{ history.replaceState(null, "", location.pathname); }catch(e){}
+  window.scrollTo(0, 0);
   DATA = {orders:[], clients:[]};
   document.getElementById("list").innerHTML = "";
   document.getElementById("app").style.display = "none";
