@@ -947,7 +947,7 @@ document.addEventListener("visibilitychange", function(){
 });
 window.addEventListener("focus", checkBuildChanged);
 function mountBuildStamp(){
-  ["#auth .auth-card", "#account .wrap", "#menu"].forEach(function(sel){
+  ["#auth .auth-card", "#account .wrap"].forEach(function(sel){
     const host = document.querySelector(sel);
     if(!host || host.querySelector("[data-build]")) return;
     const el = document.createElement("div");
