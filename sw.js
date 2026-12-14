@@ -4,6 +4,15 @@
    Push still works, because that only needs the registration and the push events. */
 self.addEventListener('install', function(){ self.skipWaiting(); });
 
+/* الصفحة بتتجاب من الشبكة في كل فتحة، بتخطّي كاش المتصفح (max-age) —
+   عشان أي تحديث يبان على طول، ومفيش أي حاجة بتتخزن فمفيش قشرة قديمة تعلق. */
+self.addEventListener('fetch', function(e){
+  if (e.request.mode !== 'navigate') return;
+  e.respondWith(
+    fetch(e.request, { cache: 'reload' }).catch(function(){ return fetch(e.request); })
+  );
+});
+
 self.addEventListener('activate', function(e){
   e.waitUntil(
     caches.keys().then(function(keys){

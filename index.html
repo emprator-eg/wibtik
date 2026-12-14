@@ -901,55 +901,20 @@ const LOGO_LIGHT = "data:image/webp;base64,UklGRv5NAABXRUJQVlA4TPJNAAAv2gZDEVUPg
 const LOGO_MARK = `<div class="logo"><img class="mark" src="assets/webtik-mark-v6.png" alt="Web Tech"><span class="word">Web <span>Tech</span></span></div>`;
 
 /* ---------- بصمة البناء: بتتقرأ من السيرفر في كل فتحة، من غير كاش ---------- */
-let BUILD_NOW = "";      /* بصمة النسخة اللي الصفحة دي شغالة بيها */
-let BUILD_SERVER = "";   /* بصمة اللي السيرفر بيقدّمه دلوقتي */
-function _etagOf(r){ return (r.headers.get("etag") || "").replace(/[^a-z0-9]/gi, "").slice(0, 8); }
-async function _loadedEtag(){
-  if(BUILD_NOW) return BUILD_NOW;
-  try{
-    const c = await fetch("./index.html", {cache:"force-cache"});
-    BUILD_NOW = _etagOf(c) || "";
-  }catch(e){}
-  return BUILD_NOW;
-}
+let BUILD_NOW = "";
 async function refreshBuildStamp(){
   let txt = "بناء: مش معروف";
   try{
-    await _loadedEtag();
     const r = await fetch("./index.html?stamp=" + Date.now(), {method:"HEAD", cache:"no-store"});
-    const se = _etagOf(r);
-    if(se) BUILD_SERVER = se;
-    if(!BUILD_NOW) BUILD_NOW = se;
+    const et = (r.headers.get("etag") || "").replace(/[^a-z0-9]/gi, "").slice(0, 8);
     const lm = r.headers.get("last-modified");
     const d = lm ? new Date(lm) : null;
-    txt = "بناء " + (BUILD_NOW || "—")
-        + (d && !isNaN(d.getTime()) ? " · آخر تحديث " + d.toLocaleString("ar-EG") : "");
-    if(BUILD_SERVER && BUILD_NOW && BUILD_SERVER !== BUILD_NOW) txt += " · فيه تحديث";
+    if(et) BUILD_NOW = et;
+    txt = "بناء " + (et || "—") + (d && !isNaN(d.getTime()) ? " · آخر تحديث " + d.toLocaleString("ar-EG") : "");
   }catch(e){ txt = "بناء — (مفيش نت)"; }
   document.querySelectorAll("[data-build]").forEach(function(el){ el.textContent = txt; });
   return txt;
 }
-/* لو السيرفر بقى بيقدّم بناء غير اللي شغال، الصفحة بتعمل ريفريش واحد لوحدها
-   والجلسة بتفضل زي ما هي — مفيش تسجيل خروج ولا مسح كاش. */
-async function checkBuildChanged(){
-  if(sessionStorage.getItem("wibtik.build.reloaded") === "1") return;
-  try{
-    const r = await fetch("./index.html?stamp=" + Date.now(), {method:"HEAD", cache:"no-store"});
-    const se = _etagOf(r);
-    if(!se) return;
-    const loaded = await _loadedEtag();
-    if(loaded && se !== loaded){
-      sessionStorage.setItem("wibtik.build.reloaded", "1");
-      setTimeout(function(){ try{ sessionStorage.removeItem("wibtik.build.reloaded"); }catch(e){} }, 3000);
-      location.reload();
-    }
-  }catch(e){}
-}
-document.addEventListener("visibilitychange", function(){
-  if(document.hidden) return;
-  checkBuildChanged();
-});
-window.addEventListener("focus", checkBuildChanged);
 function mountBuildStamp(){
   ["#auth .auth-card", "#account .wrap"].forEach(function(sel){
     const host = document.querySelector(sel);
