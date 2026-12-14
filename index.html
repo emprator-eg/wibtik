@@ -935,17 +935,12 @@ document.addEventListener("visibilitychange", function(){
 });
 window.addEventListener("focus", checkBuildChanged);
 function mountBuildStamp(){
-  const targets = [
-    ["auth", "#auth .auth-card"],
-    ["account", "#account .wrap"]
-  ];
-  targets.forEach(function(t){
-    const screen = document.getElementById(t[0]);
-    if(!screen || screen.querySelector("[data-build]")) return;
-    const host = screen.querySelector(t[1].split(" ")[1]) || screen;
+  ["#auth .auth-card", "#account .wrap", "#menu"].forEach(function(sel){
+    const host = document.querySelector(sel);
+    if(!host || host.querySelector("[data-build]")) return;
     const el = document.createElement("div");
     el.setAttribute("data-build", "1");
-    el.style.cssText = "display:block;width:100%;text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px;letter-spacing:.2px";
+    el.style.cssText = "display:block;width:100%;text-align:center;font-size:11px;opacity:.55;margin:12px 0 4px;letter-spacing:.2px";
     el.textContent = "بناء …";
     host.appendChild(el);
   });
