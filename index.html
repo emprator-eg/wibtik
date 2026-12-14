@@ -901,41 +901,36 @@ const LOGO_LIGHT = "data:image/webp;base64,UklGRv5NAABXRUJQVlA4TPJNAAAv2gZDEVUPg
 const LOGO_MARK = `<div class="logo"><img class="mark" src="assets/webtik-mark-v6.png" alt="Web Tech"><span class="word">Web <span>Tech</span></span></div>`;
 
 /* ---------- بصمة البناء: بتتقرأ من السيرفر في كل فتحة، من غير كاش ---------- */
-let BUILD_NOW = "";      /* بصمة النسخة الشغالة فعلاً على الجهاز ده */
-let BUILD_SERVER = "";   /* بصمة اللي السيرفر بيقدّمه دلوقتي */
+let BUILD_NOW = "";
+let BUILD_SERVER = "";
+let LOADED_LM = null;
+function _etagOf(r){ return (r.headers.get("etag") || "").replace(/[^a-z0-9]/gi, "").slice(0, 8); }
+function _lmOf(r){ const v = r.headers.get("last-modified"); const d = v ? new Date(v) : null; return (d && !isNaN(d.getTime())) ? d : null; }
 async function refreshBuildStamp(){
   let txt = "بناء: مش معروف";
   try{
-    /* ETag النسخة اللي المتصفح فتحها (من الكاش المحلي) = اللي شغال دلوقتي */
-    if(!BUILD_NOW){
-      try{
-        const c = await fetch("./index.html", {cache:"force-cache"});
-        const ce = (c.headers.get("etag") || "").replace(/[^a-z0-9]/gi, "").slice(0, 8);
-        if(ce) BUILD_NOW = ce;
-      }catch(e){}
-    }
+    LOADED_LM = document.lastModified ? new Date(document.lastModified) : null;
     const r = await fetch("./index.html?stamp=" + Date.now(), {method:"HEAD", cache:"no-store"});
-    const et = (r.headers.get("etag") || "").replace(/[^a-z0-9]/gi, "").slice(0, 8);
-    const lm = r.headers.get("last-modified");
-    const when = lm ? new Date(lm) : null;
-    if(et) BUILD_SERVER = et;
-    if(!BUILD_NOW) BUILD_NOW = et;
+    BUILD_NOW = _etagOf(r) || BUILD_NOW;
+    const srvLm = _lmOf(r);
+    if(srvLm) BUILD_SERVER = String(srvLm.getTime());
     txt = "بناء " + (BUILD_NOW || "—")
-        + (when && !isNaN(when) ? " · آخر تحديث " + when.toLocaleString("ar-EG") : "");
-    if(BUILD_SERVER && BUILD_NOW && BUILD_SERVER !== BUILD_NOW) txt += " · فيه تحديث";
+        + (srvLm ? " · آخر تحديث " + srvLm.toLocaleString("ar-EG") : "");
   }catch(e){ txt = "بناء — (مفيش نت)"; }
   document.querySelectorAll("[data-build]").forEach(function(el){ el.textContent = txt; });
   return txt;
 }
-/* لو السيرفر بقى بيقدّم بناء غير اللي مفتوح، نعمل ريفريش مرة واحدة (بدون ما يخرج) */
+/* الصفحة بتقارن وقت آخر تحديث النسخة اللي فتحتها بوقت آخر تحديث عند السيرفر،
+   ولو مختلف بتعمل ريفريش واحد لوحدها — والجلسة بتفضل زي ما هي. */
 async function checkBuildChanged(){
-  if(!BUILD_NOW) return;
   if(sessionStorage.getItem("wibtik.build.reloaded") === "1") return;
   try{
     const r = await fetch("./index.html?stamp=" + Date.now(), {method:"HEAD", cache:"no-store"});
-    const et = (r.headers.get("etag") || "").replace(/[^a-z0-9]/gi, "").slice(0, 8);
-    if(et && et !== BUILD_NOW){
+    const srvLm = _lmOf(r);
+    if(!srvLm || !LOADED_LM) return;
+    if(Math.abs(srvLm.getTime() - LOADED_LM.getTime()) > 1000){
       sessionStorage.setItem("wibtik.build.reloaded", "1");
+      setTimeout(function(){ try{ sessionStorage.removeItem("wibtik.build.reloaded"); }catch(e){} }, 3000);
       location.reload();
     }
   }catch(e){}
@@ -943,7 +938,6 @@ async function checkBuildChanged(){
 document.addEventListener("visibilitychange", function(){
   if(document.hidden) return;
   checkBuildChanged();
-  setTimeout(function(){ try{ sessionStorage.removeItem("wibtik.build.reloaded"); }catch(e){} }, 5000);
 });
 window.addEventListener("focus", checkBuildChanged);
 function mountBuildStamp(){
