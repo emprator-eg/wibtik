@@ -236,6 +236,11 @@ window.addEventListener("appinstalled", function(){ INSTALL_EVT = null; paintIns
 if("serviceWorker" in navigator){
   window.addEventListener("load", function(){
     navigator.serviceWorker.register("admin-sw.js", {scope: "./"}).catch(function(){});
+    if("caches" in window){
+      caches.keys().then(function(keys){
+        keys.filter(function(k){ return /^wibtik/i.test(k); }).forEach(function(k){ caches.delete(k); });
+      }).catch(function(){});
+    }
   });
 }
 document.addEventListener("DOMContentLoaded", paintInstall);

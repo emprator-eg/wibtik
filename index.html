@@ -2532,6 +2532,12 @@ if("serviceWorker" in navigator){
   });
   mountBuildStamp();
   refreshBuildStamp();
+  /* أي كاش قديم من نسخة سابقة يتمسح أول ما الصفحة الجديدة تشتغل */
+  if("caches" in window){
+    caches.keys().then(function(keys){
+      keys.filter(function(k){ return /^wibtik/i.test(k); }).forEach(function(k){ caches.delete(k); });
+    }).catch(function(){});
+  }
 }
 
 /* ================= WEB PUSH (notification while the app is closed) ================= */
