@@ -508,27 +508,57 @@ body.svc-open .aifab{bottom:212px}
 
 <style>
 /* ---- بحث الدومين ---- */
-.domrow{display:flex;gap:10px;align-items:center}
-.domrow .input{flex:1}
+.domrow{display:flex;gap:10px;align-items:stretch}
+.domrow .input{flex:1 1 auto;min-width:0;min-height:52px;font-size:15.5px}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;text-align:left}
+.domsearched{display:none;margin:9px 2px 0;font-size:12.5px;color:var(--muted);line-height:2.1}
+.domsearched b{color:var(--purple-2);font-size:14.5px;font-weight:800;direction:ltr;unicode-bidi:isolate}
+.domvar{background:rgba(139,107,255,.16);color:var(--purple-2);border:0;border-radius:8px;
+  padding:4px 10px;font-family:inherit;font-size:12.5px;font-weight:800;margin-inline-start:6px;cursor:pointer;
+  direction:ltr;unicode-bidi:isolate}
+.domvar:active{transform:translateY(1px)}
+.domsug{margin-top:12px;font-size:12.5px;color:var(--muted);line-height:2.2}
+.domsug-l{display:block;margin-bottom:2px}
+.domsugbtn{margin:0 0 0 6px}
+.domrow .input::placeholder{color:#9C97B0}
+.domrow .btn{flex:0 0 auto;width:auto;min-height:52px;padding-inline:26px;white-space:nowrap}
 .domlist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.domrow2{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#FCFBFF}
-.domrow2.free{border-color:rgba(18,183,106,.45);background:rgba(18,183,106,.06)}
-.domrow2.taken{opacity:.62}
-.domname{display:flex;align-items:center;gap:8px;font-size:15px}
-.domchip{font-size:11.5px;font-weight:800;border-radius:8px;padding:3px 8px;background:var(--purple-soft);color:var(--purple)}
-.domchip.free{background:rgba(18,183,106,.14);color:#0B8A52}
-.domchip.taken{background:rgba(0,0,0,.06);color:var(--muted)}
+.domrow2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  border:1.5px solid rgba(255,255,255,.10);border-radius:14px;padding:12px 14px;
+  background:#171226;color:var(--ink)}
+.domrow2.free{border-color:rgba(18,183,106,.55);background:rgba(18,183,106,.10)}
+.domrow2.taken{border-color:rgba(255,255,255,.10);background:rgba(255,255,255,.035)}
+.domrow2.taken .domname b{color:var(--ink-2)}
+.domrow2.taken .domprice{color:#9A94B0}
+.domname{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:800;color:var(--ink)}
+.domname b{font-weight:800;overflow-wrap:anywhere;letter-spacing:.2px}
+.domchip{font-size:11.5px;font-weight:800;border-radius:8px;padding:3px 8px;white-space:nowrap;
+  background:rgba(139,107,255,.18);color:var(--purple-2)}
+.domchip.free{background:rgba(18,183,106,.20);color:#3DDC97}
+.domchip.taken{background:rgba(255,255,255,.08);color:#C3BDD6}
+.domchip.checking{background:rgba(255,255,255,.06);color:#A9A3BE}
 .domprice{font-size:12.8px;color:var(--ink-2)}
 .domprice b{color:var(--ink)}
 .domhead{margin-top:4px;font-size:14.5px}
 .domnote{font-size:12.5px;color:var(--muted);margin-top:10px}
+.domunknown{font-size:12.5px;line-height:1.7;color:#A9A3BE;margin-top:10px;
+  border-inline-start:3px solid rgba(139,107,255,.45);padding:2px 10px}
+.domunknown b{color:var(--ink-2)}
 .domwait{font-size:13.5px;color:var(--muted);margin-top:10px}
 .domform{margin-top:6px}
 .domlab{display:block;font-size:13px;margin:10px 0 0;color:var(--ink-2)}
 .domlab .input{margin-top:6px}
 .domacts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-.domdone{background:rgba(18,183,106,.12);color:#0B8A52;border-radius:12px;padding:12px 14px;font-weight:800;font-size:14.5px}
+.domdone{background:rgba(18,183,106,.14);color:#3DDC97;border-radius:12px;padding:12px 14px;font-weight:800;font-size:14.5px}
+@media (max-width:560px){
+  .domrow{flex-direction:column;align-items:stretch;gap:10px}
+  .domrow .input{width:100%;font-size:16px}
+  .domrow .btn{width:100%;padding:15px 18px;font-size:16px}
+  .domrow2{flex-direction:column;align-items:stretch;gap:8px}
+  .domrow2 .domname{width:100%}
+  .domrow2 .domprice{width:100%}
+  .domrow2 .dombuy{width:100%;padding:13px 16px;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -603,11 +633,13 @@ body.svc-open .aifab{bottom:212px}
 
     <div class="sec-title"><h2>دومين موقعك</h2></div>
     <div class="about">
-      <p>اكتب اسم مشروعك وشوف الدومين المتاح على طول بسعره. لو عجبك، اطلبه من هنا وأنا أحجزه لك باسمك.</p>
+      <p>اكتب اسم مشروعك وشوف لو <b>.com</b> متاح على طول بسعره. لو عجبك، احجزه من هنا وأنا أحجزه لك باسمك.</p>
+      <label class="domlab" for="domIn">اسم الدومين</label>
       <div class="domrow">
-        <input class="input" id="domIn" placeholder="اسم الدومين، مثلاً yobestyle" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <input class="input" id="domIn" dir="auto" placeholder="اكتب اسم مشروعك" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" enterkeyhint="search">
         <button class="btn btn-main" id="domBtn" type="button" onclick="domSearch()">شوف المتاح</button>
       </div>
+      <p class="domsearched" id="domLatin"></p>
       <p class="err" id="domErr"></p>
       <div id="domOut"></div>
     </div>
@@ -1125,6 +1157,7 @@ function enterApp(){
   if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) pushOffer();
   const after = state.afterAuth; state.afterAuth = null;
   if(after === "submit") setTimeout(function(){ submitOrder(); }, 80);
+  if(after === "domainbook" && window.domResume) setTimeout(function(){ window.domResume(); }, 80);
   if(after === "aiorder") setTimeout(function(){ aiConfirmOrder(); }, 80);
 }
 
