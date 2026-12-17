@@ -9,12 +9,5 @@
    ========================================================= */
 window.DOMAIN_PRICES = [
   { tld: 'com',     year1: 1308, renew: 1308 },
-  { tld: 'com',    idn: true, year1: 1308, renew: 1308 },
-  { tld: 'net',     year1: 1418, renew: 1418 },
-  { tld: 'org',     year1: 1418, renew: 1418 },
-  { tld: 'store',   year1: 3268, renew: 3268 },
-  { tld: 'shop',    year1: 2518, renew: 2518 },
-  { tld: 'online',  year1: 2318, renew: 2318 },
-  { tld: 'site',    year1: 2468, renew: 2468 },
-  { tld: 'co',      year1: 2259, renew: 2259 }
+  { tld: 'com',    idn: true, year1: 1308, renew: 1308 }
 ];
