@@ -67,8 +67,8 @@
   }
 
   function priceOf(tld) {
-    for (var i = 0; i < PRICES.length; i++) if (PRICES[i].tld === tld && !PRICES[i].idn) return PRICES[i];
-    return { tld: tld, year1: 0, renew: 0 };
+    for (var i = 0; i < PRICES.length; i++) if (PRICES[i].tld === tld) return PRICES[i];
+    return null;
   }
   function egp(n) { return Number(n || 0).toLocaleString('en-US'); }
   function esc(t) {
@@ -102,14 +102,35 @@
     var ascii = asciiDomain(domain);
     return ascii.indexOf('xn--') === 0 ? { domain: domain, ascii: ascii } : null;
   }
+  function hash32(s) {
+    var h = 2166136261;
+    s = String(s || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
   function domainPrice(domain) {
-    if (/[^\x00-\x7F]/.test(domain)) {
-      for (var i = 0; i < PRICES.length; i++) {
-        if (PRICES[i].tld === TLD && PRICES[i].idn === true) return PRICES[i];
+    var p = priceOf(TLD);
+    var ascii = asciiDomain(domain);
+    if (!p || !ascii) return null;
+    if (typeof p.year1MarkupMin !== 'number' || typeof p.renewMarkupMin !== 'number') {
+      if (typeof p.year1 === 'number' && typeof p.renew === 'number') {
+        return { tld: TLD, year1: p.year1, renew: p.renew };
       }
       return null;
     }
-    return priceOf(TLD);
+    var year1Span = p.year1MarkupMax - p.year1MarkupMin + 1;
+    var renewSpan = p.renewMarkupMax - p.renewMarkupMin + 1;
+    if (year1Span < 1 || renewSpan < 1) return null;
+    var year1Markup = p.year1MarkupMin + (hash32(ascii) % year1Span);
+    var renewMarkup = p.renewMarkupMin + (hash32(ascii + '|r') % renewSpan);
+    return {
+      tld: TLD,
+      year1: Math.round(p.baseCost + year1Markup),
+      renew: Math.round(p.baseCost + renewMarkup)
+    };
   }
   function domainHtml(domain) {
     var label = domain.slice(0, -(TLD.length + 1));
