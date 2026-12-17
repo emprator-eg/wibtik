@@ -204,6 +204,8 @@ label.lbl.sm{font-size:13px;font-weight:700;margin:12px 0 6px;display:block}
 .fab{position:fixed;inset-inline-start:16px;bottom:18px;z-index:60;background:var(--purple);color:#fff;border:0;
   border-radius:999px;padding:13px 18px;font-size:14.5px;font-weight:800;box-shadow:0 12px 28px rgba(108,75,240,.38);
   display:flex;align-items:center;gap:8px;cursor:pointer}
+/* Keep the assistant reachable after the order form, not over its options. */
+#service.on ~ #aiFab{position:static;inset:auto;width:max-content;margin:10px 18px 18px auto}
 .sheet{position:fixed;inset:0;z-index:70;background:rgba(20,18,31,.35);display:none;align-items:flex-end}
 .sheet.on{display:flex}
 .sheet-inner{background:#fff;width:100%;max-height:86vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;
@@ -1259,7 +1261,8 @@ const SERVICES = [
     about:"موقع أو متجر باسمك، سريع وبيفتح من الموبايل، وتقدر تعدّل فيه بنفسك من غير ما تستنّى حد.",
     sub:"موقع يبيعلك وإنت نايم، وتقدر تعدّل فيه بنفسك",
     fields:[
-      {k:"type", l:"نوع الموقع", t:"radio", opts:["موقع تعريفي للشركة","متجر إلكتروني","حجز مواعيد","منصة أو نظام إدارة","بورتفوليو شخصي"]},
+      {k:"type", l:"نوع الموقع", t:"radio", req:true, opts:["موقع تعريفي للشركة","متجر إلكتروني","حجز مواعيد","منصة أو نظام إدارة","بورتفوليو شخصي"]},
+      {k:"site_name", l:"اسم الموقع", t:"text", req:true, ph:"", showIfAny:{k:"type"}},
       {k:"field", l:"مجال النشاط", t:"text", ph:"مثال: صيدلية / مصنع ملابس / دكتور"},
       {k:"sections", l:"الأقسام والمنتجات", t:"sections", note:"اكتب اسم القسم وعدد المنتجات اللي فيه، وبعدها لكل منتج: اسمه وسعره وصورته."},
       {k:"title", l:"عنوان الموقع", t:"text", ph:"العنوان، أو الزق لينك المكان من جوجل ماب", kindHint:true},
@@ -1518,11 +1521,32 @@ function fieldHTML(f){
       <input id="${id}" type="file" accept="video/*,image/*" multiple style="display:none" onchange="setFiles('${f.k}',this.files)">
       <div class="files" id="${id}_list"></div>`;
   }
-  return `<div class="q" id="q_${f.k}" data-key="${f.k}"${f.showIf?` data-dep="${f.showIf.k}" data-showif="${esc(f.showIf.v)}" style="display:none"`:""}><label class="lbl">${f.l}${f.req?' <span class="req">*</span>':''}</label>
+  const visibility = f.showIfAny
+    ? ` data-dep="${f.showIfAny.k}" data-showif-any="1" style="display:none"`
+    : (f.showIf ? ` data-dep="${f.showIf.k}" data-showif="${esc(f.showIf.v)}" style="display:none"` : "");
+  return `<div class="q" id="q_${f.k}" data-key="${f.k}"${visibility}><label class="lbl">${f.l}${f.req?' <span class="req">*</span>':''}</label>
     ${f.note?`<p class="note">${f.note}</p>`:""}${inner}${f.kindHint?`<p class="ph-hint" id="${id}_kind"></p>`:""}</div>`;
 }
 const esc = t => String(t).replace(/'/g,"&#39;");
 
+const SITE_NAME_LABELS = {
+  "موقع تعريفي للشركة": { label:"اسم الشركة", placeholder:"مثال: شركة النور" },
+  "متجر إلكتروني": { label:"اسم المتجر", placeholder:"مثال: متجر أبو حمزة" },
+  "حجز مواعيد": { label:"اسم العيادة أو المركز", placeholder:"مثال: عيادة الابتسامة" },
+  "منصة أو نظام إدارة": { label:"اسم المنصة أو النظام", placeholder:"مثال: منصة تعليمية" },
+  "بورتفوليو شخصي": { label:"اسمك", placeholder:"اكتب اسمك" }
+};
+function siteNameMeta(type){ return SITE_NAME_LABELS[type] || {label:"اسم الموقع", placeholder:"اكتب اسم الموقع"}; }
+function siteNameLabel(type){ return siteNameMeta(type).label; }
+function updateSiteNameField(type){
+  const q = document.getElementById("q_site_name");
+  if(!q) return;
+  const meta = siteNameMeta(type);
+  const label = q.querySelector(".lbl");
+  if(label) label.innerHTML = esc(meta.label) + ' <span class="req">*</span>';
+  const input = document.getElementById("f_site_name");
+  if(input) input.placeholder = meta.placeholder;
+}
 function setAnswer(k,v){ state.answers[k]=v; }
 
 /* عنوان الموقع: العميل ممكن يكتب العنوان أو يلزق لينك المكان من جوجل ماب.
@@ -1557,9 +1581,18 @@ function syncAdminQ(){
   }
 }
 function pickRadio(k, el, v){
+  const previous = state.answers[k];
   state.answers[k]=v;
   [...el.parentNode.children].forEach(c=>c.classList.remove("on"));
   el.classList.add("on");
+  if(k === "type" && state.service === "web"){
+    if(previous !== v){
+      state.answers.site_name = "";
+      const input = document.getElementById("f_site_name");
+      if(input) input.value = "";
+    }
+    updateSiteNameField(v);
+  }
   syncCond();
 }
 /* ---------- الأقسام: كل قسم فيه عدد منتجات، ولكل منتج اسم وسعر وصورة ---------- */
@@ -1654,9 +1687,11 @@ function renderSections(){
   }).join("");
 }
 function syncCond(){
-  Array.prototype.forEach.call(document.querySelectorAll("[data-showif]"), function(q){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-showif], [data-showif-any]"), function(q){
     const dep = q.getAttribute("data-dep"), want = q.getAttribute("data-showif");
-    const show = String(state.answers[dep] || "") === want;
+    const show = q.hasAttribute("data-showif-any")
+      ? !!String(state.answers[dep] || "").trim()
+      : String(state.answers[dep] || "") === want;
     q.style.display = show ? "" : "none";
     if(!show && q.getAttribute("data-key")) delete state.answers[q.getAttribute("data-key")];
   });
@@ -1937,7 +1972,8 @@ function orderText(){
   const lines = [`طلب جديد من موقع ويب تك`, `الخدمة: ${s.name}`, `الاسم: ${state.user.name}`, `الموبايل: ${state.user.phone}`, ""];
   s.fields.forEach(f=>{
     const v = state.answers[f.k];
-    if(v && String(v).trim()) lines.push(`${f.l}: ${secText(v)}`);
+    const label = f.k === "site_name" ? siteNameLabel(state.answers.type) : f.l;
+    if(v && String(v).trim()) lines.push(`${label}: ${secText(v)}`);
     if(f.t==="file" && state.files[f.k] && state.files[f.k].length)
       lines.push(`${f.l}: ${state.files[f.k].map(x=>x.name).join("، ")}`);
   });
@@ -1994,6 +2030,7 @@ async function submitOrder(){
   const btn = document.querySelector(".sticky-submit .btn-main");
   if(btn){ btn.disabled = true; btn.textContent = "بينبعت…"; }
   const answers = Object.assign({}, state.answers);
+  if(state.service === "web" && answers.site_name){ answers.site_name_label = siteNameLabel(answers.type); }
   if(state.service === "web" && EXTRA.admin_panel){ answers.admin_panel = EXTRA.admin_panel; }
   if(REC.blob){
     answers.voice_secs = REC.secs;
@@ -2131,7 +2168,8 @@ function orderTextFrom(o){
   if(sv){
     sv.fields.forEach(function(f){
       const v = o.answers && o.answers[f.k];
-      if(v) lines.push(f.l + ": " + secText(v));
+      const label = f.k === "site_name" ? siteNameLabel(o.answers && o.answers.type) : f.l;
+      if(v) lines.push(label + ": " + secText(v));
     });
   }
   if(!lines.length) lines.push(JSON.stringify(o.answers||{}));
