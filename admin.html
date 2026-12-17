@@ -180,11 +180,19 @@ const API = "https://script.google.com/macros/s/AKfycbzxo3ajGUyGtGFO9TR6gz5CafcE
 const SVC = {
   "ميديا باينج":[["business","اسم النشاط"],["field","المجال"],["area","المناطق"],["audience","الفئة المستهدفة"],["goal","هدف الحملة"],["budget","الميزانية"],["page","الصفحة"],["offers","العروض"],["refs","منافسين"],["notes","ملاحظات"]],
   "AI automation":[["task","الشغل اليدوي"],["field","المجال"],["tools","الأدوات"],["data","البيانات"],["trigger","المشغّل"],["output","المخرجات"],["users","المستخدمين"],["access","الوصول"],["notes","ملاحظات"]],
-  "تصميم مواقع":[["type","نوع الموقع"],["field","المجال"],["pages","الصفحات"],["style","الستايل"],["refs","مواقع مرجعية"],["content","المحتوى"],["brand","اللوجو"],["host","الدومين"],["pay","الدفع"],["lang","اللغة"],["notes","ملاحظات"]],
+  "تصميم مواقع":[["type","نوع الموقع"],["site_name","اسم الموقع"],["field","المجال"],["pages","الصفحات"],["style","الستايل"],["refs","مواقع مرجعية"],["content","المحتوى"],["brand","اللوجو"],["host","الدومين"],["pay","الدفع"],["lang","اللغة"],["notes","ملاحظات"]],
   "تصميم لوجو":[["brand","اسم النشاط"],["idea","الفكرة"],["kind","نوع اللوجو"],["colors","الألوان"],["use","هيستخدم فين"],["refs","مراجع"],["notes","ملاحظات"]],
   "دومين":[["domain","الدومين"],["tld","الامتداد"],["price_year1","سعر السنة الأولى"],["price_renew","سعر التجديد"],["term","المدة"],["notes","ملاحظات"]],
   "فيديوهات AI":[["idea","فكرة الفيديو"],["vtype","النوع"],["platform","المنصة"],["duration","المدة"],["voice","الصوت"],["look","الستايل"],["link","لينك مرجعي"],["script","السكريبت"],["notes","ملاحظات"]]
 };
+const SITE_NAME_LABELS = {
+  "موقع تعريفي للشركة":"اسم الشركة",
+  "متجر إلكتروني":"اسم المتجر",
+  "حجز مواعيد":"اسم العيادة أو المركز",
+  "منصة أو نظام إدارة":"اسم المنصة أو النظام",
+  "بورتفوليو شخصي":"اسمك"
+};
+function siteNameLabel(type){ return SITE_NAME_LABELS[type] || "اسم الموقع"; }
 const ST = {new:"جديد", approved:"موافق عليه", building:"بيتبني", delivered:"تم التسليم"};
 const NEXT = {new:["approved","موافقة على الشغل"], approved:["building","ابدأ التنفيذ"], building:["delivered","تم التسليم"]};
 let token = localStorage.getItem("wibtik.admin") || "";
@@ -362,10 +370,12 @@ function cardHTML(o){
   const fields = SVC[o.service] || [];
   const kv = fields.map(function(f){
     const v = o.answers && o.answers[f[0]];
-    return v ? '<div><span>'+esc(f[1])+'</span><b>'+esc(v)+'</b></div>' : '';
+    const label = f[0] === "site_name" ? siteNameLabel(ans.type) : f[1];
+    return v ? '<div><span>'+esc(label)+'</span><b>'+esc(v)+'</b></div>' : '';
   }).join("");
   const brief = o.brief ? '<div class="note"><b>البريف بعد تعديلك:</b><br>'+esc(o.brief).replace(/\n/g,"<br>")+'</div>' : '';
   const known = (fields || []).map(function(f){ return f[0]; });
+  known.push("site_name_label");
   const extraPairs = Object.keys(o.answers || {}).filter(function(k){
     return k.charAt(0) !== "_" && k !== "sections" && known.indexOf(k) < 0 && String((o.answers || {})[k] || "").trim() !== "";
   }).map(function(k){
