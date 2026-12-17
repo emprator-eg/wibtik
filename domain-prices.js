@@ -8,6 +8,6 @@
    الأرقام بالجنيه المصري.
    ========================================================= */
 window.DOMAIN_PRICES = [
-  { tld: 'com',     year1: 1308, renew: 1515 },
-  { tld: 'com',    idn: true, year1: 1308, renew: 1515 }
+  { tld: 'com',     year1: 1308, renew: 1544 },
+  { tld: 'com',    idn: true, year1: 1308, renew: 1544 }
 ];
