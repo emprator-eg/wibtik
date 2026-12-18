@@ -577,10 +577,26 @@ body.svc-open .aifab{bottom:212px}
     .then(function(r){return r.json()})
     .then(function(d){
       if(!d||!d.colors) return;
+      if(window.__wtPreview) return;
       var st=document.documentElement.style, bg=null;
       for(var k in d.colors){ st.setProperty('--wt-'+k+'-rgb', d.colors[k]); if(k==='bg') bg=d.colors[k]; }
       if(bg){ var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content','rgb('+bg+')'); }
     }).catch(function(){});
+    window.addEventListener('message', function(e){
+      var d = e.data || {};
+      if(!d || d.type !== 'wt-theme-preview' || !d.colors) return;
+      window.__wtPreview = true;
+      var st = document.documentElement.style, bg = null;
+      for(var k in d.colors){
+        if(!/^[a-z0-9-]{1,40}$/.test(k)) continue;
+        var v = String(d.colors[k]).replace(/[^0-9,]/g, '');
+        if(!/^\d{1,3},\d{1,3},\d{1,3}$/.test(v)) continue;
+        st.setProperty('--wt-' + k + '-rgb', v);
+        if(k === 'bg') bg = v;
+      }
+      if(bg){ var m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content','rgb(' + bg + ')'); }
+    });
+    try{ if(window.parent && window.parent !== window) window.parent.postMessage({type:'wt-theme-ready'}, '*'); }catch(e){}
   }catch(e){}
 })();
 </script>
