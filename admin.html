@@ -146,6 +146,10 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
 .fe i{font-style:normal;flex:0 0 auto}
 .fe span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fe em{font-style:normal;color:var(--muted);font-size:11px;flex:0 0 auto}
+.alertBtn{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer;min-height:38px}
+.alertBtn.on{background:rgba(18,183,106,.18);border-color:rgba(18,183,106,.45);color:#7BE3AC}
+.pushnote{font-size:12px;line-height:1.7;margin:-2px 0 10px;padding:9px 11px;border-radius:11px;background:rgba(139,107,255,.12);border:1px solid rgba(139,107,255,.28);color:var(--ink-2,#C7C2DA)}
+.pushnote.warn{background:rgba(247,144,9,.12);border-color:rgba(247,144,9,.35);color:#FFCE73}
 .chip.waiting{color:#D9CCFF;background:rgba(139,107,255,.16);border-color:rgba(139,107,255,.4)}
 .chip.inprogress{color:#8CC5FF;background:rgba(45,140,240,.16);border-color:rgba(45,140,240,.4)}
 .chip.processing{color:#8CC5FF;background:rgba(45,140,240,.16);border-color:rgba(45,140,240,.4)}
@@ -180,13 +184,14 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
       <b>ويب تك — الطلبات</b>
     </div>
     <div style="display:flex;align-items:center;gap:8px">
-      <button class="btn-sm ghost" id="pushBtn" style="display:none" onclick="askPush()">تنبيهات</button>
+      <button type="button" class="btn-sm ghost alertBtn" id="pushBtn" style="display:none" onclick="askPush()">تنبيهات</button>
       <button class="btn-sm ghost" id="installBtn" style="display:none" onclick="doInstall()">تثبيت التطبيق</button>
       <button class="btn-sm ghost bellBtn" id="bell" onclick="showNew()">🔔 <span class="bellBadge" id="bellN">0</span></button>
       <button class="btn-sm ghost" id="out" style="display:none" onclick="logout()">خروج</button>
     </div>
   </div>
   <p class="sub">لوحة لصاحب الموقع بس.</p>
+  <p class="pushnote" id="pushNote" style="display:none"></p>
 
   <div class="card" id="loginCard">
     <div style="font-weight:900;font-size:17px;margin-bottom:4px">دخول الإدارة</div>
@@ -918,29 +923,61 @@ function pushB64ToU8(base64){
   for(let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
   return out;
 }
+function pushSupported(){ return ("serviceWorker" in navigator) && ("PushManager" in window) && (typeof Notification !== "undefined"); }
+function isiOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+function isStandalone(){ return (navigator.standalone === true) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); }
+function pushNote(msg, warn){
+  const p = document.getElementById("pushNote");
+  if(!p) return;
+  p.textContent = msg || "";
+  p.className = "pushnote" + (warn ? " warn" : "");
+  p.style.display = msg ? "block" : "none";
+}
 function paintPush(){
   const b = document.getElementById("pushBtn");
   if(!b) return;
-  const ok = ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
-  b.style.display = (ok && token) ? "inline-flex" : "none";
-  b.textContent = (ok && Notification.permission === "granted") ? "تنبيهات ✓" : "تنبيهات";
+  if(!pushSupported()){ b.style.display = "none"; return; }
+  b.style.display = token ? "inline-flex" : "none";
+  const granted = Notification.permission === "granted";
+  b.textContent = granted ? "تنبيهات مفعّلة ✓" : "تنبيهات";
+  if(granted) b.classList.add("on"); else b.classList.remove("on");
+}
+function pushSaveSub(sub){
+  const j = sub.toJSON();
+  return api("push_sub", {token:token, endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, ua:navigator.userAgent});
 }
 function askPush(){
-  if(!("serviceWorker" in navigator)){ alert("المتصفح ده مش بيدعم الإشعارات."); return; }
-  Notification.requestPermission().then(function(p){
-    paintPush();
-    if(p !== "granted") return;
-    navigator.serviceWorker.register("admin-sw.js", {scope:"./"}).then(function(reg){
-      return reg.pushManager.getSubscription().then(function(sub){
-        if(sub) return sub;
-        return reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:pushB64ToU8(VAPID_PUBLIC)});
+  try{
+    if(!pushSupported()){ pushNote("المتصفح ده مش بيدعم الإشعارات.", true); return; }
+    if(Notification.permission === "denied"){
+      pushNote("التنبيهات مقفولة من إعدادات المتصفح — افتح إعدادات الموقع في المتصفح واسمح بالإشعارات، وبعدين اضغط «تنبيهات» تاني.", true);
+      return;
+    }
+    if(isiOS() && !isStandalone()){
+      pushNote("على الآيفون: اضغط «تثبيت التطبيق» وافتح اللوحة من الأيقونة اللي على الشاشة الرئيسية، وبعدين اضغط «تنبيهات».", true);
+      return;
+    }
+    pushNote("بطلب السماح من المتصفح…", false);
+    const ask = (Notification.permission === "granted") ? Promise.resolve("granted") : Notification.requestPermission();
+    ask.then(function(p){
+      if(p !== "granted"){ pushNote("التنبيهات مقفولة من إعدادات المتصفح.", true); paintPush(); return null; }
+      return navigator.serviceWorker.register("admin-sw.js", {scope:"./"}).then(function(reg){
+        return reg.pushManager.getSubscription().then(function(sub){
+          if(sub) return sub;
+          return reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:pushB64ToU8(VAPID_PUBLIC)});
+        });
+      }).then(function(sub){
+        return pushSaveSub(sub).then(function(r){
+          if(!r || !r.ok) throw new Error("server");
+          pushNote("التنبيهات شغالة على الجهاز ده — هيوصلك إشعار على الموبايل.", false);
+          paintPush();
+        });
       });
-    }).then(function(sub){
-      const j = sub.toJSON();
-      return api("push_sub", {token:token, endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, ua:navigator.userAgent});
-    }).then(function(){ paintPush(); alert("تم تشغيل الإشعارات على الجهاز ده."); })
-      .catch(function(){ alert("مش قادر أشغّل الإشعارات دلوقتي."); });
-  });
+    }).catch(function(e){
+      pushNote("مش قادر أشغّل الإشعارات دلوقتي (" + ((e && e.message) || "خطأ") + ").", true);
+      paintPush();
+    });
+  }catch(e){ pushNote("مش قادر أشغّل الإشعارات: " + ((e && e.message) || "خطأ"), true); }
 }
 
 let LOADING = false;
