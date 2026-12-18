@@ -141,6 +141,11 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
 .stat.on{border-color:var(--purple);background:rgba(139,107,255,.18)}
 .stat.hot b{color:#FFCE73}
 .stat.ok b{color:#7BE3AC}
+.feed{margin:-4px 0 12px}
+.fe{display:flex;gap:8px;align-items:center;background:#13101F;border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;color:var(--ink)}
+.fe i{font-style:normal;flex:0 0 auto}
+.fe span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fe em{font-style:normal;color:var(--muted);font-size:11px;flex:0 0 auto}
 .chip.waiting{color:#D9CCFF;background:rgba(139,107,255,.16);border-color:rgba(139,107,255,.4)}
 .chip.inprogress{color:#8CC5FF;background:rgba(45,140,240,.16);border-color:rgba(45,140,240,.4)}
 .chip.processing{color:#8CC5FF;background:rgba(45,140,240,.16);border-color:rgba(45,140,240,.4)}
@@ -209,6 +214,7 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
       </div>
     </div>
 <div id="stats" class="stats"></div>
+<div id="feed" class="feed"></div>
 <div id="tabbar"></div>
     <div id="list"></div>
     <p class="err" id="err2"></p>
@@ -422,6 +428,31 @@ function paintStats(){
   }).join("");
   wire(box);
 }
+function paintFeed(){
+  const box = document.getElementById("feed");
+  if(!box) return;
+  const ev = [];
+  DATA.orders.forEach(function(o){
+    ev.push({t:o.created, k:"new", o:o});
+    WFLOG.forEach(function(r){
+      if(String(r.id) !== String(o.id)) return;
+      if(String(r.kind) !== "state") return;
+      if(r.to === "approved" || r.to === "delivered") ev.push({t:r.ts, k:r.to, o:o});
+    });
+  });
+  const seen = {};
+  const list = ev.filter(function(e){
+    const key = e.o.id + "|" + e.k;
+    if(seen[key]) return false;
+    seen[key] = 1; return true;
+  }).sort(function(a,b){ return new Date(b.t) - new Date(a.t); }).slice(0,5);
+  if(!list.length){ box.innerHTML = ""; return; }
+  const ICON = {new:"🆕", approved:"✅", delivered:"📦"};
+  const TXT = {new:"أوردر جديد", approved:"تمت الموافقة", delivered:"تم التسليم"};
+  box.innerHTML = list.map(function(e){
+    return '<div class="fe"><i>'+ICON[e.k]+'</i><span>'+TXT[e.k]+' — '+esc(e.o.service||"")+' · '+esc(e.o.name||"")+'</span><em>'+fmtT(e.t)+'</em></div>';
+  }).join("");
+}
 function wfBlock(o){
   if(!WF_OK) return "";
   const w = WF[o.id] || {};
@@ -469,6 +500,7 @@ function render(){
   err2("");
   tabbar();
   paintStats();
+  paintFeed();
   paintBell();
   if(VIEW === "clients"){
     if(!DATA.clients.length){ box.innerHTML = '<div class="empty">مفيش عملاء لسه.</div>'; wire(); return; }
