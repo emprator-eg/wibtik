@@ -2087,8 +2087,8 @@ function openWa(){
   window.open(`https://wa.me/${CONFIG.phone}?text=${encodeURIComponent(txt)}`,"_blank");
 }
 
-const ST_LABEL = {new:"جديد — مستني مراجعة عمرو", approved:"قيد التنفيذ", review:"جاهز للمراجعة", delivered:"تم التسليم", rejected:"مرفوض"};
-function stKey(st){ return ST_LABEL[st] ? st : "new"; }
+const ST_LABEL = {new:"وصلنا طلبك — مستني المراجعة", waiting:"مستني المراجعة", approved:"تمت الموافقة — شغالين عليه", inprogress:"شغالين عليه", processing:"شغالين عليه", review:"جاهز — بنراجعه قبل التسليم", revision:"بنعدّل آخر حاجات", delivered:"تم التسليم", rejected:"مرفوض"};
+function stKey(st){ const M={waiting:"new", inprogress:"approved", processing:"approved", revision:"approved"}; return ST_LABEL[st] ? (M[st] || st) : "new"; }
 function stLabel(st){ return ST_LABEL[st] || ST_LABEL.new; }
 
 function fmtMin(d){

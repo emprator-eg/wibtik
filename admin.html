@@ -128,6 +128,40 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
 .bellBadge.on{display:inline-flex}
 .order.isnew{border-color:rgba(255,77,109,.5);box-shadow:0 0 0 1px rgba(255,77,109,.18)}
 .order.isnew h3::before{content:"\25CF";color:#FF4D6D;font-size:11px;margin-inline-end:7px;vertical-align:middle}
+
+/* ---------- workflow dashboard (Dec 18) ---------- */
+.stats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.stats::-webkit-scrollbar{display:none}
+.stat{flex:0 0 auto;min-width:104px;background:#13101F;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 12px;text-align:center;cursor:pointer;color:var(--ink)}
+.stat b{display:block;font-size:22px;line-height:1.15;font-weight:900}
+.stat span{font-size:11px;color:var(--muted);display:block;margin-top:3px;white-space:nowrap}
+.stat.on{border-color:var(--purple);background:rgba(139,107,255,.18)}
+.stat.hot b{color:#FFCE73}
+.stat.ok b{color:#7BE3AC}
+.chip.waiting{color:#D9CCFF;background:rgba(139,107,255,.16);border-color:rgba(139,107,255,.4)}
+.chip.inprogress{color:#8CC5FF;background:rgba(45,140,240,.16);border-color:rgba(45,140,240,.4)}
+.chip.processing{color:#8CC5FF;background:rgba(45,140,240,.16);border-color:rgba(45,140,240,.4)}
+.chip.revision{color:#FFCE73;background:rgba(247,144,9,.16);border-color:rgba(247,144,9,.38)}
+.chip.rejected{color:#FF8A8A;background:rgba(255,77,109,.14);border-color:rgba(255,77,109,.4)}
+.wf{margin-top:11px;border-top:1px dashed rgba(255,255,255,.10);padding-top:9px}
+.wfh{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);gap:8px}
+.wfh b{color:var(--ink);font-size:12.5px}
+.pbar{height:7px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:7px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),#B4A4FF);transition:width .25s}
+.steps{margin-top:9px;display:flex;flex-direction:column;gap:6px}
+.step{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;cursor:pointer;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:7px 9px;color:var(--ink)}
+.step i{font-style:normal;width:15px;flex:0 0 15px;text-align:center}
+.step.done{opacity:.72}
+.step.done .stt{text-decoration:line-through}
+.step.active{border-color:rgba(139,107,255,.55);background:rgba(139,107,255,.12)}
+.step em{font-style:normal;font-size:11px;color:var(--muted);margin-inline-start:6px}
+.wferr{color:#FF8A8A;font-size:12.5px;margin-top:7px;font-weight:700}
+.pausedtag{color:#FFCE73;font-weight:800}
+.logbox{margin-top:9px;font-size:12px;color:var(--muted)}
+.logbox summary{cursor:pointer;font-weight:700;color:var(--ink-2,#C7C2DA);margin-bottom:4px}
+.logline{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.06);line-height:1.6}
+.logline b{color:var(--ink);font-weight:700}
+.wfbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 </style>
 </head>
 <body>
@@ -138,6 +172,7 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
       <b>ويب تك — الطلبات</b>
     </div>
     <div style="display:flex;align-items:center;gap:8px">
+      <button class="btn-sm ghost" id="pushBtn" style="display:none" onclick="askPush()">تنبيهات</button>
       <button class="btn-sm ghost" id="installBtn" style="display:none" onclick="doInstall()">تثبيت التطبيق</button>
       <button class="btn-sm ghost bellBtn" id="bell" onclick="showNew()">🔔 <span class="bellBadge" id="bellN">0</span></button>
       <button class="btn-sm ghost" id="out" style="display:none" onclick="logout()">خروج</button>
@@ -170,6 +205,7 @@ input:focus{outline:none;border-color:var(--purple);background:#181228;box-shado
         <button class="btn" onclick="savePw()">حفظ كلمة السر</button>
       </div>
     </div>
+<div id="stats" class="stats"></div>
 <div id="tabbar"></div>
     <div id="list"></div>
     <p class="err" id="err2"></p>
@@ -312,9 +348,101 @@ function load(){
   });
 }
 
-const ST_LABEL = {new:"جديد", approved:"قيد التنفيذ", review:"جاهز للمراجعة", delivered:"تم التسليم", rejected:"مرفوض"};
-const VIEWS = [["all","كل الطلبات"],["new","جديد"],["approved","قيد التنفيذ"],["review","جاهز للمراجعة"],["delivered","تم التسليم"],["rejected","مرفوض"],["clients","العملاء"]];
+const ST_LABEL = {new:"جديد", waiting:"بانتظار الموافقة", approved:"تمت الموافقة", inprogress:"قيد التنفيذ", processing:"جاري المعالجة", review:"جاهز للمراجعة", revision:"مطلوب تعديل", delivered:"تم التسليم", rejected:"مرفوض"};
+const ST_ORDER = ["new","waiting","approved","inprogress","processing","review","revision","delivered","rejected"];
+let WF_OK = false, WF = {}, WFLOG = [], WFSTATES = [];
+const VIEWS = [["all","كل الطلبات"],["new","جديد"],["waiting","بانتظار الموافقة"],["approved","تمت الموافقة"],["inprogress","قيد التنفيذ"],["processing","جاري المعالجة"],["review","جاهز للمراجعة"],["revision","مطلوب تعديل"],["delivered","تم التسليم"],["rejected","مرفوض"],["clients","العملاء"]];
 let EDIT = {};           // id -> {kind, text}
+
+/* ===== workflow layer: states, steps, progress, log ===== */
+const AGENT = {"تصميم لوجو":"وكيل اللوجو","فيديوهات AI":"وكيل الفيديو","تصميم مواقع":"وكيل المواقع","ميديا باينج":"وكيل الميديا باينج","AI automation":"وكيل الأتمتة","دومين":"وكيل الدومين"};
+const STEP_TPL = {
+  "تصميم لوجو":[["f","تحليل النشاط والجمهور","Gemini"],["i","أفكار وهوية بصرية","Gemini"],["d","تنفيذ التصميم","Canva"],["e","تصدير النسخ (PNG/شفاف/داكن)","Canva"]],
+  "فيديوهات AI":[["s","كتابة السكريبت والمشاهد","Gemini"],["g","توليد الفيديو","Muse"],["c","المونتاج والموسيقى","CapCut"],["e","تصدير النسخة النهائية","CapCut"]],
+  "تصميم مواقع":[["b","بريف وتحليل المحتوى","Gemini"],["d","تصميم الواجهة",""],["w","بناء الموقع",""],["p","نشر على لينك مباشر","Cloudflare"]],
+  "ميديا باينج":[["a","تحليل الحساب والسوق","Gemini"],["p","خطة الحملة","Gemini"],["t","إعداد الاستهداف والميزانية","Meta Ads"],["c","تجهيز الإبداعات","Canva"]],
+  "AI automation":[["m","تحليل العملية اليدوية","Gemini"],["d","تصميم الـ workflow",""],["n","البناء","n8n"],["t","اختبار وتشغيل",""]],
+  "دومين":[["k","فحص التوفر",""],["r","الربط والإعداد","Cloudflare"],["v","التحقق",""]]
+};
+function tplFor(svc){
+  return (STEP_TPL[svc]||[["w","تنفيذ الشغل",""]]).map(function(x){ return {k:x[0], t:x[1], by:x[2], s:"todo"}; });
+}
+function agentFor(svc){ return AGENT[svc] || "وكيل ويب تك"; }
+function stageOf(o){
+  const st = o.status || "new";
+  const w = WF[o.id];
+  return (w && w.stage) ? w.stage : st;
+}
+function stepsOf(o){ const w = WF[o.id]; return (w && Array.isArray(w.steps)) ? w.steps : []; }
+function progOf(o){
+  const w = WF[o.id];
+  if(w && typeof w.progress === "number") return w.progress;
+  const st = stageOf(o);
+  return st === "delivered" ? 100 : 0;
+}
+function wfSet(id, patch, msg){
+  return api("wf_set", {token:token, id:id, patch:patch, actor:"admin"}).then(function(out){
+    if(!out || !out.ok){ err2("مش قادر أحدّث حالة الشغل: " + ((out&&out.error)||"خطأ")); return null; }
+    return fetchWF().then(function(){ return out; });
+  }).catch(function(){ err2("النت وقع، جرب تاني."); return null; });
+}
+function fetchWF(){
+  return api("wf_get", {token:token}).then(function(out){
+    if(out && out.ok && out.wf){
+      WF = out.wf; WFLOG = out.log || []; WFSTATES = out.states || []; WF_OK = true;
+    } else { WF_OK = false; }
+    return true;
+  }).catch(function(){ return false; });
+}
+function logFor(id){
+  const rows = WFLOG.filter(function(r){ return String(r.id) === String(id); });
+  return rows.slice(-12).reverse();
+}
+function fmtT(ts){
+  try{ return new Date(ts).toLocaleString("ar-EG",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; }
+}
+function paintStats(){
+  const box = document.getElementById("stats");
+  if(!box) return;
+  const counts = {};
+  ST_ORDER.forEach(function(k){ counts[k] = 0; });
+  DATA.orders.forEach(function(o){ const st = stageOf(o); if(counts[st]===undefined) counts[st]=0; counts[st]++; });
+  const hot = {new:1, review:1};
+  const ok = {delivered:1};
+  box.innerHTML = ST_ORDER.map(function(k){
+    const n = counts[k] || 0;
+    return '<button class="stat'+(VIEW===k?' on':'')+(hot[k]&&n?' hot':'')+(ok[k]&&n?' ok':'')+'" data-view="'+k+'">'
+      + '<b>'+n+'</b><span>'+esc(ST_LABEL[k]||k)+'</span></button>';
+  }).join("");
+  wire(box);
+}
+function wfBlock(o){
+  if(!WF_OK) return "";
+  const w = WF[o.id] || {};
+  const st = stageOf(o);
+  if(st === "new" || st === "waiting") return "";
+  const steps = stepsOf(o), pct = progOf(o);
+  const agent = w.agent || agentFor(o.service);
+  const paused = !!w.paused;
+  const stepHTML = steps.length ? '<div class="steps">' + steps.map(function(s,i){
+      const cls = s.s === "done" ? "done" : (s.s === "active" ? "active" : "");
+      const ic = s.s === "done" ? "✔" : (s.s === "active" ? "◐" : "○");
+      return '<div class="step '+cls+'" data-step="'+esc(o.id)+'" data-si="'+i+'"><i>'+ic+'</i><span class="stt">'+esc(s.t)+(s.by?'<em>'+esc(s.by)+'</em>':'')+'</span></div>';
+    }).join("") + '</div>' : "";
+  const err = w.error ? '<div class="wferr">خطأ: '+esc(w.error)+'</div>' : "";
+  const logs = logFor(o.id);
+  const logHTML = logs.length ? '<details class="logbox"><summary>سجل الطلب ('+logs.length+')</summary>'
+      + logs.map(function(r){
+          const arrow = r.from ? (esc(ST_LABEL[r.from]||r.from)+' ← ') : '';
+          return '<div class="logline">'+fmtT(r.ts)+' · '+arrow+'<b>'+esc(ST_LABEL[r.to]||r.to||"")+'</b>'+(r.note?' — '+esc(r.note):'')+'</div>';
+        }).join("") + '</details>' : "";
+  return '<div class="wf">'
+    + '<div class="wfh"><b>'+esc(agent)+'</b><span>'+(paused?'<span class="pausedtag">موقوف مؤقتًا</span>':('التقدم '+pct+'%'))+'</span></div>'
+    + '<div class="pbar"><i style="width:'+pct+'%"></i></div>'
+    + stepHTML + err + logHTML
+    + '</div>';
+}
+
 let REFRESH = null;
 
 function tabbar(){
@@ -334,6 +462,7 @@ function render(){
   const box = document.getElementById("list");
   err2("");
   tabbar();
+  paintStats();
   paintBell();
   if(VIEW === "clients"){
     if(!DATA.clients.length){ box.innerHTML = '<div class="empty">مفيش عملاء لسه.</div>'; wire(); return; }
@@ -348,7 +477,7 @@ function render(){
     return;
   }
   const os = DATA.orders.filter(function(o){
-    const st = o.status || "new";
+    const st = stageOf(o);
     if(SVCV !== "all" && o.service !== SVCV) return false;
     if(VIEW !== "all" && st !== VIEW) return false;
     return true;
@@ -498,32 +627,42 @@ function cardHTML(o){
       + '<button class="btn-sm ghost" data-cancel="'+esc(o.id)+'">إلغاء</button></div>' : '';
 
   let acts = "";
-  if(st === "new"){
-    acts = '<button class="btn-sm" style="background:var(--purple);color:#fff" data-op="approve" data-id="'+esc(o.id)+'">موافقة</button>'
-      + '<button class="btn-sm ghost" data-edit="brief" data-id="'+esc(o.id)+'">تعديل</button>'
-      + '<button class="btn-sm ghost" data-op="reject" data-id="'+esc(o.id)+'">رفض</button>';
-  } else if(st === "approved"){
-    acts = '<div class="up">'
+  const P = 'style="background:var(--purple);color:#fff"';
+  const hasWork = ((dl.files||[]).length > 0) || String(dl.link||"").trim() !== "";
+  const upBox = '<div class="up">'
       + '<input type="file" id="up_'+esc(o.id)+'" multiple>'
       + '<input type="url" id="ln_'+esc(o.id)+'" placeholder="أو حط لينك الشغل">'
       + '<input type="text" id="nt_'+esc(o.id)+'" placeholder="ملاحظة (اختياري)">'
-      + '<button class="btn-sm" style="background:var(--purple);color:#fff" data-upload="'+esc(o.id)+'">ارفع الشغل</button>'
+      + '<button class="btn-sm" '+P+' data-upload="'+esc(o.id)+'">ارفع الشغل — جاهز للمراجعة</button>'
       + '<div class="uprog"><div class="upbar" id="pr_'+esc(o.id)+'"></div></div>'
-      + '</div>'
-      + '<div class="row"><button class="btn-sm ghost" data-op="reject" data-id="'+esc(o.id)+'">رفض الطلب</button></div>';
+      + '</div>';
+  if(st === "new" || st === "waiting"){
+    acts = '<button class="btn-sm" '+P+' data-accept="'+esc(o.id)+'">قبول الطلب وابدأ التنفيذ</button>'
+      + '<button class="btn-sm ghost" data-ask="'+esc(o.id)+'">طلب تعديل / استفسار</button>'
+      + '<button class="btn-sm ghost" data-reject="'+esc(o.id)+'">رفض الطلب</button>';
+  } else if(st === "approved" || st === "inprogress" || st === "processing" || st === "revision"){
+    const w = WF[o.id] || {};
+    acts = (st === "approved"
+        ? '<button class="btn-sm" '+P+' data-stage="inprogress" data-id="'+esc(o.id)+'">ابدأ التنفيذ</button>'
+        : (w.paused
+          ? '<button class="btn-sm" '+P+' data-pause="0" data-id="'+esc(o.id)+'">استئناف الـ workflow</button>'
+          : '<button class="btn-sm ghost" data-pause="1" data-id="'+esc(o.id)+'">إيقاف مؤقت</button>'))
+      + '<button class="btn-sm ghost" data-edit="brief" data-id="'+esc(o.id)+'">تعديل البريف</button>'
+      + '<button class="btn-sm ghost" data-reject="'+esc(o.id)+'">رفض الطلب</button>'
+      + upBox;
   } else if(st === "review"){
-    const hasWork = ((dl.files||[]).length > 0) || String(dl.link||"").trim() !== "";
     acts = (hasWork
-        ? '<button class="btn-sm" style="background:var(--purple);color:#fff" data-op="approve" data-id="'+esc(o.id)+'">موافقة وتسليم</button>'
-        : '<button class="btn-sm ghost" disabled>موافقة وتسليم</button>')
-      + '<button class="btn-sm ghost" data-edit="delivery" data-id="'+esc(o.id)+'">تعديل</button>'
-      + '<button class="btn-sm ghost" data-op="redo" data-id="'+esc(o.id)+'">إعادة</button>'
+        ? '<button class="btn-sm" '+P+' data-op="approve" data-id="'+esc(o.id)+'">موافقة نهائية وتسليم</button>'
+        : '<button class="btn-sm ghost" disabled>موافقة نهائية</button>')
+      + '<button class="btn-sm ghost" data-revise="'+esc(o.id)+'">طلب تعديل</button>'
+      + '<button class="btn-sm ghost" data-rejwork="'+esc(o.id)+'">رفض الشغل</button>'
       + (hasWork ? '' : '<div class="meta">ارفع الشغل الأول — مينفعش يتسلّم طلب من غير ملف أو لينك.</div>');
   }
 
-  return '<div class="order" data-oid="'+esc(o.id)+'"'+(st === "new" ? " isnew" : "")+'"><div class="head"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
+  return '<div class="order" data-oid="'+esc(o.id)+'"'+((st === "new"||st === "waiting") ? " isnew" : "")+'"><div class="head"><h3>'+esc(o.service)+' — '+esc(o.name)+'</h3>'
     + '<span class="chip '+esc(st)+'">'+esc(ST_LABEL[st]||st)+'</span></div>'
     + '<div class="meta">'+esc(o.phone)+' · '+new Date(o.created).toLocaleString("ar-EG")+' · '+esc(o.id)+'</div>'
+    + wfBlock(o)
     + (kv ? '<div class="kv">'+kv+'</div>' : '')
     + aiBrief + extraBlock
     + custBlock + panelBlock + voiceBlock
@@ -533,7 +672,7 @@ function cardHTML(o){
 }
 
 function move(id, op, extra){
-  if(op === "approve"){
+  if(op === "approve" && !WF_OK){
     const o = DATA.orders.filter(function(x){ return x.id === id; })[0] || {};
     const dl = o.delivery || {};
     if(o.status === "review" && !((dl.files||[]).length || String(dl.link||"").trim())){
@@ -545,9 +684,45 @@ function move(id, op, extra){
   return api("admin_update", body).then(function(out){
     if(!out || !out.ok){ err2("مش قادر أنفّذ: " + ((out&&out.error)||"خطأ")); return null; }
     DATA.orders.forEach(function(o){ if(o.id === id){ o.status = out.status; } });
-    load(true);
-    return out;
+    return fetchWF().then(function(){ load(true); return out; });
   }).catch(function(){ err2("النت وقع، جرب تاني."); return null; });
+}
+/* --- approval gate + review loop --- */
+function acceptOrder(id){
+  const o = DATA.orders.filter(function(x){ return x.id === id; })[0] || {};
+  if(!WF_OK){ return move(id, "approve"); }
+  const patch = {stage:"approved", agent:agentFor(o.service), steps:tplFor(o.service), progress:0, paused:false, log:"قبول الطلب — بدء التنفيذ"};
+  return wfSet(id, patch).then(function(out){ if(out) load(true); });
+}
+function requestChanges(id){
+  const t = prompt("اكتب المطلوب تعديله أو السؤال قبل البدء:");
+  if(!t || !String(t).trim()) return;
+  if(!WF_OK){ return move(id, "edit_brief", {text:String(t).trim()}); }
+  wfSet(id, {stage:"waiting", note:String(t).trim(), log:"طلب تعديل: " + String(t).trim()}).then(function(out){ if(out) load(true); });
+}
+function requestRevision(id){
+  const t = prompt("اكتب التعديلات المطلوبة في الشغل:");
+  if(!t || !String(t).trim()) return;
+  if(!WF_OK){ return move(id, "edit_delivery", {text:String(t).trim()}); }
+  wfSet(id, {stage:"revision", note:String(t).trim(), log:"طلب تعديل: " + String(t).trim()}).then(function(out){ if(out) load(true); });
+}
+function rejectWork(id){
+  if(!confirm("رفض الشغل النهائي؟")) return;
+  if(!WF_OK){ return move(id, "reject"); }
+  wfSet(id, {stage:"rejected", log:"رفض الشغل النهائي"}).then(function(out){ if(out) load(true); });
+}
+function setStage(id, stage){
+  wfSet(id, {stage:stage, log:"تغيير الحالة"}).then(function(out){ if(out) load(true); });
+}
+function togglePause(id, paused){
+  wfSet(id, {paused:!!paused, log:paused ? "إيقاف مؤقت للـ workflow" : "استئناف الـ workflow"}).then(function(out){ if(out) load(true); });
+}
+function toggleStep(id, i){
+  const o = DATA.orders.filter(function(x){ return x.id === id; })[0] || {};
+  const steps = stepsOf(o).map(function(x){ return {k:x.k,t:x.t,by:x.by,s:x.s}; });
+  if(!steps[i]) return;
+  steps[i].s = steps[i].s === "done" ? "todo" : "done";
+  wfSet(id, {steps:steps, log:steps[i].t + (steps[i].s === "done" ? " — خلص" : " — رجع")}).then(function(out){ if(out) load(true); });
 }
 
 /* ملف كبير؟ بنرفعه على درايف على طول (resumable) بتوكن قصير الأجل من الباك-إند،
@@ -604,6 +779,30 @@ function wireIn(root){
   });
   Array.prototype.forEach.call(root.querySelectorAll("[data-view]"), function(b){
     b.addEventListener("click", function(){ VIEW = b.getAttribute("data-view"); EDIT = {}; render(); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-accept]"), function(b){
+    b.addEventListener("click", function(){ b.disabled = true; acceptOrder(b.getAttribute("data-accept")).then(function(r){ if(!r) b.disabled = false; }); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-ask]"), function(b){
+    b.addEventListener("click", function(){ requestChanges(b.getAttribute("data-ask")); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-revise]"), function(b){
+    b.addEventListener("click", function(){ requestRevision(b.getAttribute("data-revise")); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-reject]"), function(b){
+    b.addEventListener("click", function(){ if(confirm("رفض الطلب؟")){ b.disabled = true; move(b.getAttribute("data-reject"), "reject").then(function(r){ if(!r) b.disabled = false; }); } });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-rejwork]"), function(b){
+    b.addEventListener("click", function(){ rejectWork(b.getAttribute("data-rejwork")); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-stage]"), function(b){
+    b.addEventListener("click", function(){ b.disabled = true; setStage(b.getAttribute("data-id"), b.getAttribute("data-stage")); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-pause]"), function(b){
+    b.addEventListener("click", function(){ b.disabled = true; togglePause(b.getAttribute("data-id"), b.getAttribute("data-pause") === "1"); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-step]"), function(b){
+    b.addEventListener("click", function(){ toggleStep(b.getAttribute("data-step"), parseInt(b.getAttribute("data-si"),10)); });
   });
   Array.prototype.forEach.call(root.querySelectorAll("[data-op]"), function(b){
     b.addEventListener("click", function(){
@@ -671,6 +870,41 @@ function wireIn(root){
   });
 }
 
+
+/* ---- instant alerts on this device (same push pipeline as the site) ---- */
+const VAPID_PUBLIC = "BJT-KiVIZKN8guj0HiB3FRz9gKFAtOPLhIC5K4i2LtlQEvh8bQCEq1g5kGdpxOAXafBAvBkxXHEY3M4evhagFI4";
+function pushB64ToU8(base64){
+  const pad = "=".repeat((4 - base64.length % 4) % 4);
+  const b = (base64 + pad).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(b), out = new Uint8Array(raw.length);
+  for(let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function paintPush(){
+  const b = document.getElementById("pushBtn");
+  if(!b) return;
+  const ok = ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
+  const granted = ok && Notification.permission === "granted";
+  b.style.display = (ok && !granted && token) ? "inline-flex" : "none";
+}
+function askPush(){
+  if(!("serviceWorker" in navigator)){ alert("المتصفح ده مش بيدعم الإشعارات."); return; }
+  Notification.requestPermission().then(function(p){
+    paintPush();
+    if(p !== "granted") return;
+    navigator.serviceWorker.register("admin-sw.js", {scope:"./"}).then(function(reg){
+      return reg.pushManager.getSubscription().then(function(sub){
+        if(sub) return sub;
+        return reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:pushB64ToU8(VAPID_PUBLIC)});
+      });
+    }).then(function(sub){
+      const j = sub.toJSON();
+      return api("push_sub", {token:token, endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, ua:navigator.userAgent});
+    }).then(function(){ paintPush(); alert("تم تشغيل الإشعارات على الجهاز ده."); })
+      .catch(function(){ alert("مش قادر أشغّل الإشعارات دلوقتي."); });
+  });
+}
+
 let LOADING = false;
 function showApp(){
   document.getElementById("loginCard").style.display = "none";
@@ -687,11 +921,12 @@ function paintBell(){
   n.textContent = c > 99 ? "99+" : String(c);
   n.classList.toggle("on", c > 0);
   b.style.display = token ? "inline-flex" : "none";
+  paintPush();
 }
 function showNew(){ VIEW = "new"; render(); }
 function visibleIds(list){
   return list.filter(function(o){
-    const st = o.status || "new";
+    const st = stageOf(o);
     if(SVCV !== "all" && o.service !== SVCV) return false;
     if(VIEW !== "all" && st !== VIEW) return false;
     return true;
@@ -741,7 +976,7 @@ function syncCards(){
 }
 function startRefresh(){
   if(REFRESH) return;
-  REFRESH = setInterval(syncCards, 45000);
+  REFRESH = setInterval(function(){ fetchWF(); syncCards(); }, 25000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) syncCards(); });
   window.addEventListener("focus", syncCards);
 }
@@ -754,6 +989,7 @@ function load(quiet){
     DATA.orders = r[0].orders || [];
     DATA.clients = (r[1] && r[1].ok && r[1].clients) || [];
     showApp();
+    fetchWF().then(function(){ render(); });
     render();
     err2("");
     startRefresh();
