@@ -991,56 +991,115 @@ const THEME_DEF = {
   "line-light":"234,231,245"
 };
 
-let THEME = null;
+let THEME = null;          // current draft palette (slug -> "r,g,b")
+let THEME_BASE = null;     // last saved palette
+let THEME_UNDO = [];       // [{slug, from, to}]
+const THEME_MAIN = [
+  ["bg", "خلفية الموقع", "ده بيغيّر خلفية الموقع كلها"],
+  ["accent", "البنفسجي", "ده بيغيّر الأزرار والعناوين واللينكات"],
+  ["text", "لون النص", "ده بيغيّر لون النصوص الأساسية"],
+  ["white", "الأبيض", "ده بيغيّر النص اللي فوق الأزرار البنفسجي"]
+];
 function rgbHex(v){ var p = String(v||"0,0,0").split(","); return "#" + p.map(function(x){ var h = (+x).toString(16); return h.length < 2 ? "0" + h : h; }).join(""); }
 function hexRgb(h){ h = String(h||"").replace("#",""); if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; var r = parseInt(h.slice(0,2),16)||0, g = parseInt(h.slice(2,4),16)||0, b = parseInt(h.slice(4,6),16)||0; return r+","+g+","+b; }
+function themeDirty(){ if(!THEME || !THEME_BASE) return []; return Object.keys(THEME).filter(function(k){ return THEME[k] !== THEME_BASE[k]; }); }
+function themeCss(slug){ return "rgb(" + (THEME[slug] || THEME_DEF[slug]) + ")"; }
+function themeLine(){ return "rgba(" + (THEME.line || THEME_DEF.line) + ",.14)"; }
+
+function themePreviewHTML(){
+  return '<div style="background:' + themeCss("bg") + ';border:1px solid ' + themeLine() + ';border-radius:16px;padding:16px">'
+    + '<div style="font-size:20px;font-weight:900;color:' + themeCss("text") + '">أهلاً بيك في ويب تك</div>'
+    + '<div style="font-size:13px;color:' + themeCss("muted") + ';margin-top:6px">اختار الخدمة اللي محتاجها</div>'
+    + '<div style="background:' + themeCss("surface") + ';border:1px solid ' + themeLine() + ';border-radius:12px;padding:12px;margin-top:12px">'
+    + '<div style="color:' + themeCss("text-2") + ';font-size:13px">تصميم لوجو — لوجو باسم نشاطك</div>'
+    + '<div style="background:' + themeCss("accent") + ';color:' + themeCss("white") + ';display:inline-block;padding:9px 16px;border-radius:10px;font-weight:800;font-size:13px;margin-top:10px">اطلب دلوقتي</div>'
+    + '</div></div>';
+}
+
+function themeRow(slug, label, what, big){
+  var hx = rgbHex(THEME[slug]);
+  var edited = THEME_BASE && THEME[slug] !== THEME_BASE[slug];
+  var tag = edited ? '<span class="chip" style="font-size:11px">متغيّر</span>' : '';
+  if(big){
+    return '<div style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px;margin-top:10px">'
+      + '<input type="color" data-clr="' + slug + '" value="' + hx + '" style="width:64px;height:52px;border:none;background:none;padding:0;cursor:pointer">'
+      + '<div style="flex:1"><div style="font-size:17px;font-weight:800">' + esc(label) + ' ' + tag + '</div>'
+      + '<div style="font-size:12.5px;opacity:.7;margin-top:3px">' + esc(what) + '</div></div>'
+      + '<code data-hex="' + slug + '" style="font-size:12.5px;opacity:.65">' + hx + '</code></div>';
+  }
+  return '<label style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 9px">'
+    + '<input type="color" data-clr="' + slug + '" value="' + hx + '" style="width:34px;height:28px;border:none;background:none;padding:0;cursor:pointer">'
+    + '<span style="font-size:12.5px;flex:1">' + esc(label) + '</span>'
+    + '<code data-hex="' + slug + '" style="font-size:11px;opacity:.65">' + hx + '</code></label>';
+}
+
+function themePaint(){
+  var box = document.getElementById("list");
+  var pv = document.getElementById("themePreview");
+  if(pv) pv.innerHTML = themePreviewHTML();
+  var msg = document.getElementById("themeMsg");
+  var dirty = themeDirty();
+  var st = document.getElementById("themeState");
+  if(st) st.textContent = dirty.length ? ("فيه " + dirty.length + " تغيير مش محفوظ — الموقع لسه على الألوان القديمة") : "مفيش تغييرات — اللوحة على ألوان الموقع الحالية";
+  var btn = document.getElementById("themeUndo");
+  if(btn) btn.disabled = !THEME_UNDO.length;
+  var rb = document.getElementById("themeRevert");
+  if(rb) rb.style.display = dirty.length ? "inline-block" : "none";
+  THEME_TOKENS.forEach(function(t){
+    var i = box.querySelector('[data-clr="' + t[0] + '"]');
+    if(i) i.value = rgbHex(THEME[t[0]]);
+    var c = box.querySelector('[data-hex="' + t[0] + '"]');
+    if(c) c.textContent = rgbHex(THEME[t[0]]).toUpperCase();
+  });
+}
 
 async function renderTheme(box){
   box.innerHTML = '<div class="empty">بحمّل الألوان…</div>';
   var saved = {};
   try{ var out = await api("theme_get", {}, 20000); if(out && out.ok && out.colors) saved = out.colors; }catch(e){}
-  THEME = {};
-  THEME_TOKENS.forEach(function(t){ THEME[t[0]] = saved[t[0]] || THEME_DEF[t[0]]; });
-  var PRIMARY = [["bg","خلفية الموقع"],["accent","البنفسجي"],["text","لون النص"],["white","الأبيض"]];
-  var pslugs = PRIMARY.map(function(p){ return p[0]; });
+  THEME_BASE = {}; THEME = {}; THEME_UNDO = [];
+  THEME_TOKENS.forEach(function(t){
+    THEME_BASE[t[0]] = saved[t[0]] || THEME_DEF[t[0]];
+    THEME[t[0]] = THEME_BASE[t[0]];
+  });
+  var pslugs = THEME_MAIN.map(function(p){ return p[0]; });
   var rest = THEME_TOKENS.filter(function(t){ return pslugs.indexOf(t[0]) < 0; });
   var groups = [];
   rest.forEach(function(t){ if(groups.indexOf(t[2]) < 0) groups.push(t[2]); });
 
   var html = '<div class="order"><div class="head"><h3>ألوان الموقع</h3>'
     + '<span class="chip approved">٤ ألوان</span></div>'
-    + '<div class="meta">غيّر اللون واضغط حفظ — الموقع كله بياخد التغيير.</div>';
-  PRIMARY.forEach(function(p){
-    var hx = rgbHex(THEME[p[0]]);
-    html += '<div style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px;margin-top:10px">'
-      + '<input type="color" data-clr="' + p[0] + '" value="' + hx + '" style="width:64px;height:52px;border:none;background:none;padding:0;cursor:pointer">'
-      + '<div style="flex:1"><div style="font-size:17px;font-weight:800">' + esc(p[1]) + '</div>'
-      + '<code data-hex="' + p[0] + '" style="font-size:12.5px;opacity:.65">' + hx + '</code></div></div>';
-  });
+    + '<div class="meta">غيّر اللون وشوف النتيجة تحت — مفيش حاجة بتوصل للموقع غير لما تضغط حفظ.</div>'
+    + '<div style="margin-top:12px"><b style="font-size:13px">معاينة مباشرة</b><div id="themePreview" style="margin-top:8px">' + themePreviewHTML() + '</div></div>'
+    + '<div style="margin-top:16px">';
+  THEME_MAIN.forEach(function(p){ html += themeRow(p[0], p[1], p[2], true); });
+  html += '</div>';
   html += '<button class="btn btn-line" id="themeAdvBtn" style="margin-top:16px">متقدم ▾</button>'
     + '<div id="themeAdv" style="display:none">';
   groups.forEach(function(g){
     html += '<div class="note" style="margin:10px 0 6px"><b>' + esc(g) + '</b></div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px">';
     rest.filter(function(t){ return t[2] === g; }).forEach(function(t){
-      var hx = rgbHex(THEME[t[0]]);
-      html += '<label style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 9px">'
-        + '<input type="color" data-clr="' + t[0] + '" value="' + hx + '" style="width:34px;height:28px;border:none;background:none;padding:0;cursor:pointer">'
-        + '<span style="font-size:12.5px;flex:1">' + esc(t[1]) + '</span>'
-        + '<code data-hex="' + t[0] + '" style="font-size:11px;opacity:.65">' + hx + '</code></label>';
+      html += themeRow(t[0], t[1], "", false);
     });
     html += '</div>';
   });
   html += '</div>';
-  html += '<div class="row" style="margin-top:14px"><button class="btn btn-main" id="themeSave">حفظ الألوان</button>'
-    + '<button class="btn btn-line" id="themeReset">رجوع للألوان الأصلية</button></div>'
-    + '<div id="themeMsg" class="meta" style="margin-top:8px"></div></div>';
+  html += '<div class="row" style="margin-top:16px;align-items:center">'
+    + '<button class="btn btn-main" id="themeSave">حفظ على الموقع</button>'
+    + '<button class="btn btn-line" id="themeUndo">تراجع عن آخر تعديل</button>'
+    + '<button class="btn btn-line" id="themeRevert" style="display:none">رجوع للأصل</button></div>'
+    + '<div id="themeState" class="meta" style="margin-top:8px"></div>'
+    + '<div id="themeMsg" class="meta" style="margin-top:4px"></div></div>';
   box.innerHTML = html;
+
   Array.prototype.forEach.call(box.querySelectorAll("[data-clr]"), function(inp){
     inp.addEventListener("input", function(){
-      var c = box.querySelector('[data-hex="' + inp.getAttribute("data-clr") + '"]');
-      if(c) c.textContent = inp.value.toUpperCase();
-      THEME[inp.getAttribute("data-clr")] = hexRgb(inp.value);
+      var slug = inp.getAttribute("data-clr");
+      var before = THEME[slug];
+      THEME[slug] = hexRgb(inp.value);
+      if(before !== THEME[slug]) THEME_UNDO.push({ slug: slug, from: before, to: THEME[slug] });
+      themePaint();
     });
   });
   document.getElementById("themeAdvBtn").addEventListener("click", function(){
@@ -1049,18 +1108,30 @@ async function renderTheme(box){
     a.style.display = open ? "none" : "block";
     this.textContent = open ? "متقدم ▾" : "متقدم ▴";
   });
-  document.getElementById("themeSave").addEventListener("click", function(){ themeSubmit(false); });
-  document.getElementById("themeReset").addEventListener("click", function(){ themeSubmit(true); });
+  document.getElementById("themeSave").addEventListener("click", function(){ themeSubmit("save"); });
+  document.getElementById("themeUndo").addEventListener("click", function(){
+    var last = THEME_UNDO.pop();
+    if(!last) return;
+    THEME[last.slug] = last.from;
+    themePaint();
+    document.getElementById("themeMsg").textContent = "رجعت آخر تعديل (" + last.slug + ") — لسه مش محفوظ.";
+  });
+  document.getElementById("themeRevert").addEventListener("click", function(){
+    THEME = JSON.parse(JSON.stringify(THEME_BASE));
+    THEME_UNDO = [];
+    themePaint();
+    document.getElementById("themeMsg").textContent = "مسحت كل تعديلاتك — اللوحة رجعت لألوان الموقع الأصلية. لسه محتاج تضغط حفظ لو عايز تثبتها.";
+  });
+  themePaint();
 }
 
-async function themeSubmit(reset){
+async function themeSubmit(kind){
   var msg = document.getElementById("themeMsg");
   var colors = {};
-  if(reset){ colors = JSON.parse(JSON.stringify(THEME_DEF)); }
-  else {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-clr]"), function(i){
-      colors[i.getAttribute("data-clr")] = hexRgb(i.value);
-    });
+  if(kind === "reset"){
+    THEME_TOKENS.forEach(function(t){ colors[t[0]] = THEME_DEF[t[0]]; });
+  } else {
+    THEME_TOKENS.forEach(function(t){ colors[t[0]] = THEME[t[0]] || THEME_DEF[t[0]]; });
   }
   msg.textContent = "بحفظ…";
   var out = null;
@@ -1068,19 +1139,16 @@ async function themeSubmit(reset){
   var now = null;
   try { var g = await api("theme_get", {}, 20000); if(g && g.ok && g.colors) now = g.colors; } catch(e) {}
   if(now){
-    THEME = {};
-    THEME_TOKENS.forEach(function(t){ THEME[t[0]] = now[t[0]] || THEME_DEF[t[0]]; });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-clr]"), function(i){
-      var v = rgbHex(THEME[i.getAttribute("data-clr")]);
-      i.value = v;
-      var c = document.querySelector('[data-hex="' + i.getAttribute("data-clr") + '"]');
-      if(c) c.textContent = v.toUpperCase();
-    });
+    THEME_BASE = {};
+    THEME_TOKENS.forEach(function(t){ THEME_BASE[t[0]] = now[t[0]] || THEME_DEF[t[0]]; });
+    THEME = JSON.parse(JSON.stringify(THEME_BASE));
+    THEME_UNDO = [];
+    themePaint();
   }
   if(out && out.ok){
-    msg.textContent = (reset ? "رجعت الألوان الأصلية ✓" : "اتحفظ ✓") + " الموقع بياخد الألوان الجديدة.";
+    msg.textContent = "اتحفظ ✓ الموقع كله بقى بالألوان دي.";
   } else if(now){
-    msg.textContent = "الرد اتأخر بس الألوان اللي ظاهرة دي هي المتسجلة على السيرفر — راجعها.";
+    msg.textContent = "الرد اتأخر بس اللي ظاهر فوق هو المتسجل على السيرفر — راجعها.";
   } else {
     msg.textContent = "مش قادر أحفظ: " + ((out && out.error) || "النت فصل");
   }
