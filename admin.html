@@ -1043,13 +1043,26 @@ async function themeSubmit(reset){
     });
   }
   msg.textContent = "بحفظ…";
-  var out = await api("theme_set", { token: token, colors: colors }, 60000);
+  var out = null;
+  try { out = await api("theme_set", { token: token, colors: colors }, 90000); } catch(e) { out = null; }
+  var now = null;
+  try { var g = await api("theme_get", {}, 20000); if(g && g.ok && g.colors) now = g.colors; } catch(e) {}
+  if(now){
+    THEME = {};
+    THEME_TOKENS.forEach(function(t){ THEME[t[0]] = now[t[0]] || THEME_DEF[t[0]]; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-clr]"), function(i){
+      var v = rgbHex(THEME[i.getAttribute("data-clr")]);
+      i.value = v;
+      var c = document.querySelector('[data-hex="' + i.getAttribute("data-clr") + '"]');
+      if(c) c.textContent = v.toUpperCase();
+    });
+  }
   if(out && out.ok){
-    var committed = out.commit && out.commit.ok;
-    msg.textContent = (reset ? "رجعت الألوان الأصلية ✓" : "اتحفظ ✓")
-      + (committed ? " والموقع هياخدها على طول." : " (اتحفظوا في السيرفر، والملف هيتحدّث لوحده).");
+    msg.textContent = (reset ? "رجعت الألوان الأصلية ✓" : "اتحفظ ✓") + " الموقع بياخد الألوان الجديدة.";
+  } else if(now){
+    msg.textContent = "الرد اتأخر بس الألوان اللي ظاهرة دي هي المتسجلة على السيرفر — راجعها.";
   } else {
-    msg.textContent = "مش قادر أحفظ: " + ((out && out.error) || "خطأ");
+    msg.textContent = "مش قادر أحفظ: " + ((out && out.error) || "النت فصل");
   }
 }
 
