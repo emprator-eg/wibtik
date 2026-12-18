@@ -1001,15 +1001,28 @@ async function renderTheme(box){
   try{ var out = await api("theme_get", {}, 20000); if(out && out.ok && out.colors) saved = out.colors; }catch(e){}
   THEME = {};
   THEME_TOKENS.forEach(function(t){ THEME[t[0]] = saved[t[0]] || THEME_DEF[t[0]]; });
+  var PRIMARY = [["bg","خلفية الموقع"],["accent","البنفسجي"],["text","لون النص"],["white","الأبيض"]];
+  var pslugs = PRIMARY.map(function(p){ return p[0]; });
+  var rest = THEME_TOKENS.filter(function(t){ return pslugs.indexOf(t[0]) < 0; });
   var groups = [];
-  THEME_TOKENS.forEach(function(t){ if(groups.indexOf(t[2]) < 0) groups.push(t[2]); });
+  rest.forEach(function(t){ if(groups.indexOf(t[2]) < 0) groups.push(t[2]); });
+
   var html = '<div class="order"><div class="head"><h3>ألوان الموقع</h3>'
-    + '<span class="chip approved">' + THEME_TOKENS.length + ' لون</span></div>'
-    + '<div class="meta">غيّر أي لون واضغط حفظ — الموقع كله بياخد الألوان الجديدة.</div>';
+    + '<span class="chip approved">٤ ألوان</span></div>'
+    + '<div class="meta">غيّر اللون واضغط حفظ — الموقع كله بياخد التغيير.</div>';
+  PRIMARY.forEach(function(p){
+    var hx = rgbHex(THEME[p[0]]);
+    html += '<div style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px;margin-top:10px">'
+      + '<input type="color" data-clr="' + p[0] + '" value="' + hx + '" style="width:64px;height:52px;border:none;background:none;padding:0;cursor:pointer">'
+      + '<div style="flex:1"><div style="font-size:17px;font-weight:800">' + esc(p[1]) + '</div>'
+      + '<code data-hex="' + p[0] + '" style="font-size:12.5px;opacity:.65">' + hx + '</code></div></div>';
+  });
+  html += '<button class="btn btn-line" id="themeAdvBtn" style="margin-top:16px">متقدم ▾</button>'
+    + '<div id="themeAdv" style="display:none">';
   groups.forEach(function(g){
     html += '<div class="note" style="margin:10px 0 6px"><b>' + esc(g) + '</b></div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px">';
-    THEME_TOKENS.filter(function(t){ return t[2] === g; }).forEach(function(t){
+    rest.filter(function(t){ return t[2] === g; }).forEach(function(t){
       var hx = rgbHex(THEME[t[0]]);
       html += '<label style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 9px">'
         + '<input type="color" data-clr="' + t[0] + '" value="' + hx + '" style="width:34px;height:28px;border:none;background:none;padding:0;cursor:pointer">'
@@ -1018,6 +1031,7 @@ async function renderTheme(box){
     });
     html += '</div>';
   });
+  html += '</div>';
   html += '<div class="row" style="margin-top:14px"><button class="btn btn-main" id="themeSave">حفظ الألوان</button>'
     + '<button class="btn btn-line" id="themeReset">رجوع للألوان الأصلية</button></div>'
     + '<div id="themeMsg" class="meta" style="margin-top:8px"></div></div>';
@@ -1028,6 +1042,12 @@ async function renderTheme(box){
       if(c) c.textContent = inp.value.toUpperCase();
       THEME[inp.getAttribute("data-clr")] = hexRgb(inp.value);
     });
+  });
+  document.getElementById("themeAdvBtn").addEventListener("click", function(){
+    var a = document.getElementById("themeAdv");
+    var open = a.style.display !== "none";
+    a.style.display = open ? "none" : "block";
+    this.textContent = open ? "متقدم ▾" : "متقدم ▴";
   });
   document.getElementById("themeSave").addEventListener("click", function(){ themeSubmit(false); });
   document.getElementById("themeReset").addEventListener("click", function(){ themeSubmit(true); });
