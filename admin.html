@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script>/* old GitHub Pages copy: kill its service worker and send people to the real site */
+(function(){try{if(location.hostname.indexOf('github.io')>=0){
+  try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}catch(e){}
+  try{navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(s){if(s)s.unsubscribe();});}catch(e){}
+  location.replace('https://admin.amrgta.tech/');return;
+}}catch(e){}})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Web Tech Admin | الطلبات</title>
