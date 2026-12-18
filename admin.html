@@ -1078,10 +1078,11 @@ async function renderTheme(box){
     html += '</div>';
   });
   html += '</div>';
-  html += '<div class="row" style="margin-top:16px;align-items:center">'
-    + '<button class="btn btn-main" id="themeSave">حفظ على الموقع</button>'
-    + '<button class="btn btn-line" id="themeUndo">تراجع عن آخر تعديل</button>'
-    + '<button class="btn btn-line" id="themeRevert">رجوع للأصل</button></div>'
+  var btnSec = 'style="flex:1 1 180px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#F3F1FB"';
+  html += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">'
+    + '<button class="btn btn-main" id="themeSave" style="flex:1 1 200px">حفظ على الموقع</button>'
+    + '<button class="btn btn-line" id="themeUndo" ' + btnSec + '>تراجع عن آخر تعديل</button>'
+    + '<button class="btn btn-line" id="themeRevert" ' + btnSec + '>رجوع للأصل</button></div>'
     + '<div id="themeState" class="meta" style="margin-top:8px"></div>'
     + '<div id="themeMsg" class="meta" style="margin-top:4px"></div>'
     + '<div style="margin-top:14px"><b style="font-size:13px">الموقع قدامك</b>'
