@@ -922,8 +922,8 @@ function paintPush(){
   const b = document.getElementById("pushBtn");
   if(!b) return;
   const ok = ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
-  const granted = ok && Notification.permission === "granted";
-  b.style.display = (ok && !granted && token) ? "inline-flex" : "none";
+  b.style.display = (ok && token) ? "inline-flex" : "none";
+  b.textContent = (ok && Notification.permission === "granted") ? "تنبيهات ✓" : "تنبيهات";
 }
 function askPush(){
   if(!("serviceWorker" in navigator)){ alert("المتصفح ده مش بيدعم الإشعارات."); return; }
