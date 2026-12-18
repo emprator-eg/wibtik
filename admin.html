@@ -389,13 +389,16 @@ function wfSet(id, patch, msg){
     return fetchWF().then(function(){ return out; });
   }).catch(function(){ err2("النت وقع، جرب تاني."); return null; });
 }
-function fetchWF(){
+function fetchWF(tryNo){
   return api("wf_get", {token:token}).then(function(out){
     if(out && out.ok && out.wf){
       WF = out.wf; WFLOG = out.log || []; WFSTATES = out.states || []; WF_OK = true;
     } else { WF_OK = false; }
     return true;
-  }).catch(function(){ return false; });
+  }).catch(function(){
+    if(!tryNo){ return new Promise(function(res){ setTimeout(res, 2500); }).then(function(){ return fetchWF(1); }); }
+    return false;
+  });
 }
 function logFor(id){
   const rows = WFLOG.filter(function(r){ return String(r.id) === String(id); });
