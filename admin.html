@@ -39,6 +39,7 @@ button{font-family:inherit;cursor:pointer}
 .btn-sm{border:0;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700}
 .ghost{background:var(--soft);color:var(--purple);border:1px solid var(--line)}
 .wa{background:#25D366;color:#fff;text-decoration:none;display:inline-block;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700}
+.wa.dis{background:#3a3f46;color:#9aa3ad;cursor:not-allowed;opacity:.75}
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;max-width:100%}
 .tabs button{background:#fff;border:1.5px solid var(--line);color:#4A4560;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700}
 .tabs button.on{background:var(--purple);border-color:var(--purple);color:#fff}
@@ -516,11 +517,12 @@ function render(){
   if(VIEW === "clients"){
     if(!DATA.clients.length){ box.innerHTML = '<div class="empty">مفيش عملاء لسه.</div>'; wire(); return; }
     box.innerHTML = DATA.clients.map(function(c){
-      const wa = "https://wa.me/2" + String(c.phone||"").replace(/^0/,"") + "?text=" + encodeURIComponent("أهلاً " + (c.name||"") + "، معاك ويب تك.");
+      const wnum = waNum(c.phone);
+      const wa = wnum ? "https://wa.me/" + wnum + "?text=" + encodeURIComponent("أهلاً " + (c.name||"") + "، معاك ويب تك.") : "";
       return '<div class="order"><div class="head"><h3>'+esc(c.name||"—")+'</h3>'
         + '<span class="chip approved">'+c.orders+' طلب</span></div>'
         + '<div class="meta">'+esc(c.phone)+' · انضم '+new Date(c.created).toLocaleDateString("ar-EG")+'</div>'
-        + '<div class="row"><a class="wa" href="'+wa+'" target="_blank" rel="noopener">واتساب</a></div></div>';
+        + '<div class="row">'+(wnum ? '<a class="wa" href="'+wa+'" target="_blank" rel="noopener">واتساب</a>' : '<span class="wa dis" title="مفيش رقم مسجل">مفيش رقم</span>')+'</div></div>';
     }).join("");
     wire();
     return;
@@ -542,6 +544,21 @@ function linkFor(t){
   if(/^www\./i.test(v)) return "https://" + v;
   return "";
 }
+function waNum(p){
+  let d = String(p==null?"":p).replace(/[^0-9]/g,"");
+  if(d.indexOf("00") === 0) d = d.slice(2);
+  if(!d) return "";
+  if(d.indexOf("20") === 0 && d.length >= 12) return d;
+  if(d.charAt(0) === "0"){
+    const rest = d.replace(/^0+/,"");
+    if(rest.length >= 9 && rest.length <= 10) return "20" + rest;
+    return "";
+  }
+  if(d.length === 10 && d.charAt(0) === "1") return "20" + d;
+  if(d.length >= 11) return d;
+  return "";
+}
+
 function cardHTML(o){
   const st = o.status || "new";
   const ans = o.answers || {};
@@ -580,7 +597,8 @@ function cardHTML(o){
   const dlLink = dl.link ? '<a href="'+esc(dl.link)+'" target="_blank" rel="noopener">لينك الشغل</a>' : '';
   const deliv = (dlFiles || dlLink) ? '<div class="deliv"><b>الشغل المرفوع:</b> '+dlFiles+' '+dlLink
       + (dl.note ? '<div class="meta">'+esc(dl.note)+'</div>' : '') + '</div>' : '';
-  const wa = "https://wa.me/2" + String(o.phone||"").replace(/^0/,"") + "?text=" + encodeURIComponent("أهلاً " + o.name + "، بخصوص طلبك: " + o.service + ".");
+  const wnum = waNum(o.phone);
+  const wa = wnum ? "https://wa.me/" + wnum + "?text=" + encodeURIComponent("أهلاً " + o.name + "، بخصوص طلبك: " + o.service + ".") : "";
 
   // ملفات/صور العميل اللي رفعها مع الطلب
   const prodPrefixes = [];
@@ -716,7 +734,7 @@ function cardHTML(o){
     + aiBrief + extraBlock
     + custBlock + panelBlock + voiceBlock
     + secBlock + scriptBlock + brief + chg + deliv + edBox
-    + '<div class="row">'+acts+'<a class="wa" href="'+wa+'" target="_blank" rel="noopener">رد على واتساب</a></div>'
+    + '<div class="row">'+acts+(wnum ? '<a class="wa" href="'+wa+'" target="_blank" rel="noopener">رد على واتساب</a>' : '<span class="wa dis" title="مفيش رقم مسجل للعميل">رد على واتساب</span>')+'</div>'
     + '</div>';
 }
 
