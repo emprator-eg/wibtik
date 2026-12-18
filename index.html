@@ -2502,6 +2502,15 @@ function notifEsc(t){
   return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 function notifBells(){
+  const dd = DB.read();
+  const logged = !!(dd && dd.session && state.user);
+  if(!logged){
+    Array.prototype.forEach.call(document.querySelectorAll(".notifWrap"), function(w){ w.remove(); });
+    const pp = document.getElementById("notifPanel");
+    if(pp) pp.innerHTML = "";
+    NOTIF.items = []; NOTIF.unread = 0;
+    return;
+  }
   Array.prototype.forEach.call(document.querySelectorAll(".topbar .inner"), function(bar){
     if(bar.querySelector(".notifWrap")) return;
     const wrap = document.createElement("div");
