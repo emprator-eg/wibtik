@@ -16,7 +16,7 @@ self.addEventListener('push', function(e){
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
   var title = d.title || 'ويب تك';
   var body = d.body || '';
-  var url = d.url || './admin.html';
+  var url = d.url || 'https://admin.amrgta.tech/';
   e.waitUntil(self.registration.showNotification(title, {
     body: body,
     icon: './assets/admin-192.png',
@@ -30,7 +30,7 @@ self.addEventListener('push', function(e){
 });
 self.addEventListener('notificationclick', function(e){
   e.notification.close();
-  var target = (e.notification.data && e.notification.data.url) || './admin.html';
+  var target = (e.notification.data && e.notification.data.url) || 'https://admin.amrgta.tech/';
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
     for (var i = 0; i < list.length; i++) {
       if (list[i].url.indexOf(self.registration.scope) === 0) {
