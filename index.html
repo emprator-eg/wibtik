@@ -1531,11 +1531,11 @@ function fieldHTML(f){
 const esc = t => String(t).replace(/'/g,"&#39;");
 
 const SITE_NAME_LABELS = {
-  "موقع تعريفي للشركة": { label:"اسم الشركة", placeholder:"مثال: شركة النور" },
-  "متجر إلكتروني": { label:"اسم المتجر", placeholder:"مثال: متجر أبو حمزة" },
-  "حجز مواعيد": { label:"اسم العيادة أو المركز", placeholder:"مثال: عيادة الابتسامة" },
-  "منصة أو نظام إدارة": { label:"اسم المنصة أو النظام", placeholder:"مثال: منصة تعليمية" },
-  "بورتفوليو شخصي": { label:"اسمك", placeholder:"اكتب اسمك" }
+  "موقع تعريفي للشركة": { label:"اسم الشركة", placeholder:"" },
+  "متجر إلكتروني": { label:"اسم المتجر", placeholder:"" },
+  "حجز مواعيد": { label:"اسم العيادة أو المركز", placeholder:"" },
+  "منصة أو نظام إدارة": { label:"اسم المنصة أو النظام", placeholder:"" },
+  "بورتفوليو شخصي": { label:"اسمك", placeholder:"" }
 };
 function siteNameMeta(type){ return SITE_NAME_LABELS[type] || {label:"اسم الموقع", placeholder:"اكتب اسم الموقع"}; }
 function siteNameLabel(type){ return siteNameMeta(type).label; }
