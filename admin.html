@@ -372,7 +372,7 @@ function load(){
 const ST_LABEL = {new:"جديد", waiting:"بانتظار الموافقة", approved:"تمت الموافقة", inprogress:"قيد التنفيذ", processing:"جاري المعالجة", review:"جاهز للمراجعة", revision:"مطلوب تعديل", delivered:"تم التسليم", rejected:"مرفوض"};
 const ST_ORDER = ["new","waiting","approved","inprogress","processing","review","revision","delivered","rejected"];
 let WF_OK = false, WF = {}, WFLOG = [], WFSTATES = [];
-const VIEWS = [["all","كل الطلبات"],["new","جديد"],["waiting","بانتظار الموافقة"],["approved","تمت الموافقة"],["inprogress","قيد التنفيذ"],["processing","جاري المعالجة"],["review","جاهز للمراجعة"],["revision","مطلوب تعديل"],["delivered","تم التسليم"],["rejected","مرفوض"],["clients","العملاء"]];
+const VIEWS = [["all","كل الطلبات"],["new","جديد"],["waiting","بانتظار الموافقة"],["approved","تمت الموافقة"],["inprogress","قيد التنفيذ"],["processing","جاري المعالجة"],["review","جاهز للمراجعة"],["revision","مطلوب تعديل"],["delivered","تم التسليم"],["rejected","مرفوض"],["clients","العملاء"],["theme","الألوان"]];
 let EDIT = {};           // id -> {kind, text}
 
 /* ===== workflow layer: states, steps, progress, log ===== */
@@ -514,6 +514,7 @@ function render(){
   paintStats();
   paintFeed();
   paintBell();
+  if(VIEW === "theme"){ renderTheme(box); return; }
   if(VIEW === "clients"){
     if(!DATA.clients.length){ box.innerHTML = '<div class="empty">مفيش عملاء لسه.</div>'; wire(); return; }
     box.innerHTML = DATA.clients.map(function(c){
@@ -837,6 +838,215 @@ function readB64(file){
     r.onerror = function(){ res(""); };
     r.readAsDataURL(file);
   });
+}
+
+const THEME_TOKENS = [
+  ["bg","خلفية الموقع","الخلفيات"],
+  ["bg-2","توهج أعلى الصفحة","الخلفيات"],
+  ["shot","خلفية صور الأعمال","الخلفيات"],
+  ["surface","خلفية الكروت","الخلفيات"],
+  ["surface-2","كروت ثانية / أزرار ثانوية","الخلفيات"],
+  ["surface-3","خلفية الحقول","الخلفيات"],
+  ["surface-4","خلفية الشات","الخلفيات"],
+  ["surface-5","شرائح مرتفعة","الخلفيات"],
+  ["surface-6","شرائح مرتفعة ٢","الخلفيات"],
+  ["surface-7","حقل في حالة تركيز","الخلفيات"],
+  ["surface-8","مربع رفع الملفات","الخلفيات"],
+  ["surface-9","خلفية داكنة إضافية","الخلفيات"],
+  ["surface-10","سطح فاتح داكن","الخلفيات"],
+  ["tab","التاب المختار","الخلفيات"],
+  ["chip-dark","شريحة تحذير داكنة","الخلفيات"],
+  ["black","الأسود (ظلال)","الخلفيات"],
+  ["text","لون النص الأساسي","النصوص"],
+  ["text-2","نص ثانوي","النصوص"],
+  ["muted","نص خافت","النصوص"],
+  ["muted-2","نص خافت ٢","النصوص"],
+  ["muted-3","نص خافت ٣","النصوص"],
+  ["muted-4","نص خافت ٤","النصوص"],
+  ["muted-5","نص خافت ٥","النصوص"],
+  ["muted-6","نص خافت ٦","النصوص"],
+  ["muted-7","نص حقول فارغة","النصوص"],
+  ["ink-2-light","نص ثانوي (فاتح)","النصوص"],
+  ["muted-light","نص خافت (فاتح)","النصوص"],
+  ["white","الأبيض (نص فوق البنفسجي)","النصوص"],
+  ["white-2","أبيض ٢","النصوص"],
+  ["white-3","أبيض ٣","النصوص"],
+  ["white-4","أبيض ٤","النصوص"],
+  ["accent","البنفسجي الأساسي","البنفسجي"],
+  ["accent-2","بنفسجي فاتح","البنفسجي"],
+  ["accent-3","بنفسجي فاتح ٢","البنفسجي"],
+  ["accent-4","بنفسجي فاتح ٣","البنفسجي"],
+  ["accent-5","بنفسجي غامق","البنفسجي"],
+  ["accent-6","بنفسجي غامق ٢","البنفسجي"],
+  ["accent-pale","بنفسجي باهت","البنفسجي"],
+  ["accent-pale-2","بنفسجي باهت ٢","البنفسجي"],
+  ["accent-pale-3","بنفسجي باهت ٣","البنفسجي"],
+  ["accent-pale-4","بنفسجي باهت ٤","البنفسجي"],
+  ["accent-pale-5","بنفسجي باهت ٥","البنفسجي"],
+  ["accent-pale-6","بنفسجي باهت ٦","البنفسجي"],
+  ["accent-pale-7","بنفسجي باهت ٧","البنفسجي"],
+  ["line","الخطوط والحدود","الخطوط"],
+  ["ok","النجاح","الحالات"],
+  ["ok-2","نجاح فاتح","الحالات"],
+  ["ok-3","نجاح فاتح ٢","الحالات"],
+  ["ok-4","نجاح فاتح ٣","الحالات"],
+  ["ok-5","نجاح فاتح ٤","الحالات"],
+  ["ok-6","نجاح ٢","الحالات"],
+  ["ok-7","نجاح غامق","الحالات"],
+  ["ok-8","نجاح غامق ٢","الحالات"],
+  ["ok-pale","نجاح باهت","الحالات"],
+  ["ok-pale-2","نجاح باهت ٢","الحالات"],
+  ["danger","الخطأ","الحالات"],
+  ["danger-2","خطأ غامق","الحالات"],
+  ["danger-3","أحمر التنبيه","الحالات"],
+  ["danger-4","أحمر فاتح","الحالات"],
+  ["danger-text","نص الخطأ","الحالات"],
+  ["danger-text-2","نص الخطأ ٢","الحالات"],
+  ["pink","وردي","الحالات"],
+  ["warn","التحذير","الحالات"],
+  ["warn-2","تحذير فاتح","الحالات"],
+  ["warn-3","تحذير فاتح ٢","الحالات"],
+  ["warn-4","تحذير ٢","الحالات"],
+  ["info","أزرق معلومات","الحالات"],
+  ["info-2","أزرق فاتح","الحالات"],
+  ["wa","واتساب","العلامات"],
+  ["fb","فيسبوك","العلامات"],
+  ["line-light","خطوط (فاتح)","الخطوط"]
+];
+const THEME_DEF = {
+  "bg":"10,8,16",
+  "bg-2":"27,19,48",
+  "shot":"11,9,18",
+  "surface":"19,16,31",
+  "surface-2":"23,18,38",
+  "surface-3":"21,16,34",
+  "surface-4":"14,11,24",
+  "surface-5":"26,21,41",
+  "surface-6":"21,17,42",
+  "surface-7":"24,18,40",
+  "surface-8":"20,16,38",
+  "surface-9":"11,11,18",
+  "surface-10":"20,18,31",
+  "tab":"36,28,60",
+  "chip-dark":"59,42,5",
+  "black":"0,0,0",
+  "text":"243,241,251",
+  "text-2":"199,194,218",
+  "muted":"142,137,166",
+  "muted-2":"169,163,190",
+  "muted-3":"156,150,180",
+  "muted-4":"156,151,176",
+  "muted-5":"154,148,176",
+  "muted-6":"195,189,214",
+  "muted-7":"111,106,133",
+  "ink-2-light":"74,69,96",
+  "muted-light":"138,133,160",
+  "white":"255,255,255",
+  "white-2":"251,250,255",
+  "white-3":"252,251,255",
+  "white-4":"251,249,255",
+  "accent":"139,107,255",
+  "accent-2":"180,164,255",
+  "accent-3":"185,167,255",
+  "accent-4":"156,140,255",
+  "accent-5":"108,75,240",
+  "accent-6":"76,54,180",
+  "accent-pale":"241,237,255",
+  "accent-pale-2":"237,232,255",
+  "accent-pale-3":"240,236,255",
+  "accent-pale-4":"227,219,255",
+  "accent-pale-5":"214,204,255",
+  "accent-pale-6":"244,241,255",
+  "accent-pale-7":"231,222,255",
+  "line":"255,255,255",
+  "ok":"18,183,106",
+  "ok-2":"123,227,172",
+  "ok-3":"94,227,155",
+  "ok-4":"61,220,151",
+  "ok-5":"111,227,165",
+  "ok-6":"60,200,130",
+  "ok-7":"8,116,67",
+  "ok-8":"6,118,71",
+  "ok-pale":"234,251,241",
+  "ok-pale-2":"199,240,216",
+  "danger":"217,45,32",
+  "danger-2":"180,35,24",
+  "danger-3":"230,0,0",
+  "danger-4":"255,90,90",
+  "danger-text":"255,138,138",
+  "danger-text-2":"255,156,156",
+  "pink":"255,77,109",
+  "warn":"247,144,9",
+  "warn-2":"245,193,90",
+  "warn-3":"255,217,138",
+  "warn-4":"245,180,60",
+  "info":"80,160,255",
+  "info-2":"140,194,255",
+  "wa":"37,211,102",
+  "fb":"24,119,242",
+  "line-light":"234,231,245"
+};
+
+let THEME = null;
+function rgbHex(v){ var p = String(v||"0,0,0").split(","); return "#" + p.map(function(x){ var h = (+x).toString(16); return h.length < 2 ? "0" + h : h; }).join(""); }
+function hexRgb(h){ h = String(h||"").replace("#",""); if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; var r = parseInt(h.slice(0,2),16)||0, g = parseInt(h.slice(2,4),16)||0, b = parseInt(h.slice(4,6),16)||0; return r+","+g+","+b; }
+
+async function renderTheme(box){
+  box.innerHTML = '<div class="empty">بحمّل الألوان…</div>';
+  var saved = {};
+  try{ var out = await api("theme_get", {}, 20000); if(out && out.ok && out.colors) saved = out.colors; }catch(e){}
+  THEME = {};
+  THEME_TOKENS.forEach(function(t){ THEME[t[0]] = saved[t[0]] || THEME_DEF[t[0]]; });
+  var groups = [];
+  THEME_TOKENS.forEach(function(t){ if(groups.indexOf(t[2]) < 0) groups.push(t[2]); });
+  var html = '<div class="order"><div class="head"><h3>ألوان الموقع</h3>'
+    + '<span class="chip approved">' + THEME_TOKENS.length + ' لون</span></div>'
+    + '<div class="meta">غيّر أي لون واضغط حفظ — الموقع كله بياخد الألوان الجديدة.</div>';
+  groups.forEach(function(g){
+    html += '<div class="note" style="margin:10px 0 6px"><b>' + esc(g) + '</b></div>'
+      + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px">';
+    THEME_TOKENS.filter(function(t){ return t[2] === g; }).forEach(function(t){
+      var hx = rgbHex(THEME[t[0]]);
+      html += '<label style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 9px">'
+        + '<input type="color" data-clr="' + t[0] + '" value="' + hx + '" style="width:34px;height:28px;border:none;background:none;padding:0;cursor:pointer">'
+        + '<span style="font-size:12.5px;flex:1">' + esc(t[1]) + '</span>'
+        + '<code data-hex="' + t[0] + '" style="font-size:11px;opacity:.65">' + hx + '</code></label>';
+    });
+    html += '</div>';
+  });
+  html += '<div class="row" style="margin-top:14px"><button class="btn btn-main" id="themeSave">حفظ الألوان</button>'
+    + '<button class="btn btn-line" id="themeReset">رجوع للألوان الأصلية</button></div>'
+    + '<div id="themeMsg" class="meta" style="margin-top:8px"></div></div>';
+  box.innerHTML = html;
+  Array.prototype.forEach.call(box.querySelectorAll("[data-clr]"), function(inp){
+    inp.addEventListener("input", function(){
+      var c = box.querySelector('[data-hex="' + inp.getAttribute("data-clr") + '"]');
+      if(c) c.textContent = inp.value.toUpperCase();
+      THEME[inp.getAttribute("data-clr")] = hexRgb(inp.value);
+    });
+  });
+  document.getElementById("themeSave").addEventListener("click", function(){ themeSubmit(false); });
+  document.getElementById("themeReset").addEventListener("click", function(){ themeSubmit(true); });
+}
+
+async function themeSubmit(reset){
+  var msg = document.getElementById("themeMsg");
+  var colors = {};
+  if(reset){ colors = JSON.parse(JSON.stringify(THEME_DEF)); }
+  else {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-clr]"), function(i){
+      colors[i.getAttribute("data-clr")] = hexRgb(i.value);
+    });
+  }
+  msg.textContent = "بحفظ…";
+  var out = await api("theme_set", { token: token, colors: colors }, 60000);
+  if(out && out.ok){
+    var committed = out.commit && out.commit.ok;
+    msg.textContent = (reset ? "رجعت الألوان الأصلية ✓" : "اتحفظ ✓")
+      + (committed ? " والموقع هياخدها على طول." : " (اتحفظوا في السيرفر، والملف هيتحدّث لوحده).");
+  } else {
+    msg.textContent = "مش قادر أحفظ: " + ((out && out.error) || "خطأ");
+  }
 }
 
 function wire(root){ wireIn(root || document); }
