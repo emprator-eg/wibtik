@@ -1044,7 +1044,7 @@ function themePaint(){
   var btn = document.getElementById("themeUndo");
   if(btn) btn.disabled = !THEME_UNDO.length;
   var rb = document.getElementById("themeRevert");
-  if(rb) rb.style.display = dirty.length ? "inline-block" : "none";
+  if(rb) rb.style.display = "inline-block";
   THEME_TOKENS.forEach(function(t){
     var i = box.querySelector('[data-clr="' + t[0] + '"]');
     if(i) i.value = rgbHex(THEME[t[0]]);
@@ -1088,7 +1088,7 @@ async function renderTheme(box){
   html += '<div class="row" style="margin-top:16px;align-items:center">'
     + '<button class="btn btn-main" id="themeSave">حفظ على الموقع</button>'
     + '<button class="btn btn-line" id="themeUndo">تراجع عن آخر تعديل</button>'
-    + '<button class="btn btn-line" id="themeRevert" style="display:none">رجوع للأصل</button></div>'
+    + '<button class="btn btn-line" id="themeRevert">رجوع للأصل</button></div>'
     + '<div id="themeState" class="meta" style="margin-top:8px"></div>'
     + '<div id="themeMsg" class="meta" style="margin-top:4px"></div></div>';
   box.innerHTML = html;
@@ -1117,10 +1117,10 @@ async function renderTheme(box){
     document.getElementById("themeMsg").textContent = "رجعت آخر تعديل (" + last.slug + ") — لسه مش محفوظ.";
   });
   document.getElementById("themeRevert").addEventListener("click", function(){
-    THEME = JSON.parse(JSON.stringify(THEME_BASE));
+    THEME = JSON.parse(JSON.stringify(THEME_DEF));
     THEME_UNDO = [];
     themePaint();
-    document.getElementById("themeMsg").textContent = "مسحت كل تعديلاتك — اللوحة رجعت لألوان الموقع الأصلية. لسه محتاج تضغط حفظ لو عايز تثبتها.";
+    document.getElementById("themeMsg").textContent = "رجعت لألوان الموقع الأصلية — اضغط «حفظ على الموقع» لو عايز تثبتها.";
   });
   themePaint();
 }
