@@ -570,6 +570,20 @@ body.svc-open .aifab{bottom:212px}
 }
 </style>
 <link rel="stylesheet" href="/theme.css">
+<script>
+(function(){
+  try{
+    fetch('https://script.google.com/macros/s/AKfycbzxo3ajGUyGtGFO9TR6gz5CafcETTKK5xdK9xJjjJlX1yCCJ1fAl9bpLwFfz_gVFR3s7g/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:'{"action":"theme_get"}'})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(!d||!d.colors) return;
+      var st=document.documentElement.style, bg=null;
+      for(var k in d.colors){ st.setProperty('--wt-'+k+'-rgb', d.colors[k]); if(k==='bg') bg=d.colors[k]; }
+      if(bg){ var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content','rgb('+bg+')'); }
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 </head>
 <body>
 
