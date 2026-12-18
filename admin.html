@@ -239,7 +239,7 @@ let DATA = {orders:[], clients:[]}, VIEW = "all", SVCV = "all";
 
 async function api(action, payload, ms){
   const ctrl = new AbortController();
-  const t = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, ms || 15000);
+  const t = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, ms || 30000);
   try{
     const res = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
       body: JSON.stringify(Object.assign({action:action}, payload||{})), signal: ctrl.signal});
@@ -979,28 +979,41 @@ function syncCards(){
 }
 function startRefresh(){
   if(REFRESH) return;
-  REFRESH = setInterval(function(){ fetchWF(); syncCards(); }, 25000);
+  REFRESH = setInterval(function(){ syncCards(); if((Date.now()/45000|0) % 2 === 0) fetchWF().then(function(){ paintStats(); }); }, 45000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) syncCards(); });
   window.addEventListener("focus", syncCards);
+}
+function pullOrders(tries){
+  return Promise.all([api("admin_orders",{token:token}), api("admin_clients",{token:token})]).catch(function(){
+    if(tries > 1) return pullOrders(tries - 1);
+    return null;
+  });
 }
 function load(quiet){
   if(LOADING) return;
   LOADING = true;
-  Promise.all([api("admin_orders",{token:token}), api("admin_clients",{token:token})]).then(function(r){
+  pullOrders(2).then(function(r){
     LOADING = false;
+    if(!r){
+      showApp(); render();
+      err2("السيرفر بطيء شوية — بحاول تاني بعد لحظات. الطلبات اللي ظاهرة تحت آخر نسخة.");
+      setTimeout(function(){ load(true); }, 6000);
+      startRefresh();
+      return;
+    }
     if(!r[0] || !r[0].ok){ logout(); return; }
     DATA.orders = r[0].orders || [];
     DATA.clients = (r[1] && r[1].ok && r[1].clients) || [];
     showApp();
-    fetchWF().then(function(){ render(); });
     render();
     err2("");
     startRefresh();
+    fetchWF().then(function(){ render(); });
   }).catch(function(){
     LOADING = false;
-    showApp();
-    render();
-    err2(quiet ? "النت مش مستقر — بحاول أجيب الطلبات تاني." : "مش قادر أجيب الطلبات دلوقتي — الصفحة شغالة، جرّب تحديث.");
+    showApp(); render();
+    err2("حصلت مشكلة في التحميل — بجرب تاني.");
+    setTimeout(function(){ load(true); }, 6000);
     startRefresh();
   });
 }
