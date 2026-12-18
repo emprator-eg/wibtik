@@ -991,9 +991,10 @@ const THEME_DEF = {
   "line-light":"234,231,245"
 };
 
-let THEME = null;          // current draft palette (slug -> "r,g,b")
+let THEME = null;          // draft palette (slug -> "r,g,b")
 let THEME_BASE = null;     // last saved palette
-let THEME_UNDO = [];       // [{slug, from, to}]
+let THEME_UNDO = [];       // [{slug, from}]
+let THEME_READY = false;   // message listener installed
 const THEME_MAIN = [
   ["bg", "خلفية الموقع", "ده بيغيّر خلفية الموقع كلها"],
   ["accent", "البنفسجي", "ده بيغيّر الأزرار والعناوين واللينكات"],
@@ -1003,17 +1004,11 @@ const THEME_MAIN = [
 function rgbHex(v){ var p = String(v||"0,0,0").split(","); return "#" + p.map(function(x){ var h = (+x).toString(16); return h.length < 2 ? "0" + h : h; }).join(""); }
 function hexRgb(h){ h = String(h||"").replace("#",""); if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; var r = parseInt(h.slice(0,2),16)||0, g = parseInt(h.slice(2,4),16)||0, b = parseInt(h.slice(4,6),16)||0; return r+","+g+","+b; }
 function themeDirty(){ if(!THEME || !THEME_BASE) return []; return Object.keys(THEME).filter(function(k){ return THEME[k] !== THEME_BASE[k]; }); }
-function themeCss(slug){ return "rgb(" + (THEME[slug] || THEME_DEF[slug]) + ")"; }
-function themeLine(){ return "rgba(" + (THEME.line || THEME_DEF.line) + ",.14)"; }
 
-function themePreviewHTML(){
-  return '<div style="background:' + themeCss("bg") + ';border:1px solid ' + themeLine() + ';border-radius:16px;padding:16px">'
-    + '<div style="font-size:20px;font-weight:900;color:' + themeCss("text") + '">أهلاً بيك في ويب تك</div>'
-    + '<div style="font-size:13px;color:' + themeCss("muted") + ';margin-top:6px">اختار الخدمة اللي محتاجها</div>'
-    + '<div style="background:' + themeCss("surface") + ';border:1px solid ' + themeLine() + ';border-radius:12px;padding:12px;margin-top:12px">'
-    + '<div style="color:' + themeCss("text-2") + ';font-size:13px">تصميم لوجو — لوجو باسم نشاطك</div>'
-    + '<div style="background:' + themeCss("accent") + ';color:' + themeCss("white") + ';display:inline-block;padding:9px 16px;border-radius:10px;font-weight:800;font-size:13px;margin-top:10px">اطلب دلوقتي</div>'
-    + '</div></div>';
+function themePush(){
+  var f = document.getElementById("themeFrame");
+  if(!f || !THEME) return;
+  try{ f.contentWindow.postMessage({type:"wt-theme-preview", colors: THEME}, "*"); }catch(e){}
 }
 
 function themeRow(slug, label, what, big){
@@ -1035,22 +1030,21 @@ function themeRow(slug, label, what, big){
 
 function themePaint(){
   var box = document.getElementById("list");
-  var pv = document.getElementById("themePreview");
-  if(pv) pv.innerHTML = themePreviewHTML();
-  var msg = document.getElementById("themeMsg");
-  var dirty = themeDirty();
-  var st = document.getElementById("themeState");
-  if(st) st.textContent = dirty.length ? ("فيه " + dirty.length + " تغيير مش محفوظ — الموقع لسه على الألوان القديمة") : "مفيش تغييرات — اللوحة على ألوان الموقع الحالية";
-  var btn = document.getElementById("themeUndo");
-  if(btn) btn.disabled = !THEME_UNDO.length;
-  var rb = document.getElementById("themeRevert");
-  if(rb) rb.style.display = "inline-block";
+  if(!box || !THEME) return;
   THEME_TOKENS.forEach(function(t){
     var i = box.querySelector('[data-clr="' + t[0] + '"]');
     if(i) i.value = rgbHex(THEME[t[0]]);
     var c = box.querySelector('[data-hex="' + t[0] + '"]');
     if(c) c.textContent = rgbHex(THEME[t[0]]).toUpperCase();
   });
+  var dirty = themeDirty();
+  var st = document.getElementById("themeState");
+  if(st) st.textContent = dirty.length
+    ? ("فيه " + dirty.length + " تغيير مش محفوظ — الموقع الحقيقي لسه على الألوان القديمة")
+    : "مفيش تغييرات — المعاينة والموقع على نفس الألوان";
+  var u = document.getElementById("themeUndo");
+  if(u) u.disabled = !THEME_UNDO.length;
+  themePush();
 }
 
 async function renderTheme(box){
@@ -1067,10 +1061,9 @@ async function renderTheme(box){
   var groups = [];
   rest.forEach(function(t){ if(groups.indexOf(t[2]) < 0) groups.push(t[2]); });
 
-  var html = '<div class="order"><div class="head"><h3>ألوان الموقع</h3>'
+  var html = '<div class="order"><div class="head"><h3>الألوان</h3>'
     + '<span class="chip approved">٤ ألوان</span></div>'
-    + '<div class="meta">غيّر اللون وشوف النتيجة تحت — مفيش حاجة بتوصل للموقع غير لما تضغط حفظ.</div>'
-    + '<div style="margin-top:12px"><b style="font-size:13px">معاينة مباشرة</b><div id="themePreview" style="margin-top:8px">' + themePreviewHTML() + '</div></div>'
+    + '<div class="meta">غيّر اللون وشوف الموقع اللي تحت بيتغيّر على طول. مفيش حاجة بتوصل للزوار غير لما تضغط «حفظ على الموقع».</div>'
     + '<div style="margin-top:16px">';
   THEME_MAIN.forEach(function(p){ html += themeRow(p[0], p[1], p[2], true); });
   html += '</div>';
@@ -1090,7 +1083,10 @@ async function renderTheme(box){
     + '<button class="btn btn-line" id="themeUndo">تراجع عن آخر تعديل</button>'
     + '<button class="btn btn-line" id="themeRevert">رجوع للأصل</button></div>'
     + '<div id="themeState" class="meta" style="margin-top:8px"></div>'
-    + '<div id="themeMsg" class="meta" style="margin-top:4px"></div></div>';
+    + '<div id="themeMsg" class="meta" style="margin-top:4px"></div>'
+    + '<div style="margin-top:14px"><b style="font-size:13px">الموقع قدامك</b>'
+    + '<iframe id="themeFrame" src="https://amrgta.tech/?wtpreview=1" style="display:block;width:100%;height:640px;border:1px solid rgba(255,255,255,.12);border-radius:14px;margin-top:8px;background:#000"></iframe></div>'
+    + '</div>';
   box.innerHTML = html;
 
   Array.prototype.forEach.call(box.querySelectorAll("[data-clr]"), function(inp){
@@ -1098,7 +1094,7 @@ async function renderTheme(box){
       var slug = inp.getAttribute("data-clr");
       var before = THEME[slug];
       THEME[slug] = hexRgb(inp.value);
-      if(before !== THEME[slug]) THEME_UNDO.push({ slug: slug, from: before, to: THEME[slug] });
+      if(before !== THEME[slug]) THEME_UNDO.push({ slug: slug, from: before });
       themePaint();
     });
   });
@@ -1114,14 +1110,23 @@ async function renderTheme(box){
     if(!last) return;
     THEME[last.slug] = last.from;
     themePaint();
-    document.getElementById("themeMsg").textContent = "رجعت آخر تعديل (" + last.slug + ") — لسه مش محفوظ.";
+    document.getElementById("themeMsg").textContent = "رجعت آخر تعديل — لسه مش محفوظ.";
   });
   document.getElementById("themeRevert").addEventListener("click", function(){
     THEME = JSON.parse(JSON.stringify(THEME_DEF));
     THEME_UNDO = [];
     themePaint();
-    document.getElementById("themeMsg").textContent = "رجعت لألوان الموقع الأصلية — اضغط «حفظ على الموقع» لو عايز تثبتها.";
+    document.getElementById("themeMsg").textContent = "برجّع ألوان الموقع الأصلية…";
+    themeSubmit("reset");
   });
+  if(!THEME_READY){
+    THEME_READY = true;
+    window.addEventListener("message", function(e){
+      if(e.data && e.data.type === "wt-theme-ready") themePush();
+    });
+  }
+  var f = document.getElementById("themeFrame");
+  if(f) f.addEventListener("load", function(){ setTimeout(themePush, 900); setTimeout(themePush, 2500); });
   themePaint();
 }
 
@@ -1146,7 +1151,7 @@ async function themeSubmit(kind){
     themePaint();
   }
   if(out && out.ok){
-    msg.textContent = "اتحفظ ✓ الموقع كله بقى بالألوان دي.";
+    msg.textContent = (kind === "reset" ? "رجعت الألوان الأصلية ✓" : "اتحفظ ✓") + " الموقع بقى بالألوان دي لكل الزوار.";
   } else if(now){
     msg.textContent = "الرد اتأخر بس اللي ظاهر فوق هو المتسجل على السيرفر — راجعها.";
   } else {
