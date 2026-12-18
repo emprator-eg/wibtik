@@ -439,7 +439,7 @@ function wfBlock(o){
   const logs = logFor(o.id);
   const logHTML = logs.length ? '<details class="logbox"><summary>سجل الطلب ('+logs.length+')</summary>'
       + logs.map(function(r){
-          const arrow = r.from ? (esc(ST_LABEL[r.from]||r.from)+' ← ') : '';
+          const arrow = (r.from && String(r.from) !== String(r.to)) ? (esc(ST_LABEL[r.from]||r.from)+' ← ') : '';
           return '<div class="logline">'+fmtT(r.ts)+' · '+arrow+'<b>'+esc(ST_LABEL[r.to]||r.to||"")+'</b>'+(r.note?' — '+esc(r.note):'')+'</div>';
         }).join("") + '</details>' : "";
   return '<div class="wf">'
