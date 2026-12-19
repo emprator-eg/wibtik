@@ -604,7 +604,8 @@ body.svc-open .aifab{bottom:212px}
 <style>
 /* ---------- liquid circle loader + wordmark (preview) ---------- */
 html.wt-load-on body{overflow:hidden}
-#wtLoad{position:fixed;inset:0;z-index:9999;background:#0A0810;display:grid;place-items:center;
+#wtLoad{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:#0A0810;display:grid;place-items:center;
+  margin:0;padding:0;border:0;box-sizing:border-box;overflow:hidden;
   transition:opacity .28s ease;will-change:opacity}
 #wtLoad.out{opacity:0;pointer-events:none}
 #wtStage{display:grid;place-items:center}
@@ -2879,6 +2880,28 @@ function pushCardHide(){
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ el.remove(); return; }
   document.documentElement.classList.add('wt-load-on');
   var pctEl=el.querySelector('.pct .num');
+  /* الطبقة مثبتة على صندوق الـ position:fixed، وده بيمتد على عرض الصفحة الكامل
+     لما يكون فيه أي overflow أفقي (في RTL بيتزح ناحية الشمال)، فالدائرة كانت
+     بتطلع مش في النص. هنا بنثبّت الطبقة على مساحة الشاشة الحقيقية بالظبط. */
+  function fitOverlay(){
+    var de=document.documentElement;
+    var cw=de.clientWidth, ch=de.clientHeight;
+    var rtl=(getComputedStyle(de).direction||'ltr')==='rtl';
+    var extra=Math.max(0, de.scrollWidth-cw);
+    el.style.top='0px';
+    el.style.bottom='auto';
+    el.style.height=ch+'px';
+    el.style.width=cw+'px';
+    el.style.left=(rtl? extra : 0)+'px';
+    el.style.right='auto';
+  }
+  fitOverlay();
+  requestAnimationFrame(fitOverlay);
+  setTimeout(fitOverlay, 120);
+  setTimeout(fitOverlay, 600);
+  window.addEventListener('load', fitOverlay);
+  window.addEventListener('resize', fitOverlay);
+  window.addEventListener('orientationchange', fitOverlay);
   var START=100, DUR=1200, FULL=1300, FADE=2500, END=2780;
   /* نفس منحنى الحركة بتاع السائل: cubic-bezier(.35,.05,.3,1) */
   function bez(p){
