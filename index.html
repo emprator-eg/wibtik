@@ -630,6 +630,21 @@ html.wt-load-on body{overflow:hidden}
 .wtMarkWrap .authWord{margin-top:14px;font-size:28px}
 @media (prefers-reduced-motion: reduce){#wtLoad{display:none}}
 </style>
+<style>
+/* topbar-fit: على الشاشات الضيّقة شريط الهيدر كان أوسع من الشاشة بـ 9px (و27px عند 360)
+   فالصفحة كانت بتتسحب أفقيًا. هنا بنقرّب المسافات شوية من غير ما نشيل أي عنصر. */
+@media (max-width:430px){
+  .topbar .inner{padding:10px 10px;gap:6px}
+  .topbar .inner > div{gap:6px}
+  .topbar .inner .btn-sm{padding:9px 12px}
+  .topbar .inner .onlySm{padding:9px 10px}
+  .topbar .inner .installBtn{padding:8px}
+}
+@media (max-width:380px){
+  .topbar .inner .btn-sm{font-size:13px;padding:9px 10px}
+  .topbar .inner{padding:10px 8px}
+}
+</style>
 </head>
 <body>
 <div id="wtLoad" aria-hidden="true">
