@@ -600,8 +600,64 @@ body.svc-open .aifab{bottom:212px}
   }catch(e){}
 })();
 </script>
+
+<style>
+/* ---------- liquid circle loader + wordmark (preview) ---------- */
+html.wt-load-on body{overflow:hidden}
+#wtLoad{position:fixed;inset:0;z-index:9999;background:#0A0810;display:grid;place-items:center;
+  transition:opacity .28s ease;will-change:opacity}
+#wtLoad.out{opacity:0;pointer-events:none}
+#wtStage{display:grid;place-items:center}
+#wtStage > *{grid-area:1/1}
+#wtLoad svg.wtRing{width:min(52vw,190px);height:auto;display:block;overflow:visible}
+#wtLoad .ring{fill:none;stroke:rgba(255,255,255,.32);stroke-width:3.4;transition:stroke .25s ease, filter .25s ease}
+#wtLoad.done .ring{stroke:rgba(180,164,255,.9);filter:drop-shadow(0 0 10px rgba(108,75,240,.6))}
+#wtLoad .wave{transform:translate(-10px,134px);animation:wtRise2 1.2s cubic-bezier(.35,.05,.3,1) .1s both}
+#wtLoad .crest{transform:translate(-10px,134px);animation:wtRise2 1.2s cubic-bezier(.35,.05,.3,1) .1s both}
+#wtLoad .pct{font-family:'Cairo',system-ui,sans-serif;fill:#FFFFFF;letter-spacing:-1.6px;paint-order:stroke;stroke:rgba(10,8,16,.5);stroke-linejoin:round}
+#wtLoad .pct .num{font-size:47px;font-weight:900;stroke-width:3}
+#wtLoad .pct .sign{font-size:20px;font-weight:800;stroke-width:1.5;opacity:.9;letter-spacing:0}
+@keyframes wtRise2{from{transform:translate(-10px,134px)}to{transform:translate(6px,-16px)}}
+/* beat 2: the circle gets out of the way */
+.wtCircle{animation:wtCircleOut .26s cubic-bezier(.4,0,.55,1) 1500ms both}
+@keyframes wtCircleOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.8)}}
+/* beat 3: the site wordmark */
+.wtMarkWrap{display:flex;flex-direction:column;align-items:center;opacity:0;
+  animation:wtMarkIn .38s cubic-bezier(.2,.75,.25,1) 1800ms both}
+@keyframes wtMarkIn{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+.wtMarkWrap .authMark{height:92px;width:92px;border-radius:24px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.wtMarkWrap .authWord{margin-top:14px;font-size:28px}
+@media (prefers-reduced-motion: reduce){#wtLoad{display:none}}
+</style>
 </head>
 <body>
+<div id="wtLoad" aria-hidden="true">
+ <div id="wtStage">
+  <svg class="wtRing wtCircle" viewBox="0 0 200 200" role="presentation">
+   <defs>
+    <linearGradient id="wtLiq2" gradientUnits="userSpaceOnUse" x1="0" y1="176" x2="0" y2="24">
+      <stop offset="0" stop-color="#4C36B4"/>
+      <stop offset=".55" stop-color="#6C4BF0"/>
+      <stop offset="1" stop-color="#9C8CFF"/>
+    </linearGradient>
+    <clipPath id="wtCircle"><circle cx="100" cy="100" r="74"/></clipPath>
+   </defs>
+   <circle class="ring" cx="100" cy="100" r="74"/>
+   <g clip-path="url(#wtCircle)">
+     <path class="wave" d="M-70,40 C-30,24 10,56 50,40 C90,24 130,56 170,40 C210,24 250,56 290,40 L290,320 L-70,320 Z" fill="url(#wtLiq2)"/>
+   </g>
+   <g clip-path="url(#wtCircle)">
+     <path class="crest" d="M-70,40 C-30,24 10,56 50,40 C90,24 130,56 170,40 C210,24 250,56 290,40" fill="none" stroke="#F5F3FF" stroke-width="2.6" stroke-linecap="round" opacity="1"/>
+   </g>
+   <text class="pct" x="100" y="102" text-anchor="middle" dominant-baseline="central"><tspan class="num">0</tspan><tspan class="sign" dx="3">%</tspan></text>
+  </svg>
+  <div class="wtMarkWrap">
+   <img class="authMark" src="assets/webtik-mark-v6.png" alt="Web Tech">
+   <div class="authWord">Web <span>Tech</span></div>
+  </div>
+ </div>
+</div>
+
 
 <!-- ================= AUTH ================= -->
 <div class="screen" id="auth">
@@ -2815,5 +2871,40 @@ function pushCardHide(){
 <script src="assets/referral.js" defer></script>
 <script src="domain-prices.js?v=20261217-per-domain-500-599-700-799"></script>
 <script src="domain-search.js?v=20261217-per-domain-hash-1"></script>
+
+<script>
+(function(){
+  var el=document.getElementById('wtLoad');
+  if(!el) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ el.remove(); return; }
+  document.documentElement.classList.add('wt-load-on');
+  var pctEl=el.querySelector('.pct .num');
+  var START=100, DUR=1200, FULL=1300, FADE=2500, END=2780;
+  /* نفس منحنى الحركة بتاع السائل: cubic-bezier(.35,.05,.3,1) */
+  function bez(p){
+    var x1=0.35,y1=0.05,x2=0.3,y2=1;
+    function cx(u){ return 3*u*(1-u)*(1-u)*x1 + 3*u*u*(1-u)*x2 + u*u*u; }
+    function cy(u){ return 3*u*(1-u)*(1-u)*y1 + 3*u*u*(1-u)*y2 + u*u*u; }
+    var lo=0,hi=1,u=p;
+    for(var i=0;i<20;i++){ u=(lo+hi)/2; if(cx(u)<p) lo=u; else hi=u; }
+    return cy(u);
+  }
+  function pctAt(t){
+    var p=Math.min(1, Math.max(0,(t-START)/DUR));
+    return Math.round(bez(p)*100);
+  }
+  function paint(t){ pctEl.textContent=String(pctAt(t)); el.classList.toggle('done', t>=FULL); }
+  function overlay(t){ return t<=FADE ? 1 : Math.max(0, 1-(t-FADE)/(END-FADE)); }
+  function ms(v){ return v.indexOf('ms')>=0 ? parseFloat(v) : parseFloat(v)*1000; }
+  var t0=performance.now();
+  (function tick(){
+    var t=performance.now()-t0;
+    paint(t);
+    if(t<FULL) requestAnimationFrame(tick);
+  })();
+  setTimeout(function(){ el.classList.add('out'); }, FADE);
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); document.documentElement.classList.remove('wt-load-on'); }, END);
+})();
+</script>
 </body>
   </html>
