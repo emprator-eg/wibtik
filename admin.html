@@ -316,6 +316,7 @@ if("serviceWorker" in navigator){
 document.addEventListener("DOMContentLoaded", paintInstall);
 
 function logout(){
+  if(token){ try{ api("logout", {token: token}); }catch(e){} }
   token = ""; localStorage.removeItem("wibtik.admin");
   try{ document.cookie = "wibtik_session=; path=/; max-age=0; SameSite=Lax"; }catch(e){}
   try{ history.replaceState(null, "", location.pathname); }catch(e){}
