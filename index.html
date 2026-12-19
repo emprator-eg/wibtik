@@ -1001,7 +1001,7 @@ async function retrySession(token, tries){
   if(tries > 40) return;
   try{
     const out = await api("me", {token: token});
-    if(out && out.ok){ saveSession(token, out.user); state.user = out.user; netBar(""); return; }
+    if(out && out.ok){ saveSession(out.token || token, out.user); state.user = out.user; netBar(""); return; }
     if(out && out.error === "token"){ logout("الجلسة انتهت أو دخلت من جهاز تاني. سجّل دخول تاني."); return; }
   }catch(e){}
   setTimeout(function(){ retrySession(token, tries + 1); }, 15000);
@@ -1112,7 +1112,7 @@ async function bootSession(token, attempt){
   try{ out = await api("me", {token: token}); }catch(e){ out = null; }
   SESSION_CHECKING = false;
   if(out && out.ok){
-    saveSession(token, out.user);
+    saveSession(out.token || token, out.user);
     state.user = out.user;
     enterApp();
     return;
@@ -1202,7 +1202,11 @@ function enterApp(){
 }
 
 function logout(msg){
-  const d = DB.read(); d.session = null; d.user = null; DB.write(d);
+  const d = DB.read();
+  /* الجلسة بتتقفل على السيرفر كمان، مش في المتصفح بس */
+  const _t = d.session || getSessionCookie();
+  if(_t){ try{ api("logout", {token: _t}); }catch(e){} }
+  d.session = null; d.user = null; DB.write(d);
   clearSessionCookie();
   try{ localStorage.removeItem(DB.key); }catch(e){}
   try{ localStorage.removeItem("wibtik_session"); }catch(e){}
