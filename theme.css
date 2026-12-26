@@ -1,5 +1,5 @@
 :root{
-  --wt-accent-rgb:255,0,255;
+  --wt-accent-rgb:255,255,255;
   --wt-accent-2-rgb:180,164,255;
   --wt-accent-3-rgb:185,167,255;
   --wt-accent-4-rgb:156,140,255;
@@ -12,7 +12,7 @@
   --wt-accent-pale-5-rgb:214,204,255;
   --wt-accent-pale-6-rgb:244,241,255;
   --wt-accent-pale-7-rgb:231,222,255;
-  --wt-bg-rgb:10,8,16;
+  --wt-bg-rgb:0,0,0;
   --wt-bg-2-rgb:27,19,48;
   --wt-black-rgb:0,0,0;
   --wt-chip-dark-rgb:59,42,5;
@@ -59,14 +59,14 @@
   --wt-surface-8-rgb:20,16,38;
   --wt-surface-9-rgb:11,11,18;
   --wt-tab-rgb:36,28,60;
-  --wt-text-rgb:211,247,2;
+  --wt-text-rgb:0,255,255;
   --wt-text-2-rgb:199,194,218;
   --wt-wa-rgb:37,211,102;
   --wt-warn-rgb:247,144,9;
   --wt-warn-2-rgb:245,193,90;
   --wt-warn-3-rgb:255,217,138;
   --wt-warn-4-rgb:245,180,60;
-  --wt-white-rgb:255,255,255;
+  --wt-white-rgb:255,0,0;
   --wt-white-2-rgb:251,250,255;
   --wt-white-3-rgb:252,251,255;
   --wt-white-4-rgb:251,249,255;
