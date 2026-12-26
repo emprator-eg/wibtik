@@ -186,6 +186,34 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 input[type=color]::-webkit-color-swatch{border:none;border-radius:6px}
 input[type=color]::-moz-color-swatch{border:none;border-radius:6px}
 </style>
+
+<style>
+/* ---------- الثيمات (معرض الثيمات) ---------- */
+.tg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:12px;margin-top:14px}
+.tg-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:9px;transition:.18s}
+.tg-card.on{border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,107,255,.20);background:rgba(139,107,255,.08)}
+.tg-prev{border-radius:11px;overflow:hidden;border:1px solid rgba(255,255,255,.10);height:96px;display:flex;flex-direction:column}
+.tg-bar{display:flex;align-items:center;gap:6px;padding:6px 7px;height:22px;box-sizing:border-box}
+.tg-bar .tg-dot{width:9px;height:9px;border-radius:3px;display:block;flex:0 0 9px}
+.tg-bar .tg-line{height:4px;border-radius:2px;opacity:.55;flex:1;max-width:42px;display:block}
+.tg-bar .tg-cta{margin-inline-start:auto;font-size:8.5px;font-weight:800;line-height:1;padding:4px 7px;border-radius:6px;font-family:inherit}
+.tg-body{padding:8px 9px;display:flex;flex-direction:column;gap:5px;flex:1}
+.tg-body .tg-t1{height:7px;border-radius:3px;width:72%;display:block;opacity:.92}
+.tg-body .tg-t2{height:5px;border-radius:3px;width:52%;display:block;opacity:.6}
+.tg-cards{display:flex;gap:6px;margin-top:auto}
+.tg-c{flex:1;height:30px;border-radius:6px;border:1px solid;padding:5px 6px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.tg-c em{display:block;height:4px;border-radius:2px;width:60%}
+.tg-c i{display:block;height:3px;border-radius:2px;width:80%;opacity:.55}
+.tg-meta{display:flex;flex-direction:column;gap:2px;min-height:34px}
+.tg-meta b{font-size:13.5px;font-weight:800;line-height:1.3}
+.tg-meta span{font-size:11.5px;color:var(--muted);line-height:1.3}
+.tg-sw{display:flex;gap:5px;align-items:center}
+.tg-sw i{width:15px;height:15px;border-radius:5px;display:block;border:1px solid rgba(150,150,170,.55)}
+.tg-apply{border:0;border-radius:10px;padding:9px 10px;font-family:inherit;font-size:13px;font-weight:800;background:var(--purple);color:#fff;cursor:pointer}
+.tg-apply:disabled{background:rgba(255,255,255,.07);color:#B4A4FF;cursor:default;border:1px solid rgba(139,107,255,.45)}
+.tg-undo{border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.06);color:#F3F1FB;border-radius:9px;padding:6px 11px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-inline-start:6px}
+@media (max-width:520px){.tg-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.tg-prev{height:84px}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -377,7 +405,7 @@ function load(){
 const ST_LABEL = {new:"جديد", waiting:"بانتظار الموافقة", approved:"تمت الموافقة", inprogress:"قيد التنفيذ", processing:"جاري المعالجة", review:"جاهز للمراجعة", revision:"مطلوب تعديل", delivered:"تم التسليم", rejected:"مرفوض"};
 const ST_ORDER = ["new","waiting","approved","inprogress","processing","review","revision","delivered","rejected"];
 let WF_OK = false, WF = {}, WFLOG = [], WFSTATES = [];
-const VIEWS = [["all","كل الطلبات"],["new","جديد"],["waiting","بانتظار الموافقة"],["approved","تمت الموافقة"],["inprogress","قيد التنفيذ"],["processing","جاري المعالجة"],["review","جاهز للمراجعة"],["revision","مطلوب تعديل"],["delivered","تم التسليم"],["rejected","مرفوض"],["clients","العملاء"],["theme","الألوان"]];
+const VIEWS = [["all","كل الطلبات"],["new","جديد"],["waiting","بانتظار الموافقة"],["approved","تمت الموافقة"],["inprogress","قيد التنفيذ"],["processing","جاري المعالجة"],["review","جاهز للمراجعة"],["revision","مطلوب تعديل"],["delivered","تم التسليم"],["rejected","مرفوض"],["clients","العملاء"],["themes","الثيمات"],["theme","الألوان"]];
 let EDIT = {};           // id -> {kind, text}
 
 /* ===== workflow layer: states, steps, progress, log ===== */
@@ -519,6 +547,7 @@ function render(){
   paintStats();
   paintFeed();
   paintBell();
+  if(VIEW === "themes"){ renderThemes(box); return; }
   if(VIEW === "theme"){ renderTheme(box); return; }
   if(VIEW === "clients"){
     if(!DATA.clients.length){ box.innerHTML = '<div class="empty">مفيش عملاء لسه.</div>'; wire(); return; }
@@ -923,46 +952,46 @@ const THEME_DEF = {
   "bg-2":"27,19,48",
   "shot":"11,9,18",
   "surface":"19,16,31",
-  "surface-2":"23,18,38",
-  "surface-3":"21,16,34",
-  "surface-4":"14,11,24",
-  "surface-5":"26,21,41",
-  "surface-6":"21,17,42",
-  "surface-7":"24,18,40",
-  "surface-8":"20,16,38",
-  "surface-9":"11,11,18",
-  "surface-10":"20,18,31",
-  "tab":"36,28,60",
-  "chip-dark":"59,42,5",
+  "surface-2":"30,27,41",
+  "surface-3":"23,20,35",
+  "surface-4":"17,14,28",
+  "surface-5":"36,33,47",
+  "surface-6":"39,36,50",
+  "surface-7":"31,28,42",
+  "surface-8":"27,24,39",
+  "surface-9":"16,13,26",
+  "surface-10":"6,5,10",
+  "tab":"36,29,62",
+  "chip-dark":"42,30,9",
   "black":"0,0,0",
   "text":"243,241,251",
-  "text-2":"199,194,218",
-  "muted":"142,137,166",
-  "muted-2":"169,163,190",
-  "muted-3":"156,150,180",
-  "muted-4":"156,151,176",
-  "muted-5":"154,148,176",
-  "muted-6":"195,189,214",
-  "muted-7":"111,106,133",
-  "ink-2-light":"74,69,96",
-  "muted-light":"138,133,160",
+  "text-2":"192,190,199",
+  "muted":"150,148,156",
+  "muted-2":"173,171,180",
+  "muted-3":"154,152,162",
+  "muted-4":"154,152,162",
+  "muted-5":"152,150,159",
+  "muted-6":"187,185,195",
+  "muted-7":"127,125,134",
+  "ink-2-light":"192,190,199",
+  "muted-light":"150,148,156",
   "white":"255,255,255",
   "white-2":"251,250,255",
   "white-3":"252,251,255",
   "white-4":"251,249,255",
-  "accent":"139,107,255",
+  "accent":"123,95,226",
   "accent-2":"180,164,255",
-  "accent-3":"185,167,255",
-  "accent-4":"156,140,255",
-  "accent-5":"108,75,240",
-  "accent-6":"76,54,180",
-  "accent-pale":"241,237,255",
-  "accent-pale-2":"237,232,255",
-  "accent-pale-3":"240,236,255",
-  "accent-pale-4":"227,219,255",
-  "accent-pale-5":"214,204,255",
-  "accent-pale-6":"244,241,255",
-  "accent-pale-7":"231,222,255",
+  "accent-3":"160,140,245",
+  "accent-4":"153,131,240",
+  "accent-5":"96,74,176",
+  "accent-6":"67,52,123",
+  "accent-pale":"239,236,252",
+  "accent-pale-2":"234,229,250",
+  "accent-pale-3":"237,233,251",
+  "accent-pale-4":"226,220,249",
+  "accent-pale-5":"218,210,247",
+  "accent-pale-6":"242,239,252",
+  "accent-pale-7":"229,223,249",
   "line":"255,255,255",
   "ok":"18,183,106",
   "ok-2":"123,227,172",
@@ -970,12 +999,12 @@ const THEME_DEF = {
   "ok-4":"61,220,151",
   "ok-5":"111,227,165",
   "ok-6":"60,200,130",
-  "ok-7":"8,116,67",
-  "ok-8":"6,118,71",
-  "ok-pale":"234,251,241",
-  "ok-pale-2":"199,240,216",
-  "danger":"217,45,32",
-  "danger-2":"180,35,24",
+  "ok-7":"54,142,102",
+  "ok-8":"52,143,105",
+  "ok-pale":"11,34,30",
+  "ok-pale-2":"12,57,41",
+  "danger":"223,77,66",
+  "danger-2":"201,96,88",
   "danger-3":"230,0,0",
   "danger-4":"255,90,90",
   "danger-text":"255,138,138",
@@ -989,8 +1018,22 @@ const THEME_DEF = {
   "info-2":"140,194,255",
   "wa":"37,211,102",
   "fb":"24,119,242",
-  "line-light":"234,231,245"
+  "line-light":"242,239,252"
 };
+
+const THEME_PRESETS = [
+  {id:"classic",name:"الأصلي — أسود وأبيض",tag:"شكل الموقع الحالي",mode:"dark",colors:{"bg":"10,8,16","bg-2":"27,19,48","shot":"11,9,18","surface":"19,16,31","surface-2":"30,27,41","surface-3":"23,20,35","surface-4":"17,14,28","surface-5":"36,33,47","surface-6":"39,36,50","surface-7":"31,28,42","surface-8":"27,24,39","surface-9":"16,13,26","surface-10":"6,5,10","tab":"36,29,62","chip-dark":"42,30,9","black":"0,0,0","text":"243,241,251","text-2":"192,190,199","muted":"150,148,156","muted-2":"173,171,180","muted-3":"154,152,162","muted-4":"154,152,162","muted-5":"152,150,159","muted-6":"187,185,195","muted-7":"127,125,134","ink-2-light":"192,190,199","muted-light":"150,148,156","white":"255,255,255","white-2":"251,250,255","white-3":"252,251,255","white-4":"251,249,255","accent":"123,95,226","accent-2":"180,164,255","accent-3":"160,140,245","accent-4":"153,131,240","accent-5":"96,74,176","accent-6":"67,52,123","accent-pale":"239,236,252","accent-pale-2":"234,229,250","accent-pale-3":"237,233,251","accent-pale-4":"226,220,249","accent-pale-5":"218,210,247","accent-pale-6":"242,239,252","accent-pale-7":"229,223,249","line":"255,255,255","ok":"18,183,106","ok-2":"123,227,172","ok-3":"94,227,155","ok-4":"61,220,151","ok-5":"111,227,165","ok-6":"60,200,130","ok-7":"54,142,102","ok-8":"52,143,105","ok-pale":"11,34,30","ok-pale-2":"12,57,41","danger":"223,77,66","danger-2":"201,96,88","danger-3":"230,0,0","danger-4":"255,90,90","danger-text":"255,138,138","danger-text-2":"255,156,156","pink":"255,77,109","warn":"247,144,9","warn-2":"245,193,90","warn-3":"255,217,138","warn-4":"245,180,60","info":"80,160,255","info-2":"140,194,255","wa":"37,211,102","fb":"24,119,242","line-light":"242,239,252"}},
+  {id:"gold",name:"أسود وذهبي",tag:"فخم وكلاسيك",mode:"dark",colors:{"bg":"10,9,7","bg-2":"30,24,16","shot":"10,9,6","surface":"22,19,12","surface-2":"32,30,23","surface-3":"26,23,16","surface-4":"20,17,11","surface-5":"38,36,29","surface-6":"42,39,33","surface-7":"34,31,24","surface-8":"30,27,21","surface-9":"18,16,10","surface-10":"6,6,5","tab":"52,44,19","chip-dark":"42,30,6","black":"0,0,0","text":"246,240,227","text-2":"194,189,179","muted":"155,152,144","muted-2":"175,171,161","muted-3":"156,152,143","muted-4":"156,152,143","muted-5":"158,154,146","muted-6":"189,185,174","muted-7":"129,125,118","ink-2-light":"194,189,179","muted-light":"155,152,144","white":"20,16,10","white-2":"251,250,255","white-3":"252,251,255","white-4":"251,249,255","accent":"212,175,55","accent-2":"235,208,138","accent-3":"227,196,109","accent-4":"222,190,92","accent-5":"165,136,43","accent-6":"116,95,30","accent-pale":"250,245,231","accent-pale-2":"248,242,223","accent-pale-3":"249,244,227","accent-pale-4":"246,237,211","accent-pale-5":"243,233,199","accent-pale-6":"251,247,235","accent-pale-7":"246,239,215","line":"255,255,255","ok":"18,183,106","ok-2":"123,227,172","ok-3":"94,227,155","ok-4":"61,220,151","ok-5":"111,227,165","ok-6":"60,200,130","ok-7":"62,146,108","ok-8":"52,143,105","ok-pale":"11,35,22","ok-pale-2":"12,58,35","danger":"223,77,66","danger-2":"201,96,88","danger-3":"230,0,0","danger-4":"255,90,90","danger-text":"255,138,138","danger-text-2":"255,156,156","pink":"255,77,109","warn":"247,144,9","warn-2":"245,193,90","warn-3":"255,217,138","warn-4":"245,180,60","info":"80,160,255","info-2":"140,194,255","wa":"37,211,102","fb":"24,119,242","line-light":"251,247,235"}},
+  {id:"silver",name:"أسود وفضي",tag:"هادئ وراقي",mode:"dark",colors:{"bg":"10,11,13","bg-2":"26,30,36","shot":"9,10,12","surface":"20,23,27","surface-2":"31,33,37","surface-3":"24,27,31","surface-4":"18,21,24","surface-5":"36,39,43","surface-6":"40,43,46","surface-7":"32,35,38","surface-8":"28,31,35","surface-9":"17,19,23","surface-10":"6,7,8","tab":"49,53,58","chip-dark":"42,31,8","black":"0,0,0","text":"244,246,249","text-2":"193,194,197","muted":"154,156,158","muted-2":"174,176,178","muted-3":"155,157,159","muted-4":"155,157,159","muted-5":"153,154,157","muted-6":"188,190,192","muted-7":"128,129,131","ink-2-light":"193,194,197","muted-light":"154,156,158","white":"12,15,18","white-2":"251,250,255","white-3":"252,251,255","white-4":"251,249,255","accent":"203,211,220","accent-2":"232,237,243","accent-3":"222,228,235","accent-4":"216,223,230","accent-5":"158,165,172","accent-6":"111,116,120","accent-pale":"249,250,251","accent-pale-2":"247,248,249","accent-pale-3":"248,249,250","accent-pale-4":"244,245,247","accent-pale-5":"240,243,245","accent-pale-6":"250,251,252","accent-pale-7":"245,246,248","line":"255,255,255","ok":"18,183,106","ok-2":"123,227,172","ok-3":"94,227,155","ok-4":"61,220,151","ok-5":"111,227,165","ok-6":"60,200,130","ok-7":"62,146,108","ok-8":"60,148,111","ok-pale":"11,37,27","ok-pale-2":"12,59,39","danger":"224,84,73","danger-2":"203,103,95","danger-3":"230,0,0","danger-4":"255,90,90","danger-text":"255,138,138","danger-text-2":"255,156,156","pink":"255,77,109","warn":"247,144,9","warn-2":"245,193,90","warn-3":"255,217,138","warn-4":"245,180,60","info":"80,160,255","info-2":"140,194,255","wa":"37,211,102","fb":"24,119,242","line-light":"250,251,252"}},
+  {id:"navy-gold",name:"كحلي وذهبي",tag:"فخامة كحلية",mode:"dark",colors:{"bg":"6,10,22","bg-2":"15,26,56","shot":"5,9,18","surface":"13,20,40","surface-2":"24,31,50","surface-3":"17,24,44","surface-4":"12,18,36","surface-5":"30,36,55","surface-6":"34,40,58","surface-7":"25,32,51","surface-8":"21,28,48","surface-9":"11,17,34","surface-10":"4,6,14","tab":"46,45,46","chip-dark":"40,31,11","black":"0,0,0","text":"238,242,255","text-2":"187,191,204","muted":"150,153,165","muted-2":"168,172,185","muted-3":"150,154,166","muted-4":"150,154,166","muted-5":"148,152,164","muted-6":"182,186,199","muted-7":"123,127,139","ink-2-light":"187,191,204","muted-light":"150,153,165","white":"8,16,31","white-2":"251,250,255","white-3":"252,251,255","white-4":"251,249,255","accent":"217,179,76","accent-2":"240,214,143","accent-3":"232,202,120","accent-4":"227,195,106","accent-5":"169,140,59","accent-6":"118,98,41","accent-pale":"250,246,234","accent-pale-2":"249,243,226","accent-pale-3":"250,244,230","accent-pale-4":"247,238,216","accent-pale-5":"244,234,205","accent-pale-6":"251,247,237","accent-pale-7":"247,240,219","line":"255,255,255","ok":"18,183,106","ok-2":"123,227,172","ok-3":"94,227,155","ok-4":"61,220,151","ok-5":"111,227,165","ok-6":"60,200,130","ok-7":"62,146,108","ok-8":"52,143,105","ok-pale":"8,36,35","ok-pale-2":"9,58,46","danger":"224,84,73","danger-2":"201,96,88","danger-3":"230,0,0","danger-4":"255,90,90","danger-text":"255,138,138","danger-text-2":"255,156,156","pink":"255,77,109","warn":"247,144,9","warn-2":"245,193,90","warn-3":"255,217,138","warn-4":"245,180,60","info":"80,160,255","info-2":"140,194,255","wa":"37,211,102","fb":"24,119,242","line-light":"251,247,237"}},
+  {id:"mono",name:"أبيض وأسود (مينيمال)",tag:"بسيط ونضيف",mode:"light",colors:{"bg":"244,244,245","bg-2":"255,255,255","shot":"16,16,19","surface":"255,255,255","surface-2":"246,246,246","surface-3":"251,251,251","surface-4":"241,241,241","surface-5":"238,238,238","surface-6":"235,235,235","surface-7":"249,249,249","surface-8":"246,246,246","surface-9":"230,230,230","surface-10":"10,10,12","tab":"231,231,232","chip-dark":"243,227,192","black":"8,8,10","text":"13,13,15","text-2":"64,64,66","muted":"93,93,95","muted-2":"82,82,84","muted-3":"93,93,94","muted-4":"93,93,94","muted-5":"95,95,96","muted-6":"68,68,70","muted-7":"118,118,119","ink-2-light":"64,64,66","muted-light":"93,93,95","white":"255,255,255","white-2":"249,249,250","white-3":"251,251,252","white-4":"250,250,250","accent":"17,17,20","accent-2":"51,51,58","accent-3":"39,39,45","accent-4":"32,32,37","accent-5":"0,0,0","accent-6":"0,0,0","accent-pale":"226,226,227","accent-pale-2":"217,217,217","accent-pale-3":"222,222,222","accent-pale-4":"203,203,203","accent-pale-5":"188,188,189","accent-pale-6":"231,231,232","accent-pale-7":"207,207,208","line":"11,11,13","ok":"11,122,70","ok-2":"11,99,58","ok-3":"18,105,63","ok-4":"19,113,68","ok-5":"20,103,63","ok-6":"23,145,91","ok-7":"10,107,63","ok-8":"9,107,62","ok-pale":"234,251,241","ok-pale-2":"199,240,216","danger":"192,36,24","danger-2":"168,29,19","danger-3":"199,26,18","danger-4":"184,49,42","danger-text":"180,35,24","danger-text-2":"184,46,40","pink":"214,31,69","warn":"168,92,0","warn-2":"127,83,0","warn-3":"122,80,0","warn-4":"176,106,0","info":"11,99,199","info-2":"10,90,181","wa":"37,211,102","fb":"24,119,242","line-light":"11,11,13"}},
+  {id:"olive",name:"أخضر زيتوني",tag:"هادي وطبيعي",mode:"dark",colors:{"bg":"10,13,8","bg-2":"22,32,15","shot":"9,12,7","surface":"19,26,16","surface-2":"30,36,27","surface-3":"23,30,20","surface-4":"17,23,14","surface-5":"36,42,33","surface-6":"39,45,36","surface-7":"31,37,28","surface-8":"27,34,24","surface-9":"16,22,13","surface-10":"6,8,5","tab":"43,53,28","chip-dark":"42,32,6","black":"0,0,0","text":"242,246,236","text-2":"191,195,186","muted":"153,157,149","muted-2":"172,176,168","muted-3":"154,157,149","muted-4":"154,157,149","muted-5":"156,159,151","muted-6":"186,190,181","muted-7":"127,130,123","ink-2-light":"191,195,186","muted-light":"153,157,149","white":"11,16,6","white-2":"251,250,255","white-3":"252,251,255","white-4":"251,249,255","accent":"166,194,92","accent-2":"200,222,146","accent-3":"188,212,127","accent-4":"181,207,116","accent-5":"129,151,72","accent-6":"90,106,50","accent-pale":"244,248,235","accent-pale-2":"241,245,229","accent-pale-3":"243,246,232","accent-pale-4":"235,242,219","accent-pale-5":"230,238,209","accent-pale-6":"246,249,239","accent-pale-7":"237,243,222","line":"255,255,255","ok":"18,183,106","ok-2":"123,227,172","ok-3":"94,227,155","ok-4":"61,220,151","ok-5":"111,227,165","ok-6":"60,200,130","ok-7":"62,146,108","ok-8":"60,148,111","ok-pale":"11,38,23","ok-pale-2":"12,61,35","danger":"224,84,73","danger-2":"203,103,95","danger-3":"230,0,0","danger-4":"255,90,90","danger-text":"255,138,138","danger-text-2":"255,156,156","pink":"255,77,109","warn":"247,144,9","warn-2":"245,193,90","warn-3":"255,217,138","warn-4":"245,180,60","info":"80,160,255","info-2":"140,194,255","wa":"37,211,102","fb":"24,119,242","line-light":"246,249,239"}},
+  {id:"burgundy",name:"نبيتي (بورجوندي)",tag:"دافي وفخم",mode:"dark",colors:{"bg":"16,6,8","bg-2":"38,11,18","shot":"13,5,7","surface":"26,10,14","surface-2":"36,21,25","surface-3":"30,14,18","surface-4":"23,9,13","surface-5":"42,27,31","surface-6":"45,31,34","surface-7":"37,22,26","surface-8":"34,19,22","surface-9":"22,8,12","surface-10":"10,4,5","tab":"52,20,27","chip-dark":"44,29,6","black":"0,0,0","text":"251,240,242","text-2":"199,189,191","muted":"156,146,148","muted-2":"180,170,172","muted-3":"162,151,153","muted-4":"162,151,153","muted-5":"159,149,151","muted-6":"195,184,186","muted-7":"134,124,126","ink-2-light":"199,189,191","muted-light":"156,146,148","white":"255,246,247","white-2":"251,250,255","white-3":"252,251,255","white-4":"251,249,255","accent":"187,71,93","accent-2":"226,143,160","accent-3":"216,129,146","accent-4":"210,121,138","accent-5":"146,55,73","accent-6":"102,38,51","accent-pale":"247,233,236","accent-pale-2":"244,226,229","accent-pale-3":"245,229,232","accent-pale-4":"240,215,219","accent-pale-5":"236,203,210","accent-pale-6":"248,237,239","accent-pale-7":"241,218,223","line":"255,255,255","ok":"18,183,106","ok-2":"123,227,172","ok-3":"94,227,155","ok-4":"61,220,151","ok-5":"111,227,165","ok-6":"60,200,130","ok-7":"54,142,102","ok-8":"52,143,105","ok-pale":"16,33,23","ok-pale-2":"17,56,35","danger":"223,77,66","danger-2":"201,96,88","danger-3":"230,0,0","danger-4":"255,90,90","danger-text":"255,138,138","danger-text-2":"255,156,156","pink":"255,77,109","warn":"247,144,9","warn-2":"245,193,90","warn-3":"255,217,138","warn-4":"245,180,60","info":"80,160,255","info-2":"140,194,255","wa":"37,211,102","fb":"24,119,242","line-light":"248,237,239"}},
+  {id:"charcoal",name:"رمادي فحمي",tag:"عصري ومحايد",mode:"dark",colors:{"bg":"14,16,18","bg-2":"28,33,38","shot":"12,14,16","surface":"23,26,30","surface-2":"33,36,40","surface-3":"27,30,34","surface-4":"21,23,27","surface-5":"39,42,46","surface-6":"43,45,49","surface-7":"35,37,41","surface-8":"31,34,38","surface-9":"19,22,25","surface-10":"9,10,12","tab":"52,44,38","chip-dark":"43,33,10","black":"0,0,0","text":"241,244,246","text-2":"191,194,196","muted":"154,157,158","muted-2":"173,176,178","muted-3":"155,157,159","muted-4":"155,157,159","muted-5":"157,159,161","muted-6":"187,189,191","muted-7":"128,131,133","ink-2-light":"191,194,196","muted-light":"154,157,158","white":"21,12,5","white-2":"251,250,255","white-3":"252,251,255","white-4":"251,249,255","accent":"203,138,78","accent-2":"229,180,134","accent-3":"220,165,114","accent-4":"215,157,103","accent-5":"162,114,69","accent-6":"113,80,48","accent-pale":"249,241,234","accent-pale-2":"247,236,227","accent-pale-3":"248,239,230","accent-pale-4":"244,229,216","accent-pale-5":"240,222,205","accent-pale-6":"250,243,237","accent-pale-7":"245,232,220","line":"255,255,255","ok":"18,183,106","ok-2":"123,227,172","ok-3":"94,227,155","ok-4":"61,220,151","ok-5":"111,227,165","ok-6":"60,200,130","ok-7":"62,146,108","ok-8":"60,148,111","ok-pale":"15,41,31","ok-pale-2":"15,63,43","danger":"225,91,80","danger-2":"203,103,95","danger-3":"230,0,0","danger-4":"255,90,90","danger-text":"255,138,138","danger-text-2":"255,156,156","pink":"255,77,109","warn":"247,144,9","warn-2":"245,193,90","warn-3":"255,217,138","warn-4":"245,180,60","info":"80,160,255","info-2":"140,194,255","wa":"37,211,102","fb":"24,119,242","line-light":"250,243,237"}},
+  {id:"cream",name:"بيج وكريمي",tag:"ناعم ودافي",mode:"light",colors:{"bg":"246,239,227","bg-2":"255,253,247","shot":"23,19,14","surface":"255,253,248","surface-2":"246,244,239","surface-3":"251,249,244","surface-4":"241,239,234","surface-5":"238,237,232","surface-6":"235,233,228","surface-7":"249,247,242","surface-8":"246,244,239","surface-9":"230,228,223","surface-10":"29,24,18","tab":"243,238,229","chip-dark":"243,227,192","black":"23,20,14","text":"36,30,22","text-2":"76,70,62","muted":"97,92,85","muted-2":"91,85,77","muted-3":"98,93,85","muted-4":"98,93,85","muted-5":"96,91,83","muted-6":"86,80,71","muted-7":"123,118,109","ink-2-light":"76,70,62","muted-light":"97,92,85","white":"255,253,248","white-2":"250,246,240","white-3":"252,249,245","white-4":"251,248,242","accent":"138,106,59","accent-2":"107,79,40","accent-3":"113,85,45","accent-4":"119,90,48","accent-5":"107,79,40","accent-6":"75,55,28","accent-pale":"241,237,231","accent-pale-2":"236,231,224","accent-pale-3":"239,234,228","accent-pale-4":"229,222,212","accent-pale-5":"222,213,200","accent-pale-6":"243,240,235","accent-pale-7":"232,225,216","line":"31,26,19","ok":"11,122,70","ok-2":"11,99,58","ok-3":"18,105,63","ok-4":"18,108,66","ok-5":"20,103,63","ok-6":"23,145,91","ok-7":"10,107,63","ok-8":"9,107,62","ok-pale":"234,251,241","ok-pale-2":"199,240,216","danger":"192,36,24","danger-2":"168,29,19","danger-3":"199,26,18","danger-4":"184,49,42","danger-text":"180,35,24","danger-text-2":"177,44,39","pink":"214,31,69","warn":"168,92,0","warn-2":"122,80,0","warn-3":"117,77,0","warn-4":"176,106,0","info":"11,99,199","info-2":"10,90,181","wa":"37,211,102","fb":"24,119,242","line-light":"31,26,19"}},
+  {id:"purple",name:"بنفسجي غامق",tag:"جريء وحديث",mode:"dark",colors:{"bg":"11,6,22","bg-2":"30,15,58","shot":"10,5,19","surface":"21,12,36","surface-2":"32,23,46","surface-3":"25,16,40","surface-4":"19,11,32","surface-5":"37,29,51","surface-6":"41,33,55","surface-7":"33,24,47","surface-8":"29,21,44","surface-9":"18,10,30","surface-10":"7,4,14","tab":"44,32,70","chip-dark":"42,29,11","black":"0,0,0","text":"244,237,255","text-2":"193,186,204","muted":"155,149,165","muted-2":"174,168,185","muted-3":"155,149,166","muted-4":"155,149,166","muted-5":"153,147,164","muted-6":"188,182,199","muted-7":"128,122,139","ink-2-light":"193,186,204","muted-light":"155,149,165","white":"18,10,34","white-2":"251,250,255","white-3":"252,251,255","white-4":"251,249,255","accent":"167,139,250","accent-2":"201,184,255","accent-3":"189,168,253","accent-4":"182,159,252","accent-5":"135,114,197","accent-6":"94,80,138","accent-pale":"244,241,254","accent-pale-2":"241,236,254","accent-pale-3":"243,239,254","accent-pale-4":"236,229,254","accent-pale-5":"230,223,254","accent-pale-6":"246,243,254","accent-pale-7":"237,232,254","line":"255,255,255","ok":"18,183,106","ok-2":"123,227,172","ok-3":"94,227,155","ok-4":"61,220,151","ok-5":"111,227,165","ok-6":"60,200,130","ok-7":"54,142,102","ok-8":"52,143,105","ok-pale":"12,33,35","ok-pale-2":"13,56,46","danger":"223,77,66","danger-2":"201,96,88","danger-3":"230,0,0","danger-4":"255,90,90","danger-text":"255,138,138","danger-text-2":"255,156,156","pink":"255,77,109","warn":"247,144,9","warn-2":"245,193,90","warn-3":"255,217,138","warn-4":"245,180,60","info":"80,160,255","info-2":"140,194,255","wa":"37,211,102","fb":"24,119,242","line-light":"246,243,254"}},
+  {id:"teal",name:"تركواز غامق",tag:"منعش وحيوي",mode:"dark",colors:{"bg":"4,16,14","bg-2":"10,35,32","shot":"3,13,12","surface":"8,26,24","surface-2":"19,36,34","surface-3":"12,30,28","surface-4":"7,23,22","surface-5":"25,42,40","surface-6":"29,45,44","surface-7":"20,37,36","surface-8":"17,34,32","surface-9":"7,22,20","surface-10":"3,10,9","tab":"15,56,49","chip-dark":"40,33,8","black":"0,0,0","text":"234,251,247","text-2":"183,199,196","muted":"142,156,153","muted-2":"165,180,177","muted-3":"147,162,158","muted-4":"147,162,158","muted-5":"144,159,156","muted-6":"179,195,191","muted-7":"120,134,131","ink-2-light":"183,199,196","muted-light":"142,156,153","white":"3,33,27","white-2":"251,250,255","white-3":"252,251,255","white-4":"251,249,255","accent":"53,214,180","accent-2":"127,235,211","accent-3":"101,228,200","accent-4":"86,223,194","accent-5":"41,167,140","accent-6":"29,117,98","accent-pale":"231,250,246","accent-pale-2":"223,248,243","accent-pale-3":"227,249,244","accent-pale-4":"211,246,238","accent-pale-5":"198,244,234","accent-pale-6":"235,251,248","accent-pale-7":"215,247,240","line":"255,255,255","ok":"18,183,106","ok-2":"123,227,172","ok-3":"94,227,155","ok-4":"61,220,151","ok-5":"111,227,165","ok-6":"60,200,130","ok-7":"62,146,108","ok-8":"60,148,111","ok-pale":"6,41,28","ok-pale-2":"8,63,40","danger":"224,84,73","danger-2":"203,103,95","danger-3":"230,0,0","danger-4":"255,90,90","danger-text":"255,138,138","danger-text-2":"255,156,156","pink":"255,77,109","warn":"247,144,9","warn-2":"245,193,90","warn-3":"255,217,138","warn-4":"245,180,60","info":"80,160,255","info-2":"140,194,255","wa":"37,211,102","fb":"24,119,242","line-light":"235,251,248"}}
+];
 
 let THEME = null;          // draft palette (slug -> "r,g,b")
 let THEME_BASE = null;     // last saved palette
@@ -1158,6 +1201,142 @@ async function themeSubmit(kind){
     msg.textContent = "الرد اتأخر بس اللي ظاهر فوق هو المتسجل على السيرفر — راجعها.";
   } else {
     msg.textContent = "مش قادر أحفظ: " + ((out && out.error) || "النت فصل");
+  }
+}
+
+/* ================= الثيمات الجاهزة ================= */
+var THEME_APPLYING = false;
+
+function presetById(id){
+  for(var i=0;i<THEME_PRESETS.length;i++){ if(THEME_PRESETS[i].id === id) return THEME_PRESETS[i]; }
+  return null;
+}
+function presetOfSaved(saved){
+  if(!saved) return "";
+  for(var i=0;i<THEME_PRESETS.length;i++){
+    var c = THEME_PRESETS[i].colors, ok = true;
+    for(var k in c){ if(String(saved[k] || "") !== c[k]){ ok = false; break; } }
+    if(ok) return THEME_PRESETS[i].id;
+  }
+  return "";
+}
+function tgC(v){ return "rgb(" + v + ")"; }
+function tgA(v,a){ return "rgba(" + v + "," + a + ")"; }
+
+function tgCard(p, active){
+  var c = p.colors;
+  var mini = '<div class="tg-c" style="background:' + tgC(c["surface-2"]) + ';border-color:' + tgA(c.line,.16) + '">'
+    + '<em style="background:' + tgC(c["accent-2"]) + '"></em><i style="background:' + tgC(c["muted-2"]) + '"></i></div>';
+  return '<div class="tg-card' + (active ? ' on' : '') + '" data-card="' + p.id + '">'
+    + '<div class="tg-prev" style="background:' + tgC(c.bg) + '">'
+      + '<div class="tg-bar" style="background:' + tgC(c.surface) + ';border-bottom:1px solid ' + tgA(c.line,.12) + '">'
+        + '<span class="tg-dot" style="background:' + tgC(c.accent) + '"></span>'
+        + '<span class="tg-line" style="background:' + tgC(c.text) + '"></span>'
+        + '<b class="tg-cta" style="background:' + tgC(c.accent) + ';color:' + tgC(c.white) + '">زر</b>'
+      + '</div>'
+      + '<div class="tg-body">'
+        + '<span class="tg-t1" style="background:' + tgC(c.text) + '"></span>'
+        + '<span class="tg-t2" style="background:' + tgC(c.muted) + '"></span>'
+        + '<div class="tg-cards">' + mini + mini + '</div>'
+      + '</div>'
+    + '</div>'
+    + '<div class="tg-meta"><b>' + esc(p.name) + '</b><span>' + esc(p.tag) + '</span></div>'
+    + '<div class="tg-sw">'
+      + '<i style="background:' + tgC(c.bg) + '" title="الخلفية"></i>'
+      + '<i style="background:' + tgC(c.surface) + '" title="الكروت"></i>'
+      + '<i style="background:' + tgC(c.accent) + '" title="اللون الأساسي"></i>'
+      + '<i style="background:' + tgC(c.text) + '" title="النص"></i>'
+      + '<i style="background:' + tgC(c.white) + '" title="نص الأزرار"></i>'
+    + '</div>'
+    + '<button class="tg-apply" data-apply="' + p.id + '"' + (active ? ' disabled' : '') + '>' + (active ? 'مطبّق حالياً' : 'تطبيق') + '</button>'
+    + '</div>';
+}
+
+function tgPaintActive(activeId){
+  Array.prototype.forEach.call(document.querySelectorAll(".tg-card"), function(card){
+    var on = card.getAttribute("data-card") === activeId;
+    card.classList.toggle("on", on);
+    var b = card.querySelector("[data-apply]");
+    if(b){ b.disabled = on; b.textContent = on ? "مطبّق حالياً" : "تطبيق"; }
+  });
+}
+
+async function renderThemes(box){
+  box.innerHTML = '<div class="empty">بحمّل الثيمات…</div>';
+  var saved = null;
+  try{ var out = await api("theme_get", {}, 20000); if(out && out.ok && out.colors) saved = out.colors; }catch(e){}
+  window.__tgSaved = saved;
+  var active = presetOfSaved(saved);
+  var state = active
+    ? 'الثيم الشغال دلوقتي: <b>' + esc(presetById(active).name) + '</b>'
+    : (saved ? 'الموقع على ألوان مخصصة (مش واحد من الثيمات الجاهزة).' : 'الموقع على ألوانه الأصلية.');
+  var secStyle = 'flex:1 1 190px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#F3F1FB';
+  box.innerHTML = '<div class="order"><div class="head"><h3>الثيمات</h3>'
+    + '<span class="chip approved">' + THEME_PRESETS.length + ' ثيم</span></div>'
+    + '<div class="meta">اختار ثيم والموقع كله ياخده بضغطة واحدة — الخلفية، الهيدر، الكروت، النصوص، الأزرار واللينكات. الثيم بيتحفظ على طول ويظهر لكل الزوار.</div>'
+    + '<div class="tg-grid">' + THEME_PRESETS.map(function(p){ return tgCard(p, p.id === active); }).join("") + '</div>'
+    + '<div id="tgMsg" class="meta" style="margin-top:12px">' + state + '</div>'
+    + '<div class="row" style="margin-top:10px">'
+      + '<button class="btn" id="tgManual" style="' + secStyle + '">تعديل الألوان واحدة واحدة</button>'
+      + '<a class="btn" href="https://amrgta.tech/" target="_blank" rel="noopener" style="' + secStyle + ';text-decoration:none;display:inline-flex;align-items:center;justify-content:center">شوف الموقع</a>'
+    + '</div></div>';
+  Array.prototype.forEach.call(box.querySelectorAll("[data-apply]"), function(b){
+    b.addEventListener("click", function(){ applyPreset(b.getAttribute("data-apply"), b); });
+  });
+  var man = document.getElementById("tgManual");
+  if(man) man.addEventListener("click", function(){ VIEW = "theme"; render(); });
+}
+
+async function applyPreset(id, btn){
+  var p = presetById(id);
+  if(!p || THEME_APPLYING) return;
+  THEME_APPLYING = true;
+  var msg = document.getElementById("tgMsg");
+  var prev = window.__tgSaved;
+  var oldLabel = btn ? btn.textContent : "";
+  if(btn){ btn.disabled = true; btn.textContent = "بيتطبّق…"; }
+  if(msg) msg.textContent = "بحفظ ثيم «" + p.name + "» على الموقع…";
+  var out = null;
+  try{ out = await api("theme_set", { token: token, colors: p.colors }, 90000); }catch(e){ out = null; }
+  var now = null;
+  try{ var g = await api("theme_get", {}, 20000); if(g && g.ok && g.colors) now = g.colors; }catch(e){}
+  THEME_APPLYING = false;
+  if(!now){
+    if(btn){ btn.disabled = false; btn.textContent = oldLabel; }
+    if(msg) msg.textContent = "مش قادر أحفظ: " + ((out && out.error) || "النت فصل، جرب تاني");
+    return;
+  }
+  window.__tgSaved = now;
+  var active = presetOfSaved(now);
+  tgPaintActive(active);
+  var done = (out && out.ok);
+  if(msg){
+    msg.innerHTML = (done ? '<b>اتطبّق ✓</b> ' : 'الرد اتأخر شوية، بس اللي متسجل على السيرفر اتغيّر. ')
+      + 'الموقع بقى بثيم «' + esc(p.name) + '» لكل الزوار.'
+      + (prev ? ' <button class="tg-undo" id="tgUndo">رجّع اللي قبله</button>' : '');
+  }
+  var u = document.getElementById("tgUndo");
+  if(u) u.addEventListener("click", function(){ undoPreset(prev, u); });
+}
+
+async function undoPreset(prev, btn){
+  if(!prev || THEME_APPLYING) return;
+  THEME_APPLYING = true;
+  var msg = document.getElementById("tgMsg");
+  if(btn){ btn.disabled = true; btn.textContent = "برجّع…"; }
+  var out = null;
+  try{ out = await api("theme_set", { token: token, colors: prev }, 90000); }catch(e){}
+  var now = null;
+  try{ var g = await api("theme_get", {}, 20000); if(g && g.ok && g.colors) now = g.colors; }catch(e){}
+  THEME_APPLYING = false;
+  if(now){
+    window.__tgSaved = now;
+    var active = presetOfSaved(now);
+    tgPaintActive(active);
+    if(msg) msg.innerHTML = 'رجعت الألوان اللي كانت قبل كده.';
+  } else {
+    if(btn){ btn.disabled = false; btn.textContent = "رجّع اللي قبله"; }
+    if(msg) msg.textContent = "مش قادر أرجّع: " + ((out && out.error) || "النت فصل");
   }
 }
 
